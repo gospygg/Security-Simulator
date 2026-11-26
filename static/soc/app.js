@@ -5,6 +5,8 @@ import * as siem from "./siem.js";
 import * as learn from "./learn.js";
 import * as drawer from "./drawer.js";
 import * as drills from "./drills.js";
+import * as packets from "./pk.js";
+import * as hunting from "./th.js";
 
 const NAV = [
   ["", [["home", "🏠", "SOC Home"]]],
@@ -12,10 +14,11 @@ const NAV = [
             ["intel", "🛰️", "Threat Intel"], ["calendar", "📅", "Change Calendar"]]],
   ["Reference", [["assets", "🖥️", "Assets & Identities"], ["detections", "📐", "Detections"], ["decoder", "🧩", "Decoder"],
                  ["playbooks", "📒", "Playbooks"], ["learn", "🎓", "Learn"]]],
+  ["Add-ons", [["pk", "🦈", "Packet Lab"], ["th", "🛰️", "Intel & Hunting"]]],
   ["Challenge", [["drills", "🔥", "Incident Drills"]]],
 ];
 const NEEDS_SESSION = new Set(["overview", "incidents", "search", "cases", "intel", "calendar"]);
-const PAGES = { home: drawHome, ...siem.PAGES, ...learn.PAGES, drills: drills.draw };
+const PAGES = { home: drawHome, ...siem.PAGES, ...learn.PAGES, drills: drills.draw, ...packets.PAGES, ...hunting.PAGES };
 
 let link = null;
 let tickTimer = null, clockTimer = null;
@@ -53,6 +56,8 @@ export function unmount() {
   clearInterval(clockTimer);
   drawer.unmount();
   document.getElementById("css-soc")?.remove();
+  document.getElementById("css-pk")?.remove();
+  document.getElementById("css-th")?.remove();
 }
 
 export async function go(page, arg = null) {

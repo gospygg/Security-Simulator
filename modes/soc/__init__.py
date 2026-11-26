@@ -4,7 +4,7 @@ import threading
 import time
 
 from core import store
-from . import challenge, drill, engine as E, freeroam, learn, scenarios as SC, story, world as W
+from . import challenge, drill, engine as E, freeroam, learn, pk, scenarios as SC, story, th, world as W
 
 META = {"id": "soc", "name": "SOC Analyst", "icon": "🛡️"}
 ModeError = E.ModeError
@@ -270,6 +270,10 @@ def drill_api(action, body):
     return {"active": drill.view(st), "changed": True}
 
 
+PK_READONLY = {"rows", "detail", "follow", "stat", "objects", "object_info", "check", "fields", "learn", "learn_catalog", "guide", "tools", "hub",
+               "live_plan", "drill_view", "drill_rows", "apply", "save_pcap", "folder"}
+
+
 # ============================================================================== dispatcher
 def api(action, body):
     with _lock:
@@ -309,6 +313,34 @@ def api(action, body):
             return _begin(challenge.start(tier))
         if action.startswith("drill_"):
             return drill_api(action[6:], body)
+
+        # ---- Packet Lab add-on (its own sessions, saved inside the SOC save)
+        if action.startswith("pk_"):
+            before = pk.state(d)["xp"]
+            try:
+                r = pk.api(action[3:], body, d)
+            except pk.PkError as e:
+                raise ModeError(str(e))
+            gained = pk.state(d)["xp"] - before
+            if gained > 0:
+                d["xp"] += gained
+            if action[3:] not in PK_READONLY:
+                _save()
+            return r
+
+        # ---- Threat Intel & Hunting add-on (its own sessions, saved inside the SOC save)
+        if action.startswith("th_"):
+            before = th.state(d)["xp"]
+            try:
+                r = th.api(action[3:], body, d)
+            except th.ThError as e:
+                raise ModeError(str(e))
+            gained = th.state(d)["xp"] - before
+            if gained > 0:
+                d["xp"] += gained
+            if action[3:] not in th.READONLY:
+                _save()
+            return r
 
         # ---- learning (never needs a session)
         if action == "learn_catalog":
@@ -433,7 +465,7 @@ def stats():
                           "Cases opened": st["cases"], "Reports written": st["reports"],
                           "Free Roam level": f"{d['free']['rating']} ({freeroam.level_name(d['free']['rating'])})",
                           "Challenge tier unlocked": f"{d['challenge']['unlocked']} / {len(challenge.TIERS)}",
-                          "Incident drills": len(d["drill"]["history"])}}
+                          "Incident drills": len(d["drill"]["history"]), **pk.stats_extra(d), **th.stats_extra(d)}}
 
 
 def persona():
@@ -450,6 +482,10 @@ def mentor_context(ctx):
     with _lock:
         d = _load()
         s = d.get("session")
+        if str(ctx.get("screen", "")).startswith("th"):
+            return "The trainee is in THREAT INTEL & HUNTING (ATT&CK mapping, IOC pivoting, hunts and detection rules inside the SOC mode).\n" + th.mentor_context(d, ctx)
+        if str(ctx.get("screen", "")).startswith("pk"):
+            return "The trainee is in PACKET LAB (Wireshark-style packet analysis inside the SOC mode).\n" + pk.mentor_context(d, ctx)
         parts = [E.context_text(s) if s else "No session running (they may be in Learn or on the home page)."]
         if s and s["kind"] == "story":
             m = story.BY_ID[s["ref"]]
@@ -561,4 +597,12 @@ def selftest():
             print(f"  FAIL drill {sc}: doing nothing scored too high")
             fails += 1
     print("  Free roam, challenge, drills: ok" if fails == f0 else "  Free roam / challenge / drills: problems")
+    print("  -- Packet Lab")
+    try:
+        fails += pk.selftest()
+        fails += th.selftest()
+    except Exception:
+        import traceback
+        traceback.print_exc()
+        fails += 1
     return fails

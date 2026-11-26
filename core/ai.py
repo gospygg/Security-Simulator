@@ -4,6 +4,7 @@ Each mode supplies its OWN persona and context - the mentors never share history
 Replies stream: start() runs the request in a thread; poll() returns the text so far.
 """
 import json
+import os
 import threading
 import time
 import urllib.error
@@ -11,6 +12,7 @@ import urllib.request
 import uuid
 
 OLLAMA = "http://127.0.0.1:11434"
+MODELS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ollama", "models")
 NUM_CTX = 8192
 KEEP_ALIVE = "30m"
 
@@ -167,14 +169,22 @@ def ensure_running(wait=20.0, log=print):
         log("Ollama not found - the AI mentor will be offline. (Set 'ollama_path' in settings if it's installed somewhere unusual.)")
         return False
     exe = exes[0]
-    log("Starting Ollama...")
     flags = 0
     if os.name == "nt":
         flags = 0x00000008 | 0x00000200 | 0x08000000  # detached, new process group, no window
-    args = [exe] if exe.lower().endswith("ollama app.exe") else [exe, "serve"]
+    env = None
+    cli = next((e for e in exes if os.path.basename(e).lower() in ("ollama.exe", "ollama")), None)
+    if cli and os.path.isdir(os.path.join(MODELS_DIR, "manifests")):
+        # the game's own copy of the models: run the Ollama server pointed at it
+        args = [cli, "serve"]
+        env = dict(os.environ, OLLAMA_MODELS=MODELS_DIR, OLLAMA_HOST="127.0.0.1:11434")
+        log(f"Starting Ollama with the game's models ({MODELS_DIR})...")
+    else:
+        args = [exe] if exe.lower().endswith("ollama app.exe") else [exe, "serve"]
+        log("Starting Ollama...")
     try:
         subprocess.Popen(args, creationflags=flags, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                         stderr=subprocess.DEVNULL, close_fds=True)
+                         stderr=subprocess.DEVNULL, close_fds=True, env=env)
     except OSError as e:
         log(f"Could not start Ollama ({e}) - the AI mentor will be offline.")
         return False

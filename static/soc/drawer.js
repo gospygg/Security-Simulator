@@ -44,7 +44,7 @@ function draw() {
   $(".dr-x", box).onclick = () => { S.drawerOpen = false; persist(); };
   const body = $("#dr-body", box);
   if (S.drawer === "mentor") {
-    mentor = mentorPanel(body, "soc", () => ({ screen: S.page, alert: S.alertSel, search: S.lastQuery, selection: String(getSelection() || "") }),
+    mentor = mentorPanel(body, "soc", () => ({ screen: S.page, alert: S.alertSel, search: S.lastQuery, selection: String(getSelection() || ""), pkfilter: S.page === "pk" ? S.pkFilter : "", pkpacket: S.page === "pk" ? S.pkPacket : "" }),
       { name: "Maya (SOC Lead)", greeting: "Hi, I'm Maya - your SOC lead. Stuck on an alert or a search? Ask me. I'll point you to the evidence and explain the why.",
         quick: ["Where do I start with this alert?", "What search should I run next?", "Explain this event to me", "Is this normal for Kestrel?"] });
   } else if (S.drawer === "notes") {

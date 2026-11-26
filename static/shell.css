@@ -124,3 +124,8 @@ blockquote { margin: 8px 0; padding: 6px 12px; border-left: 3px solid var(--acce
 .mentor-ask textarea { flex: 1; resize: none; }
 .notes { display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 10px; }
 .notes textarea { flex: 1; width: 100%; resize: none; font: 13.5px/1.55 var(--mono); }
+
+/* compact tab bar so every mode fits (more modes than fit at 1600px) */
+.mtab { padding: 7px 9px; gap: 6px; font-size: 13.5px; }
+.mtab.soon .mn { display: none; }
+@media (max-width: 1800px) { .mtab { padding: 6px 7px; font-size: 13px; gap: 5px; } #modetabs { gap: 2px; } }
