@@ -369,6 +369,80 @@
   ],
   "where": "05-campaign.md \u203a Prologue: Slack Water"
  },
+ "campaign-packet": {
+  "id": "campaign-packet",
+  "shot": "campaign-packet",
+  "caption": "The packet analyser, filtered to TLS, with one packet's details open.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#pk-f",
+    "label": "The display filter"
+   },
+   {
+    "n": 2,
+    "sel": "#pk-list",
+    "label": "The packet list"
+   },
+   {
+    "n": 3,
+    "sel": "#pk-tree",
+    "label": "The selected packet's details - click \u25b8 to open a layer"
+   },
+   {
+    "n": 4,
+    "sel": "#pk-hex",
+    "label": "Its bytes - clicking a detail line highlights them"
+   }
+  ],
+  "where": "05-campaign.md \u203a The desks"
+ },
+ "campaign-script": {
+  "id": "campaign-script",
+  "shot": "campaign-script",
+  "caption": "The script desk after a first run of the starter code.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".sd-tabs",
+    "label": "The task, and the input files"
+   },
+   {
+    "n": 2,
+    "sel": "#sd-code",
+    "label": "Your script"
+   },
+   {
+    "n": 3,
+    "sel": "#sd-run",
+    "label": "Run it on the input files"
+   },
+   {
+    "n": 4,
+    "sel": "#sd-out",
+    "label": "What it printed, and how close it is"
+   }
+  ],
+  "where": "05-campaign.md \u203a The desks"
+ },
+ "campaign-form": {
+  "id": "campaign-form",
+  "shot": "campaign-form",
+  "caption": "A form beat: the documents on the left, the questions on the right.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".fd-docs",
+    "label": "The reference documents"
+   },
+   {
+    "n": 2,
+    "sel": ".fd-form",
+    "label": "The form"
+   }
+  ],
+  "where": "05-campaign.md \u203a The desks"
+ },
  "campaign-debrief": {
   "id": "campaign-debrief",
   "shot": "campaign-debrief",

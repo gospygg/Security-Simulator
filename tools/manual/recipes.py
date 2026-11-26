@@ -1013,8 +1013,8 @@ def _cp_play_p1(pg, finish=True):
     api(pg, "campaign", "act", {"op": "seen_brief"})
     for op, k in P1_GOOD:
         api(pg, "campaign", "act", {"op": op, "id": k} if op == "say" else {"op": op, "action": k})
-    api(pg, "campaign", "act", {"op": "ticket", "category": "Security incident", "priority": "P2 - High", "route": "Escalate to the SOC",
-                                "ip": "203.0.113.47", "notes": "Rosa approved one push at 06:52 CDT from 203.0.113.47. Revoked sessions and reset the password."})
+    api(pg, "campaign", "act", {"op": "ticket", "values": {"category": "Security incident", "priority": "P2 - High", "route": "Escalate to the SOC",
+                                "ip": "203.0.113.47", "notes": "Rosa approved one push at 06:52 CDT from 203.0.113.47. Revoked sessions and reset the password."}})
     if finish:
         api(pg, "campaign", "finish")
 
@@ -1059,3 +1059,61 @@ def _cp_debrief(page):
     page.click("#tk-go")
     page.click("#modal:not(.hidden) button.primary")
     page.wait_for_selector(".cp-deb")
+
+
+def _cp_ff(pg, upto):
+    """Play the campaign up to a beat through the API (model answers from the self test), so a picture can show that beat."""
+    import os
+    sys_path = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import sys
+    if sys_path not in sys.path:
+        sys.path.insert(0, sys_path)
+    from modes.campaign import solve as SV
+
+    class Cx:
+        def api(self, a, b=None):
+            return api(pg, "campaign", a, b or {})
+    hub = api(pg, "campaign", "hub")
+    while hub["next"] and hub["next"] != upto:
+        bid = hub["next"]
+        api(pg, "campaign", "start", {"beat": bid})
+        if bid == "p1":
+            SV.play_p1(Cx(), {})
+        elif bid == "a2":
+            SV.play_a2(Cx(), {})
+        elif bid == "a4":
+            api(pg, "campaign", "act", {"op": "run", "code": SV.MODEL_A4})
+        elif bid in ("p2", "a1", "a7"):
+            for a in {"p2": ["ca_block", "rule", "warn"], "a1": SV.a1.REQUIRED}.get(bid, []):
+                api(pg, "campaign", "act", {"op": "respond", "action": a})
+        api(pg, "campaign", "finish")
+        hub = api(pg, "campaign", "hub")
+    api(pg, "campaign", "start", {"beat": upto})
+    api(pg, "campaign", "act", {"op": "seen_brief"})
+
+
+@recipe("campaign-packet")
+def _cp_packet(page):
+    cp_page(page, lambda pg: _cp_ff(pg, "a3"))
+    page.wait_for_selector("#pk-list tr[data-no]")
+    page.fill("#pk-f", "tls")
+    page.click("#pk-go")
+    page.wait_for_timeout(600)
+    page.click("#pk-list tr[data-no] >> nth=2")
+    page.wait_for_timeout(500)
+    page.click(".pt-n:has-text('Transport Layer Security') .pt-tw >> nth=0")
+    page.wait_for_timeout(300)
+
+
+@recipe("campaign-script")
+def _cp_script(page):
+    cp_page(page, lambda pg: _cp_ff(pg, "a4"))
+    page.wait_for_selector("#sd-code")
+    page.click("#sd-run")
+    page.wait_for_selector(".sd-st")
+
+
+@recipe("campaign-form")
+def _cp_form(page):
+    cp_page(page, lambda pg: _cp_ff(pg, "a6"))
+    page.wait_for_selector(".fd-form")

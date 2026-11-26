@@ -4,6 +4,9 @@
 import { $, $$, esc, toast, modal, closeModal, confirmBox, mentorPanel, notesPanel, modeApi } from "/static/core.js";
 import { drawHelpdesk } from "/static/campaign/desk_hd.js";
 import { drawSoc } from "/static/campaign/desk_soc.js";
+import { drawPacket } from "/static/campaign/desk_pkt.js";
+import { drawScript } from "/static/campaign/desk_script.js";
+import { drawForm } from "/static/campaign/desk_form.js";
 
 const cp = modeApi("campaign");
 const S = { root: null, page: "home", hub: null, view: null, deb: null, drawer: localStorage.getItem("cp.drawer") || "mentor",
@@ -101,8 +104,9 @@ async function drawHome(el) {
       <div class="cp-acth"><span class="cp-actn">${esc(a.title)}</span><b>${esc(a.name)}</b>${a.soon ? `<span class="cp-tag">Coming soon</span>` : ""}</div>
       <p class="muted small">${esc(a.blurb)}</p>
       ${a.beats.map((b) => `<button class="cp-beat st-${b.status}" data-b="${b.id}" ${b.status === "locked" ? "disabled" : ""}>
-        <span class="cp-bn">${b.n}</span><span class="cp-bt"><b>${esc(b.title)}</b><span class="muted small">${esc(b.where)}</span></span>
-        <span class="cp-bs">${b.status === "done" ? `✔ ${b.pct}%${b.runs > 1 ? `<span class="muted small">best ${b.best}%</span>` : ""}` : b.status === "open" ? "▶ Play" : "🔒"}</span></button>`).join("")}
+        <span class="cp-bn">${b.n}</span><span class="cp-bt"><b>${esc(b.title)}</b><span class="muted small">${esc(b.where)}${b.gate ? ` · ${b.gate}% to pass` : ""}</span></span>
+        <span class="cp-bs">${b.status === "done" ? `✔ ${b.pct}%${b.runs > 1 ? `<span class="muted small">best ${b.best}%</span>` : ""}`
+          : b.status === "open" ? (b.tries ? `↻ Retry<span class="muted small">best ${b.best}% · need ${b.gate}%</span>` : "▶ Play") : "🔒"}</span></button>`).join("")}
       </div>`).join("")}</div>
     <div class="row"><span class="grow"></span><button class="ghost mini" id="hm-reset">Restart the campaign…</button></div></div>`;
   $("#hm-cont", el)?.addEventListener("click", () => go("beat"));
@@ -164,8 +168,7 @@ async function drawBeat(el) {
   };
   const ctx = { cp, view: S.view, refresh: async () => { S.view = await cp("view"); return S.view; }, finish: finishBeat, pin };
   const work = $("#cp-work", el);
-  if (m.desk === "helpdesk") drawHelpdesk(work, ctx);
-  else drawSoc(work, ctx);
+  ({ helpdesk: drawHelpdesk, soc: drawSoc, packet: drawPacket, script: drawScript, form: drawForm }[m.desk] || drawSoc)(work, ctx);
 }
 
 async function pin(text) {
@@ -188,12 +191,15 @@ function drawDebrief(el) {
   if (!d) { go("home"); return; }
   const tone = d.pct >= 85 ? "good" : d.pct >= 70 ? "ok" : d.pct >= 50 ? "warn" : "bad";
   el.innerHTML = `<div class="pad cp-deb"><div class="cp-kicker">Debrief${d.first ? "" : " · replay (practice)"}</div>
-    <div class="cp-debtop"><div class="cp-debh"><h1>${esc(d.title)}</h1><div class="cp-big t-${tone}">${d.pct}%</div><div class="muted">${d.got} / ${d.of} points${d.xp ? ` · +${d.xp} XP` : ""}</div></div>
+    <div class="cp-debtop"><div class="cp-debh"><h1>${esc(d.title)}</h1><div class="cp-big t-${tone}">${d.pct}%</div><div class="muted">${+(+d.got).toFixed(1)} / ${d.of} points${d.xp ? ` · +${d.xp} XP` : ""}</div>
+      ${d.gate ? `<span class="cp-tag ${d.passed ? "ok" : "warn"}">${d.passed ? `PASSED (${d.gate}% needed)` : `NOT YET - ${d.gate}% needed`}</span>` : ""}</div>
     ${d.consequences?.length ? `<div class="card cp-cons"><h2>🌊 What happens next</h2>${d.consequences.map((c) => `<p>${esc(c)}</p>`).join("")}</div>` : ""}</div>
+    ${d.extra?.iocs ? `<div class="card cp-cons"><h2>📌 Indicators added to the case</h2><p class="mono small">${d.extra.iocs.map(esc).join(" · ")}</p></div>` : ""}
     <div class="label">How you did</div>
     <table class="tbl cp-items">${d.items.map((i) => `<tr class="${i.got >= i.of ? "ok" : i.got > 0 ? "part" : "no"}"><td>${i.got >= i.of ? "✔" : i.got > 0 ? "◐" : "✖"}</td>
       <td><b>${esc(i.label)}</b>${i.note ? `<div class="muted small">${esc(i.note)}</div>` : ""}</td><td class="mono">${+i.got.toFixed(1)}/${i.of}</td></tr>`).join("")}</table>
-    <div class="row"><button class="primary" id="db-map">Campaign map</button><button class="ghost" id="db-case">Case file</button></div></div>`;
+    <div class="row">${d.gate && !d.passed ? `<button class="primary" id="db-retry">↻ Try again</button>` : ""}<button class="${d.gate && !d.passed ? "ghost" : "primary"}" id="db-map">Campaign map</button><button class="ghost" id="db-case">Case file</button></div></div>`;
+  $("#db-retry", el)?.addEventListener("click", () => startBeat(d.beat));
   $("#db-map", el).onclick = () => go("home");
   $("#db-case", el).onclick = () => go("case");
 }

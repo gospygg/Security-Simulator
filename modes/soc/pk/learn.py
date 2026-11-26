@@ -1,7 +1,7 @@
 """Packet Lab learning: lessons, a filter reference, and drills."""
 import random
 
-from . import fields as FD
+from core.pkt import fields as FD
 
 LESSONS = {
     "ws_ui": ("The Wireshark window", """

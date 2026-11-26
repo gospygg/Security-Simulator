@@ -2,7 +2,8 @@
 Free Roam and Challenge sessions grade, mistakes are caught, and the filter engine behaves like Wireshark on known cases."""
 import time
 
-from . import analyze as A, dfilter as DF, dissect as D, game as G, live as L, scen as S, story as ST
+from core.pkt import analyze as A, dfilter as DF, dissect as D
+from . import game as G, live as L, scen as S, story as ST
 
 
 def _model(q):
@@ -176,7 +177,7 @@ def run():
     if hashlib.sha256(cap.object_bytes("http", o["id"])[1]).hexdigest() != out["truth"]["sha256"]:
         print("  FAIL exported object hash")
         bad += 1
-    from . import net as N
+    from core.pkt import net as N
     link, fr = N.read_pcap(N.pcap_bytes(out["frames"]))
     if len(fr) != len(out["frames"]) or fr[5][1] != out["frames"][5][1]:
         print("  FAIL pcap round trip")

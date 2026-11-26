@@ -18,7 +18,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import net as N
+from core.pkt import net as N
 
 PORT = 8781
 UDP_PORT = 5300

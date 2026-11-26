@@ -10,7 +10,7 @@ import random
 import string
 
 from .. import world as W
-from . import net as N
+from core.pkt import net as N
 
 DNS_SRV = W.SERVERS["DNS01"]["ip"]
 GW = "10.20.0.1"
@@ -1076,7 +1076,7 @@ def build(name, seed, level=1, **kw):
         if q["answer"] == ["__COUNT__"]:
             q["answer"] = [len(out["frames"])]
         if q["answer"] == ["__STREAM__"]:
-            from . import dissect as D
+            from core.pkt import dissect as D
             port = out.pop("_success_port")
             pk = D.dissect(out["frames"])
             q["answer"] = [next(p.get("tcp.stream") for p in pk if p.get("tcp.srcport") == port and p.get("tcp.dstport") == 22)]

@@ -8,7 +8,8 @@ import re
 import time
 
 from core import store
-from . import analyze as A, dfilter as DF, fields as FD, game as G, learn as LN, live as L, net as N, scen as S, story as ST
+from core.pkt import analyze as A, dfilter as DF, fields as FD, net as N
+from . import game as G, learn as LN, live as L, scen as S, story as ST
 
 PkError = G.PkError
 

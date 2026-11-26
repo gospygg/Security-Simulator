@@ -11,7 +11,8 @@ import time
 from collections import OrderedDict
 
 from core import store
-from . import analyze as A, dfilter as DF, live as L, net as N, scen as S, story as ST
+from core.pkt import analyze as A, dfilter as DF, net as N
+from . import live as L, scen as S, story as ST
 
 PCAP_DIR_NAME = "pcaps"
 TIERS = [("Analyst I", 2, 1, 14, True), ("Analyst II", 2, 2, 16, True), ("Investigator", 3, 2, 22, True),

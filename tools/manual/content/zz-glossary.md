@@ -955,3 +955,23 @@ An MFA setting where the sign-in screen shows a number that the user has to type
 case: yes
 aliases: ISACs
 An Information Sharing and Analysis Center: a group where companies in one industry share threat intelligence with each other.
+
+### Mark-of-the-Web
+aliases: MOTW
+A tag Windows adds to files that came from the internet, which makes Office and SmartScreen warn before opening them. Files inside a mounted ISO don't get it - which is why attackers use ISOs.
+
+### Diamond Model
+A way to describe an intrusion with four linked points: adversary, capability, infrastructure and victim.
+
+### STIX
+case: yes
+Structured Threat Information Expression: a standard format for describing threat intelligence such as indicators, malware and threat actors.
+
+### TAXII
+case: yes
+Trusted Automated Exchange of Intelligence Information: the protocol for sharing STIX intelligence between organisations, such as with an ISAC.
+
+### ECAB
+case: yes
+aliases: emergency CAB
+Emergency Change Advisory Board: the small group (usually security, IT operations and the business owner) that can approve an urgent change at any time.
