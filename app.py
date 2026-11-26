@@ -31,6 +31,7 @@ STATIC_DIR = os.path.join(APP_DIR, "static")
 IDLE_SHUTDOWN = 25
 BROWSER = {"proc": None, "server": None, "last_seen": 0.0, "started": 0.0}
 BUILD = None
+BOOT = {"state": "ready", "msg": ""}   # Ollama start-up status shown on the loading screen
 
 
 class UserError(Exception):
@@ -73,6 +74,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._static(path[len("/static/"):])
         if path == "/api/version":
             return self._json(200, {"build": BUILD})
+        if path == "/starting":
+            return self._static("starting.html")
+        if path == "/api/boot":
+            return self._json(200, BOOT)
         return self._json(404, {"error": "not found"})
 
     def do_POST(self):
@@ -134,8 +139,17 @@ def route(path, body):
         return {"ok": True}
 
     # ---- AI mentor: one per mode, separate history and persona
+    if path == "/api/ai/start":
+        ok = ai.ensure_running(wait=25)
+        return {**ai.status(), "installed": bool(ai._ollama_exes()), "started": ok}
+    if path == "/api/core/open":
+        url = str(body.get("url", ""))
+        if not url.startswith(("https://ollama.com/", "https://docs.ollama.com/", "https://github.com/ollama/")):
+            raise UserError("That link isn't allowed.")
+        webbrowser.open(url)
+        return {"ok": True}
     if path == "/api/ai/status":
-        return {**ai.status(), "model": store.settings().get("ai_model", ""), "think": bool(store.settings().get("ai_think"))}
+        return {**ai.status(), "installed": bool(ai._ollama_exes()), "model": store.settings().get("ai_model", ""), "think": bool(store.settings().get("ai_think"))}
     if path == "/api/ai/history":
         m, _ = _mode(body)
         return {"history": store.mentor_history(m)}
@@ -205,6 +219,8 @@ def stats_all():
 def build_id():
     h = hashlib.sha1()
     for root, dirs, files in os.walk(APP_DIR):
+        if root == APP_DIR and "apps" in dirs:
+            dirs.remove("apps")      # Wireshark/Autopsy installs - huge and not ours
         if os.sep + "save" in root or "__pycache__" in root or os.sep + "vendor" in root:
             continue
         for name in sorted(files):
@@ -351,10 +367,25 @@ def main():
             if not already_running():
                 break
             time.sleep(0.25)
-    try:
-        ai.ensure_running()
-    except Exception:
-        pass
+    if not ai.status()["running"]:
+        # Ollama isn't up: start it in the background and show a loading screen until it answers.
+        BOOT.update(state="starting", msg="Starting the AI mentor (Ollama)...")
+
+        def boot():
+            def log(m):
+                print(m)
+                BOOT["msg"] = m
+            if not ai._ollama_exes():
+                BOOT.update(state="missing", msg="Ollama isn't installed on this PC.")
+                print("Ollama not found - see static/ollama-setup.html")
+                return
+            try:
+                ok = ai.ensure_running(log=log)
+            except Exception:
+                ok = False
+            BOOT["state"] = "ready" if ok else "failed"
+        threading.Thread(target=boot, daemon=True).start()
+        url += "starting"
     server = ThreadingHTTPServer((HOST, PORT), Handler)
     BROWSER["server"], BROWSER["started"] = server, time.time()
     print(f"Security Simulator  {time.ctime()}")

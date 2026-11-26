@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Security Simulator - AI mentor setup</title>
+<link rel="icon" href="/static/ss.ico">
+<style>
+  html, body { margin: 0; }
+  body { background: #0d1117; color: #e6edf3; font: 15px/1.6 "Segoe UI", system-ui, sans-serif; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 28px 28px 60px; }
+  .top { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .top h1 { font-size: 24px; margin: 0; flex: 1; }
+  .lead { color: #8b949e; margin: 0 0 20px; }
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 18px 22px; margin: 0 0 16px; }
+  h2 { font-size: 18px; margin: 0 0 10px; display: flex; align-items: center; gap: 10px; }
+  h2 .n { background: #1f6feb; color: #fff; border-radius: 50%; width: 26px; height: 26px; font-size: 14px;
+          display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  h3 { font-size: 15px; margin: 14px 0 6px; }
+  ol, ul { margin: 6px 0; padding-left: 22px; }
+  li { margin: 3px 0; }
+  a, .link { color: #58a6ff; cursor: pointer; text-decoration: underline; }
+  kbd { background: #21262d; border: 1px solid #30363d; border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font: 13px Consolas, monospace; }
+  .cmd { display: flex; align-items: center; gap: 8px; background: #010409; border: 1px solid #30363d; border-radius: 6px;
+         padding: 8px 10px; margin: 6px 0 10px; font: 14px Consolas, monospace; }
+  .cmd code { flex: 1; color: #7ee787; overflow-x: auto; white-space: nowrap; }
+  button { background: #238636; color: #fff; border: 0; border-radius: 6px; padding: 7px 14px; font: inherit; cursor: pointer; }
+  button.alt { background: #30363d; }
+  button.sm { padding: 3px 10px; font-size: 13px; }
+  .note { color: #8b949e; font-size: 14px; }
+  .tip { border-left: 3px solid #d29922; padding: 4px 12px; margin: 10px 0; background: #1c1a12; color: #e3d3a5; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #30363d; vertical-align: top; }
+  th { color: #8b949e; font-weight: 600; }
+  td code { color: #7ee787; font: 13px Consolas, monospace; }
+  tr.rec td { background: #12261a; }
+  .badge { background: #238636; color: #fff; border-radius: 10px; padding: 0 8px; font-size: 12px; white-space: nowrap; }
+  #status { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  #status .dot { width: 12px; height: 12px; border-radius: 50%; background: #6e7681; flex: none; }
+  #status .dot.ok { background: #3fb950; } #status .dot.bad { background: #f85149; } #status .dot.mid { background: #d29922; }
+  #st-text { flex: 1; min-width: 240px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Set up the AI mentor</h1>
+    <button class="alt" onclick="location.href='/'">Back to the game</button>
+  </div>
+  <p class="lead">Each mode's AI mentor runs on your own PC through <b>Ollama</b>, a free program that runs AI models locally.
+    Nothing you type leaves your computer. This is optional: everything else in Security Simulator works without it.</p>
+
+  <div class="card" id="status">
+    <span class="dot" id="st-dot"></span>
+    <span id="st-text">Checking for Ollama...</span>
+    <button id="st-btn">Check again</button>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">1</span>Check your PC</h2>
+    <p>This tells you which AI model to get in step 4. It takes one minute.</p>
+    <ol>
+      <li>Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Esc</kbd> to open Task Manager, then click <b>Performance</b> (the graph icon on the left).</li>
+      <li>Click <b>Memory</b>. Write down the total at the top right (for example <b>16.0 GB</b>). This is your <b>RAM</b>.</li>
+      <li>Click <b>GPU</b>. If there are two (GPU 0 and GPU 1), pick the <b>NVIDIA</b> or <b>AMD</b> one.
+        Write down <b>Dedicated GPU memory</b> (for example <b>8.0 GB</b>). This is your <b>VRAM</b>, and it matters most.</li>
+      <li>If you only see Intel graphics (like "Intel UHD" or "Iris Xe"), count your VRAM as <b>0</b>. The AI will run on your processor instead: it works, just slower.</li>
+      <li>Check free space on your drive: each model is a 2.5 to 19 GB download.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">2</span>Install Ollama</h2>
+    <h3>Option A: the installer (easiest)</h3>
+    <ol>
+      <li>Click <span class="link" data-url="https://ollama.com/download/windows">ollama.com/download/windows</span> and click <b>Download</b>
+        (or download <span class="link" data-url="https://ollama.com/download/OllamaSetup.exe">OllamaSetup.exe</span> directly).</li>
+      <li>Double-click <b>OllamaSetup.exe</b> in your Downloads folder and click <b>Install</b>.</li>
+      <li>When it finishes, Ollama starts by itself. A small <b>llama icon</b> appears in the system tray at the bottom right of your screen
+        (click the <b>^</b> arrow if you don't see it).</li>
+    </ol>
+    <h3>Option B: one PowerShell command</h3>
+    <ol>
+      <li>Click <b>Start</b>, type <b>PowerShell</b>, press <kbd>Enter</kbd>.</li>
+      <li>Paste this command and press <kbd>Enter</kbd>:
+        <div class="cmd"><code>irm https://ollama.com/install.ps1 | iex</code><button class="sm alt copy">Copy</button></div></li>
+      <li>Wait until it says it's done, then close the window.</li>
+    </ol>
+    <p class="note">Only download Ollama from ollama.com. Both options install the same program.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">3</span>Keep it private</h2>
+    <ol>
+      <li>Right-click the llama icon in the system tray and open <b>Settings</b>.</li>
+      <li>Make sure <b>Expose Ollama to the network</b> is <b>off</b>. Security Simulator only talks to Ollama on this PC, so nothing else needs to reach it.</li>
+      <li>If you see a cloud or sign-in option, leave it off. Cloud models send your text to Ollama's servers; the models below all run on your PC.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">4</span>Pick a model</h2>
+    <p>A model is the AI "brain" Ollama runs. Bigger models give better answers but need more memory and run slower.
+      Find the first row that matches your PC from step 1.</p>
+    <table>
+      <tr><th>Your PC</th><th>Model</th><th>Download</th><th>What to expect</th></tr>
+      <tr><td>No graphics card, or VRAM under 6 GB<br><span class="note">needs 8 GB+ RAM</span></td><td><code>qwen3:4b</code></td><td>2.5 GB</td>
+        <td>Small and light. Fine for explaining terms and hints; weaker on long, tricky questions. Slow without a graphics card.</td></tr>
+      <tr class="rec"><td>VRAM 6 to 8 GB<br><span class="note">needs 16 GB RAM</span></td><td><code>qwen3:8b</code> <span class="badge">Recommended</span></td><td>5.2 GB</td>
+        <td>The best fit for most PCs. Good explanations, quick replies, and supports <b>Think harder</b>.</td></tr>
+      <tr><td>VRAM 10 to 12 GB</td><td><code>qwen3:14b</code></td><td>9.3 GB</td>
+        <td>Noticeably smarter and more careful with logs, scripts and step-by-step reasoning.</td></tr>
+      <tr><td>VRAM 16 GB or more</td><td><code>gpt-oss:20b</code></td><td>14 GB</td>
+        <td>Strong reasoning, OpenAI's open model. Needs at least 16 GB of memory.</td></tr>
+      <tr><td>VRAM 24 GB or more</td><td><code>qwen3:30b</code></td><td>19 GB</td>
+        <td>Best quality on this list, and fast for its size (only part of the model works on each word).</td></tr>
+    </table>
+    <div class="tip"><b>Rule of thumb:</b> pick a model whose download is at least 1 to 2 GB smaller than your VRAM, because the conversation itself also uses memory.
+      If a model is too big, Ollama still runs it by sharing it between your graphics card and RAM; it just gets much slower.
+      Not sure? Start with <code>qwen3:8b</code>. You can install another one later and switch in Settings.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">5</span>Download the model</h2>
+    <ol>
+      <li>Press <kbd>Win</kbd> + <kbd>R</kbd>, type <b>cmd</b>, press <kbd>Enter</kbd> to open Command Prompt.</li>
+      <li>Type this command (swap in the model you picked) and press <kbd>Enter</kbd>:
+        <div class="cmd"><code>ollama pull qwen3:8b</code><button class="sm alt copy">Copy</button></div>
+        It shows a progress bar. Wait until it says <b>success</b>.</li>
+      <li>Check it's there:
+        <div class="cmd"><code>ollama list</code><button class="sm alt copy">Copy</button></div>
+        You should see your model in the list.</li>
+      <li>Optional quick test (type <b>/bye</b> to leave):
+        <div class="cmd"><code>ollama run qwen3:8b "Say hello in one sentence"</code><button class="sm alt copy">Copy</button></div></li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">6</span>Connect it to Security Simulator</h2>
+    <ol>
+      <li>Click <b>Check again</b> in the box at the top of this page. It starts Ollama if needed; the dot turns green when it finds your model.</li>
+      <li>Click <b>Back to the game</b>, open <b>Settings</b> (the gear), go to <b>AI Mentor</b>, and choose your model in the <b>Model</b> list.</li>
+      <li>Open any mode and ask its mentor a question. The first answer takes a little longer while the model loads.</li>
+    </ol>
+    <p class="note">From now on, Security Simulator starts Ollama for you when you launch the game.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">?</span>If something goes wrong</h2>
+    <ul>
+      <li><b>"ollama is not recognized"</b> in Command Prompt: close Command Prompt and open a new one. If it still happens, restart your PC.</li>
+      <li><b>Answers are very slow:</b> try a smaller model, close games and other apps that use the graphics card, or use <b>Unload</b> in Settings ▸ AI Mentor to free memory.</li>
+      <li><b>"Out of memory" error:</b> the model is too big for your PC. Pick the next one down in step 4.</li>
+      <li><b>Remove a model you don't use:</b> <div class="cmd"><code>ollama rm qwen3:14b</code><button class="sm alt copy">Copy</button></div></li>
+      <li><b>Installed Ollama to a custom folder:</b> start Ollama from the Start menu before you launch the game.</li>
+      <li>Official help: <span class="link" data-url="https://docs.ollama.com/windows">Ollama for Windows docs</span> ·
+        <span class="link" data-url="https://ollama.com/library">full model library</span></li>
+    </ul>
+  </div>
+</div>
+<script>
+  const $ = (id) => document.getElementById(id);
+  async function post(path, body) {
+    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "X-SS": "1" }, body: JSON.stringify(body || {}) });
+    return r.json();
+  }
+  // Outside links open in your normal web browser.
+  document.querySelectorAll("[data-url]").forEach((el) => el.onclick = () => {
+    post("/api/core/open", { url: el.dataset.url }).catch(() => window.open(el.dataset.url, "_blank"));
+  });
+  document.querySelectorAll(".copy").forEach((b) => b.onclick = async () => {
+    const text = b.parentElement.querySelector("code").textContent;
+    try { await navigator.clipboard.writeText(text); } catch (e) {
+      const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove();
+    }
+    b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+  });
+  function show(cls, text) { $("st-dot").className = "dot " + cls; $("st-text").innerHTML = text; }
+  function report(st) {
+    if (st.running && st.models && st.models.length) {
+      show("ok", `<b>Ollama is running</b> with ${st.models.length} model${st.models.length > 1 ? "s" : ""}: ${st.models.map((m) => m.name).join(", ")}. Go to step 6.`);
+    } else if (st.running) {
+      show("mid", "<b>Ollama is running</b> but has no models yet. Do steps 4 and 5.");
+    } else if (st.installed === false) {
+      show("bad", "<b>Ollama isn't installed</b> (or isn't in its usual folder). Start at step 1.");
+    } else {
+      show("bad", "<b>Ollama isn't running.</b> Click Check again to start it.");
+    }
+  }
+  async function check(start) {
+    $("st-btn").disabled = true;
+    show("", start ? "Starting Ollama and checking... (up to 25 seconds)" : "Checking for Ollama...");
+    try { report(await post(start ? "/api/ai/start" : "/api/ai/status")); }
+    catch (e) { show("bad", "Couldn't reach Security Simulator. Is the game still open?"); }
+    $("st-btn").disabled = false;
+  }
+  $("st-btn").onclick = () => check(true);
+  check(false);
+</script>
+</body>
+</html>

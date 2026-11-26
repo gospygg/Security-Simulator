@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Security Simulator - starting</title>
+<link rel="icon" href="/static/ss.ico">
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { background: #0d1117; color: #e6edf3; font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+         display: flex; align-items: center; justify-content: center; }
+  .card { width: 460px; max-width: 90vw; background: #161b22; border: 1px solid #30363d; border-radius: 12px;
+          padding: 32px 36px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  .sub { color: #8b949e; margin: 0 0 24px; }
+  .spin { width: 44px; height: 44px; margin: 0 auto 20px; border: 4px solid #30363d; border-top-color: #58a6ff;
+          border-radius: 50%; animation: s 0.9s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  #msg { font-size: 17px; font-weight: 600; margin: 0 0 6px; }
+  #detail { color: #8b949e; font-size: 14px; margin: 0 0 18px; min-height: 42px; }
+  .bar { height: 8px; background: #21262d; border-radius: 4px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: #58a6ff; transition: width .4s linear; }
+  #secs { color: #8b949e; font-size: 13px; margin-top: 8px; }
+  .warn .spin { display: none; }
+  .warn #msg { color: #d29922; }
+  button { margin: 18px 4px 0; background: #238636; color: #fff; border: 0; border-radius: 6px; padding: 8px 18px;
+           font: inherit; cursor: pointer; display: none; }
+  button.alt { background: #30363d; }
+  .warn #go { display: inline-block; }
+  .missing #guide { display: inline-block; }
+  .missing .bar, .missing #secs { display: none; }
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <h1>Security Simulator</h1>
+  <p class="sub">Getting things ready</p>
+  <div class="spin"></div>
+  <p id="msg">Starting the AI mentor (Ollama)...</p>
+  <p id="detail">Ollama wasn't running, so it's being started for you.<br>This can take up to 20 seconds. The game opens by itself when it's ready.</p>
+  <div class="bar"><div id="fill"></div></div>
+  <div id="secs">0 s</div>
+  <button id="guide">Open the setup guide</button>
+  <button id="go">Continue to the game</button>
+</div>
+<script>
+  const LIMIT = 20, t0 = Date.now();
+  const $ = id => document.getElementById(id);
+  let done = false;
+  $("go").onclick = () => location.replace("/");
+  $("guide").onclick = () => location.href = "/static/ollama-setup.html";
+  function tick() {
+    if (done) return;
+    const s = Math.floor((Date.now() - t0) / 1000);
+    $("secs").textContent = s + " s";
+    $("fill").style.width = Math.min(100, (s / LIMIT) * 100) + "%";
+  }
+  async function poll() {
+    if (done) return;
+    try {
+      const b = await (await fetch("/api/boot", { cache: "no-store" })).json();
+      if (b.state === "ready") {
+        done = true;
+        $("msg").textContent = "AI mentor is running. Opening the game...";
+        $("fill").style.width = "100%";
+        setTimeout(() => location.replace("/"), 600);
+        return;
+      }
+      if (b.state === "missing") {
+        done = true;
+        $("card").classList.add("warn", "missing");
+        $("msg").textContent = "Ollama isn't installed";
+        $("detail").textContent = "The AI mentor needs Ollama, a free program that runs AI models on your own PC. "
+          + "Everything else in the game works without it. The setup guide walks you through installing it and picking a model.";
+        $("go").textContent = "Continue without the mentor";
+        $("go").classList.add("alt");
+        return;
+      }
+      if (b.state === "failed") {
+        done = true;
+        $("card").classList.add("warn");
+        $("msg").textContent = "The AI mentor couldn't be started";
+        $("detail").textContent = (b.msg || "") + " Everything else in the game works. Opening the game in 5 seconds.";
+        setTimeout(() => location.replace("/"), 5000);
+        return;
+      }
+    } catch (e) { /* server still starting - keep waiting */ }
+    setTimeout(poll, 500);
+  }
+  setInterval(tick, 250);
+  poll();
+</script>
+</body>
+</html>

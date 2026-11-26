@@ -125,10 +125,12 @@ async function drawSettings(root) {
   const st = await api("/api/ai/status");
   const box = $("#ai-box", root);
   if (!st.running) {
-    box.innerHTML = `<p><span class="dot bad"></span> Ollama isn't running. Start the Ollama app, then come back here. Everything except the AI chat works without it.</p>`;
+    box.innerHTML = st.installed === false
+      ? `<p><span class="dot bad"></span> Ollama isn't installed. Everything except the AI chat works without it.</p><p><a href="/static/ollama-setup.html">Open the setup guide</a> - step-by-step install and which model to pick for your PC.</p>`
+      : `<p><span class="dot bad"></span> Ollama isn't running. Start the Ollama app, then come back here. Everything except the AI chat works without it.</p><p><a href="/static/ollama-setup.html">Setup guide</a></p>`;
     return;
   }
-  box.innerHTML = `<p><span class="dot ok"></span> Ollama ${esc(st.version)} is running.</p>
+  box.innerHTML = `<p><span class="dot ok"></span> Ollama ${esc(st.version)} is running.${st.models.length ? "" : ` No models installed yet - <a href="/static/ollama-setup.html">see step 4 of the setup guide</a> to pick one.`} <a href="/static/ollama-setup.html">Model guide</a></p>
     <label>Model <select id="ai-model"><option value="">- pick a model -</option>${st.models.map((m) => `<option value="${esc(m.name)}" ${m.name === st.model ? "selected" : ""}>${esc(m.name)} (${m.size_gb} GB)</option>`).join("")}</select></label>
     <label class="check"><input type="checkbox" id="ai-think" ${st.think ? "checked" : ""}> Think harder (slower, more careful answers)</label>
     <div class="row"><button id="ai-warm">Load it now</button><button class="ghost" id="ai-unload">Unload (free GPU memory)</button></div>`;
