@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Simulator</title>
+<link rel="icon" href="/static/ss.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/shell.css">
+</head>
+<body class="theme-shell">
+<header id="topbar">
+  <div class="brand" id="brand" title="Home"><span class="logo">SS</span><span class="brand-name">Security Simulator</span></div>
+  <nav id="modetabs"></nav>
+  <div class="top-right">
+    <button class="topbtn" id="tb-stats" title="Your stats across every mode">📊 Stats</button>
+    <button class="topbtn" id="tb-settings" title="Settings">⚙️ Settings</button>
+    <button class="topbtn" id="tb-quit" title="Save and close">⏻</button>
+  </div>
+</header>
+<main id="root"></main>
+<div id="toasts"></div>
+<div id="modal" class="modal hidden"><div id="modal-box"></div></div>
+<script type="module" src="/static/shell.js"></script>
+</body>
+</html>

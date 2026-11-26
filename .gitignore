@@ -1,0 +1,9 @@
+# Installed tools (large, not ours)
+apps/
+
+# Personal progress, settings, browser profile, logs
+save/
+
+# Python cache
+__pycache__/
+*.pyc
