@@ -231,7 +231,7 @@ def game_tests(page):
                     if p not in need_session:
                         need_session.append(p)
                 exp = f"{mode}-home" if dimmed else f"{mode}-{p}" + (f"-{t}" if t else "")   # no mission: the game sends you Home
-                if want != exp:
+                if want != exp and not want.startswith(exp + "-"):     # a deeper chapter under the page's own is fine (campaign-beat-p1)
                     fail(f"[game] {mode}-{p}: the page set Help target '{want}', expected '{exp}'")
                 if want not in anchors:
                     fail(f"[game] {exp}: Help target #{want} has no chapter")
@@ -257,7 +257,8 @@ def game_tests(page):
         if (call(mode, "hub").get("session")):
             print(f"  [game] {mode}: a mission is in progress - skipped re-checking {need} with a mission running")
             continue
-        how = {"forensics": ("start", {"kind": "story", "id": "1-1"}), "ir": ("start", {"kind": "story", "id": "1"})}   # modes that start differently
+        how = {"forensics": ("start", {"kind": "story", "id": "1-1"}), "ir": ("start", {"kind": "story", "id": "1"}),   # modes that start differently
+               "campaign": ("start", {"beat": "p1"})}
         act, body = how.get(mode, ("story_start", {"id": "1-1"}))
         call(mode, act, body)
         page.click("#brand")

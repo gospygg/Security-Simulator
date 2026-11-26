@@ -993,3 +993,69 @@ def _ep_result(page):
     page.click("#nv-fin")
     page.wait_for_selector(".result .rbig")
     page.wait_for_timeout(400)
+
+
+# ------------------------------------------------------------------------------------------------ Campaign
+P1_GOOD = [("say", "v_callback"), ("say", "q_approved"), ("say", "q_unusual"), ("say", "a_deny"), ("account", "revoke"), ("account", "reset")]
+
+
+def cp_page(page, setup=None):
+    shell(page, "localStorage.setItem('cp.drawerOpen','0'); localStorage.setItem('cp.objOpen','1');")
+    api(page, "campaign", "reset", {"confirm": "RESET"})
+    if setup:
+        setup(page)
+    to_mode(page, "campaign")
+    page.add_style_tag(content="#toasts{display:none !important}")
+
+
+def _cp_play_p1(pg, finish=True):
+    api(pg, "campaign", "start", {"beat": "p1"})
+    api(pg, "campaign", "act", {"op": "seen_brief"})
+    for op, k in P1_GOOD:
+        api(pg, "campaign", "act", {"op": op, "id": k} if op == "say" else {"op": op, "action": k})
+    api(pg, "campaign", "act", {"op": "ticket", "category": "Security incident", "priority": "P2 - High", "route": "Escalate to the SOC",
+                                "ip": "203.0.113.47", "notes": "Rosa approved one push at 06:52 CDT from 203.0.113.47. Revoked sessions and reset the password."})
+    if finish:
+        api(pg, "campaign", "finish")
+
+
+@recipe("campaign-home")
+def _cp_home(page):
+    cp_page(page, _cp_play_p1)
+    page.wait_for_selector(".cp-beat.st-done")
+
+
+@recipe("campaign-p1")
+def _cp_p1(page):
+    def setup(pg):
+        api(pg, "campaign", "start", {"beat": "p1"})
+        api(pg, "campaign", "act", {"op": "seen_brief"})
+        for k in ("q_signing", "q_working"):                # nothing that gives an answer away
+            api(pg, "campaign", "act", {"op": "say", "id": k})
+    cp_page(page, setup)
+    page.wait_for_selector(".hd")
+    page.click(".hd-tabs [data-tab=log]")
+    page.wait_for_selector(".hd-log")
+
+
+@recipe("campaign-p2")
+def _cp_p2(page):
+    def setup(pg):
+        _cp_play_p1(pg)
+        api(pg, "campaign", "start", {"beat": "p2"})
+        api(pg, "campaign", "act", {"op": "seen_brief"})
+    cp_page(page, setup)
+    page.wait_for_selector(".sc")
+    page.click(".sc-tabs [data-tab=search]")
+    page.fill("#sq", "index=azuread user=rdelgado result=Success")       # nothing here that the alert doesn't already say
+    page.click("#sq-go")
+    page.wait_for_selector(".sc-e")
+
+
+@recipe("campaign-debrief")
+def _cp_debrief(page):
+    cp_page(page, lambda pg: _cp_play_p1(pg, finish=False))
+    page.wait_for_selector("#tk-go")
+    page.click("#tk-go")
+    page.click("#modal:not(.hidden) button.primary")
+    page.wait_for_selector(".cp-deb")

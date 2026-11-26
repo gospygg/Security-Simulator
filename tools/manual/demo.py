@@ -166,6 +166,10 @@ def examprep():
     _write("examprep", {"pbq": pbq, "qrec": qrec, "results": results, "last_set": None, "session": None, "minutes": 1430.0, "last_seen": now})
 
 
+def campaign():
+    _write("campaign", {})          # an empty campaign - the recipes play what each picture needs (your real one is backed up first)
+
+
 def main():
     if os.environ.get("MANUAL_DEMO") != "1":
         print("This replaces your saved progress with demo progress for the manual's pictures.")
@@ -179,6 +183,7 @@ def main():
     forensics()
     ir()
     examprep()
+    campaign()
     print("Demo progress written.")
     return 0
 

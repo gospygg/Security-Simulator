@@ -8,7 +8,7 @@ APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAN = os.path.join(APP, "Manual")
 # Modes whose manual section is written. For these, every page in the mode's navigation must have its own chapter
 # (anchor "<mode>-<page>") so the ❓ Help button lands on the right place. Add a mode here when its section is written.
-DOCUMENTED = ["soc", "script", "appsec", "helpdesk", "vuln", "forensics", "ir", "examprep"]
+DOCUMENTED = ["campaign", "soc", "script", "appsec", "helpdesk", "vuln", "forensics", "ir", "examprep"]
 
 
 def sub_tabs(path, prefix):

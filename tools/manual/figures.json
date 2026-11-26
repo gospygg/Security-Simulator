@@ -290,6 +290,104 @@
   ],
   "where": "00-getting-started.md \u203a Using this manual in the game"
  },
+ "campaign-home": {
+  "id": "campaign-home",
+  "shot": "campaign-home",
+  "caption": "The campaign map, with the prologue's first beat finished.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".cp-hero-side",
+    "label": "Your progress, and the button to carry on"
+   },
+   {
+    "n": 2,
+    "sel": ".cp-beat.st-done >> nth=0",
+    "label": "A finished beat, with your score"
+   },
+   {
+    "n": 3,
+    "sel": ".cp-beat.st-open >> nth=0",
+    "label": "The next beat to play"
+   },
+   {
+    "n": 4,
+    "sel": ".cp-actc.soon >> nth=0",
+    "label": "An act that isn't built yet"
+   }
+  ],
+  "where": "05-campaign.md \u203a Campaign map"
+ },
+ "campaign-p1": {
+  "id": "campaign-p1",
+  "shot": "campaign-p1",
+  "caption": "The service desk: the call, Rosa's account and the ticket.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#hd-call",
+    "label": "The call: what's been said, and what you can say"
+   },
+   {
+    "n": 2,
+    "sel": ".hd-tabs",
+    "label": "Rosa's directory entry and account actions, her sign-in log, and the verification policy"
+   },
+   {
+    "n": 3,
+    "sel": ".hd-logw",
+    "label": "The sign-in log"
+   },
+   {
+    "n": 4,
+    "sel": "#hd-tk",
+    "label": "The ticket"
+   }
+  ],
+  "where": "05-campaign.md \u203a Prologue: Slack Water"
+ },
+ "campaign-p2": {
+  "id": "campaign-p2",
+  "shot": "campaign-p2",
+  "caption": "The SOC console: a search across the campaign's logs.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".sc-tabs",
+    "label": "The alert, search, threat intel, response and report"
+   },
+   {
+    "n": 2,
+    "sel": ".sc-qbar",
+    "label": "The search bar - SPL, as in Splunk"
+   },
+   {
+    "n": 3,
+    "sel": ".sc-e >> nth=0",
+    "label": "A log event, with its pin button"
+   }
+  ],
+  "where": "05-campaign.md \u203a Prologue: Slack Water"
+ },
+ "campaign-debrief": {
+  "id": "campaign-debrief",
+  "shot": "campaign-debrief",
+  "caption": "The top of a beat's debrief. (The marked items below it are left out of this picture, so it doesn't give the answers away.)",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".cp-big",
+    "label": "Your score"
+   },
+   {
+    "n": 2,
+    "sel": ".cp-cons",
+    "label": "What your choices set in motion"
+   }
+  ],
+  "where": "05-campaign.md \u203a Debrief",
+  "crop": ".cp-debtop"
+ },
  "soc-home": {
   "id": "soc-home",
   "shot": "soc-home",

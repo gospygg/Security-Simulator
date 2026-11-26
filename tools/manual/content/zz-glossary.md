@@ -930,3 +930,28 @@ A network scanner that finds which hosts are up and which ports are open. `--top
 ### Active scan
 aliases: active scanning, active scans
 A scan that sends traffic to the target, such as an Nmap port scan. A passive scan only listens or reads what's already available.
+
+### MFA fatigue
+aliases: push bombing, MFA bombing
+An attack that floods someone with MFA push prompts, using a stolen password, until they approve one just to make them stop. ATT&CK T1621.
+
+### Inbox rule
+aliases: inbox rules
+A mailbox rule that acts on new mail automatically. Attackers use them to forward invoice and payment mail to themselves and hide it from the owner.
+
+### Look-alike domain
+aliases: look-alike domains
+A domain registered to look like a real one at a glance, such as kestrel-remit.example for kestrel.example. Used for phishing and invoice fraud.
+
+### Conditional Access
+case: yes
+Entra ID's sign-in policy engine. It can block or allow sign-ins by user, location, IP address, device and risk.
+
+### Number matching
+aliases: number matching
+An MFA setting where the sign-in screen shows a number that the user has to type into the Authenticator app. It defeats MFA fatigue, because approving blindly no longer works.
+
+### ISAC
+case: yes
+aliases: ISACs
+An Information Sharing and Analysis Center: a group where companies in one industry share threat intelligence with each other.
