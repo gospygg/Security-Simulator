@@ -12,14 +12,19 @@
   <div class="brand" id="brand" title="Home"><span class="logo">SS</span><span class="brand-name">Security Simulator</span></div>
   <nav id="modetabs"></nav>
   <div class="top-right">
-    <button class="topbtn" id="tb-stats" title="Your stats across every mode">📊 Stats</button>
-    <button class="topbtn" id="tb-settings" title="Settings">⚙️ Settings</button>
+    <button class="topbtn" id="tb-help" title="Open the manual at the chapter for this screen (F1)">❓ <span class="tbl">Help</span></button>
+    <button class="topbtn" id="tb-manual" title="Open the full manual">📖 <span class="tbl">Manual</span></button>
+    <button class="topbtn" id="tb-stats" title="Your stats across every mode">📊 <span class="tbl">Stats</span></button>
+    <button class="topbtn" id="tb-settings" title="Settings">⚙️ <span class="tbl">Settings</span></button>
     <button class="topbtn" id="tb-quit" title="Save and close">⏻</button>
   </div>
 </header>
 <main id="root"></main>
 <div id="toasts"></div>
 <div id="modal" class="modal hidden"><div id="modal-box"></div></div>
+<div id="manual-ov" hidden><div class="mo-bar"><b>📖 Manual</b><span class="muted" id="mo-where"></span><span class="grow"></span>
+  <button class="ghost" id="mo-browser" title="Open the manual in your web browser">Open in browser ↗</button><button id="mo-close" title="Close (Esc)">✕ Close</button></div>
+  <iframe id="mo-frame" title="Security Simulator manual"></iframe></div>
 <script type="module" src="/static/shell.js"></script>
 </body>
 </html>

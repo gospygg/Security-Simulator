@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Simulator — Manual</title>
+<style>{{CSS}}</style>
+</head>
+<body>
+<aside id="side">
+  <a class="brand" href="#top" id="brand-link"><span class="logo">SS</span><span><b>Security Simulator</b><small>Player's manual</small></span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search the manual  ( / )" autocomplete="off" spellcheck="false"><div id="res" hidden></div></div>
+  <nav id="toc" aria-label="Table of contents"><ol>{{TOC}}</ol></nav>
+</aside>
+<main id="main">
+  <div class="topbar"><span id="crumb">Contents</span><span class="grow"></span>
+    <button id="back" hidden title="Return to the place you jumped from">↩ Back to where you were</button>
+    <button id="totop" title="Back to the table of contents">▲ Contents</button></div>
+  <article id="doc">
+    <section class="cover" id="top">
+      <div class="logo big">SS</div>
+      <h1>Security Simulator</h1>
+      <p class="lead">The complete player's manual — every mode, every screen, every button.</p>
+      <div class="howto"><b>How to use this manual</b>
+        <ul><li>The <b>contents</b> on the left lists every section and chapter. Click any entry to jump there.</li>
+          <li><b>Search</b> (press <kbd>/</kbd>) finds any word in the manual.</li>
+          <li><span class="demo-gl">Underlined words</span> are glossary terms. Click one to read its definition, then press <b>↩ Back to reading</b> to return to exactly where you were.</li>
+          <li>After any jump, <b>↩ Back to where you were</b> appears at the top right.</li>
+          <li>Pictures have numbered markers that match the list under each picture. Click a picture to see it full size.</li>
+          <li>Inside the game, the <b>❓ Help</b> button opens the chapter for the screen you're on.</li></ul></div>
+      <div class="cover-toc"><b>Sections</b><ol>{{TOC}}</ol></div>
+    </section>
+    {{BODY}}
+  </article>
+</main>
+<div id="lightbox" hidden><img alt=""><div class="lb-cap"></div><button class="lb-x">✕ Close</button></div>
+<script>{{JS}}</script>
+</body>
+</html>

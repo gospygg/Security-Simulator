@@ -42,6 +42,7 @@ function stopTimers() { S.timers.forEach(clearInterval); S.timers = []; }
 async function go(page) {
   if (page === "room" && !S.view?.session) { toast("Nothing running", "Start an exercise from Home first.", "warn"); page = "home"; }
   S.page = page;
+  document.body.dataset.help = "ir-" + page;          // ❓ Help opens this page's manual chapter
   stopTimers();
   $$(".ir-nav .nav-it", S.root).forEach((b) => b.classList.toggle("on", b.dataset.p === page));
   $$(".ir-nav .nav-it", S.root).forEach((b) => b.classList.toggle("dim", b.dataset.p === "room" && !S.view?.session));

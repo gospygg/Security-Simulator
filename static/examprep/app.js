@@ -3,6 +3,7 @@
 // weak-spot review (spaced repetition) · PBQ practice. Multiple-choice questions come from the private CertMaster bank
 // (imported from the vault, kept in save/) and the game's own question pool. Owns nothing outside #root.
 import { $, $$, esc, toast, modal, closeModal, confirmBox, mentorPanel, notesPanel, modeApi } from "/static/core.js";
+import { mountLab } from "/static/examprep/lab.js";
 
 const ep = modeApi("examprep");
 const S = { root: null, page: "home", drawer: localStorage.getItem("ep.drawer") || "mentor", drawerOpen: localStorage.getItem("ep.drawerOpen") === "1",
@@ -30,6 +31,8 @@ export async function mount(root) {
     <aside class="ep-drawer" id="ep-drawer"></aside></div>`;
   $$(".ep-nav .nav-it", root).forEach((b) => b.onclick = () => navTo(b.dataset.p));
   drawDrawer();
+  // start clean every time the mode opens: what's in progress comes from the save, not from a previous visit to the tab
+  Object.assign(S, { page: "home", set: null, item: null, q: null, review: null, ans: {}, place: {}, pick: null, hub: null });
   const sv = await ep("set_view");
   if (sv.auto) showResult(sv.auto);
   if (sv.session) { S.set = sv.session; S.item = sv.item; go("set"); return; }
@@ -57,6 +60,8 @@ async function go(page) {
   S.page = page;
   const navKey = { run: "pbq", set: S.set?.mode === "mock" ? "mock" : S.set?.mode === "weak" ? "weak" : "practice", result: "history" }[page] || page;
   $$(".ep-nav .nav-it", S.root).forEach((b) => b.classList.toggle("on", b.dataset.p === navKey));
+  // Help target: the six pages are examprep-<page>; inside a set, a PBQ, a lab or the results, Help opens that chapter
+  document.body.dataset.help = "examprep-" + ({ run: S.q?.lab ? "lab" : "pbq-run", set: S.set?.mode === "mock" ? "mock-run" : "set", result: "result" }[page] || page);
   const el = $("#ep-page", S.root);
   try {
     if (page === "home") await drawHome(el);
@@ -162,7 +167,7 @@ async function drawMock(el) {
   const h = S.hub || (S.hub = await ep("hub"));
   const mocks = h.results.filter((r) => r.mode === "mock");
   el.innerHTML = `<div class="pad mock"><h2>⏱ Mock exam</h2>
-    <div class="card"><ul class="facts"><li><b>85 items</b>: 7 performance-based questions first, then 78 multiple-choice</li><li><b>165 minutes</b>, one clock - the exam submits itself at 0:00</li>
+    <div class="card"><ul class="facts"><li><b>85 items</b>: 7 performance-based items first - 2 hands-on <b>labs</b> and 5 PBQs - then 78 multiple-choice</li><li><b>165 minutes</b>, one clock - the exam submits itself at 0:00</li>
       <li>Weighted like CS0-004: Security Operations 34% · Vulnerability Management 26% · Incident Response 24% · Reporting 16%</li>
       <li>About a third of the multiple-choice questions are your <b>exam-coded</b> CertMaster questions; the rest come from the lesson pool</li>
       <li>No feedback until the end. Flag questions and come back to them, like the real exam</li>
@@ -298,7 +303,7 @@ async function openNav(finishing) {
   const un = nav.filter((n) => !n.done).length, fl = nav.filter((n) => n.flag).length;
   modal(`<h2>${finishing ? "Review before you finish" : "All questions"}</h2>
     <p>${un ? `<b class="warn">${un} unanswered</b> · ` : "All answered · "}${fl} flagged</p>
-    <div class="navgrid">${nav.map((n, k) => `<button class="ng ${n.done ? "done" : ""} ${n.flag ? "fl" : ""} ${n.ok === true ? "ok" : n.ok === false ? "no" : ""}" data-k="${k}">${k + 1}${n.t === "pbq" ? "<small>PBQ</small>" : ""}${n.flag ? "🚩" : ""}</button>`).join("")}</div>
+    <div class="navgrid">${nav.map((n, k) => `<button class="ng ${n.done ? "done" : ""} ${n.flag ? "fl" : ""} ${n.ok === true ? "ok" : n.ok === false ? "no" : ""}" data-k="${k}">${k + 1}${n.t === "pbq" ? `<small>${n.lab ? "LAB" : "PBQ"}</small>` : ""}${n.flag ? "🚩" : ""}</button>`).join("")}</div>
     <div class="row end">${finishing ? `<button class="primary" id="nv-fin">${S.set.mode === "mock" ? "Submit the exam" : "Finish and see results"}</button>` : ""}<button class="ghost" id="nv-x">Back to the questions</button></div>`, { wide: true });
   $("#nv-x").onclick = closeModal;
   $$(".ng").forEach((b) => b.onclick = () => { closeModal(); goItem(+b.dataset.k); });
@@ -370,7 +375,7 @@ async function drawList(el) {
   el.innerHTML = `<div class="pad"><h2>🧩 PBQ practice</h2><p class="muted">Each run reshuffles the options and tiles, and some PBQs generate new data every time. Aim for 80%+ on each.</p>
     ${Object.keys(byDom).sort().map((d) => `<div class="label">${d}.0 ${esc(h.domains[d].name)} (${h.domains[d].weight}%)</div>
       <div class="pbq-list">${byDom[d].sort((a, b) => a.obj.localeCompare(b.obj)).map((p) => `<button class="pbq-it" data-id="${p.id}">
-        <span class="obj">${p.obj}</span><span class="pt"><b>${esc(p.title)}</b><span class="muted small">${esc(h.objectives[p.obj])} · ~${p.minutes} min</span></span>
+        <span class="obj">${p.obj}</span><span class="pt"><b>${p.lab ? `<span class="ep-lab">LAB</span> ` : ""}${esc(p.title)}</b><span class="muted small">${esc(h.objectives[p.obj])} · ~${p.minutes} min</span></span>
         <span class="pbest ${p.best == null ? "" : p.best >= 80 ? "good" : p.best >= 60 ? "warn" : "bad"}">${p.best == null ? "New" : `Best ${p.best}%`}<span class="muted small">${p.attempts ? `${p.attempts} tr${p.attempts > 1 ? "ies" : "y"}` : ""}</span></span></button>`).join("")}</div>`).join("")}</div>`;
   $$(".pbq-it", el).forEach((b) => b.onclick = async () => {
     if (S.q && !S.review && S.ctx === "pbq" && !(await confirmBox(`Abandon "${S.q.title}"?`, "Abandon"))) return;
@@ -398,13 +403,24 @@ function drawRun(el) {
       : `<span class="clock" id="rn-clock" title="Suggested time: ${q.minutes} min"></span><button class="ghost" id="rn-scen">📄 Scenario</button>
         <button class="ghost" id="rn-reset">Reset</button><button class="primary" id="rn-submit">Submit</button><button class="ghost" id="rn-leave">Leave</button>`}</div>
     <div class="instr"><b>Instructions:</b> ${esc(q.instructions)}</div>
-    <div class="run-body ${q.exhibits.length ? "" : "noex"}">
+    ${q.lab ? `<div class="run-body lab"><div class="labpane" id="labpane"></div><div class="secs"><div class="scen"><b>Scenario</b><p>${esc(q.scenario)}</p></div>
+      ${q.sections.map(secHtml).join("")}</div></div></div>` : `<div class="run-body ${q.exhibits.length ? "" : "noex"}">
       ${q.exhibits.length ? `<div class="exhibits"><div class="scen"><b>Scenario</b><p>${esc(q.scenario)}</p></div>${q.exhibits.map(exHtml).join("")}</div>` : ""}
       <div class="secs">${q.exhibits.length ? "" : `<div class="scen"><b>Scenario</b><p>${esc(q.scenario)}</p></div>`}
         ${q.sections.map(secHtml).join("")}
         ${q.tiles.length && !rv ? `<div class="tray" id="rn-tray"><div class="label">Tiles - drag onto a target, or click a tile then click a target</div><div class="tiles">${trayHtml()}</div></div>` : ""}
-      </div></div></div>`;
+      </div></div></div>`}`;
   wireRun(el);
+  if (q.lab) {
+    const sec = q.sections.find((x) => x.kind === "lab");
+    S.ans._lab = S.ans._lab || {};
+    mountLab($("#labpane", el), sec, { state: S.ans._lab, readOnly: !!rv, save: () => { if (!S.review) syncAns(); },
+      record: (rec, value) => {
+        if (S.review) return;
+        sectionFields(sec).filter((f) => f.auto && f.rec === rec).forEach((f) => { S.ans[f.id] = value; const i = $(`input[data-f="${f.id}"]`, el); if (i) i.value = value; });
+        syncAns();
+      } });
+  }
   if (!rv && !inSet) {
     const start = Date.now() - (q.elapsed || 0) * 1000;
     const tick = () => { const c = $("#rn-clock"); if (c) { const s = Math.round((Date.now() - start) / 1000); c.textContent = `⏱ ${fmt(s)} / ~${q.minutes}:00`; c.classList.toggle("warn", s > q.minutes * 60); } };
@@ -423,6 +439,7 @@ function exHtml(e) {
 function secHtml(s) {
   const head = s.title ? `<div class="sec-t">${esc(s.title)}</div>` : "";
   if (s.kind === "fields") return `<div class="sec">${head}${s.rows.map((r) => `<div class="frow ${r.field.t}"><div class="fl">${esc(r.label)}</div><div class="fc">${fieldHtml(r.field)}</div></div>`).join("")}</div>`;
+  if (s.kind === "lab") return `<div class="sec">${head.replace(esc(s.title), "Tasks and questions")}${s.tasks.map((r) => `<div class="frow ${r.field.t}${r.field.auto ? " auto" : ""}"><div class="fl">${esc(r.label)}</div><div class="fc">${fieldHtml(r.field)}</div></div>`).join("")}</div>`;
   if (s.kind === "cards") return `<div class="sec">${head}<div class="cards">${s.items.map((i) => `<div class="pcard"><div>${esc(i.text)}</div>${fieldHtml(i.field)}</div>`).join("")}</div></div>`;
   if (s.kind === "flow") return `<div class="sec">${head}<div class="flow">${s.stages.map((st, i) => `${i ? `<div class="arrow">➜</div>` : ""}<div class="stage"><b>${esc(st.label)}</b>
     ${st.sub ? `<span class="muted small">${esc(st.sub)}</span>` : ""}${st.fields.map(fieldHtml).join("")}</div>`).join("")}</div></div>`;
@@ -452,6 +469,8 @@ function fieldHtml(f) {
   const dis = rv ? "disabled" : "";
   const v = S.ans[f.id];
   if (f.t === "select") return `<div class="fw">${mark(f.id)}<select data-f="${f.id}" ${dis}><option value="">- select -</option>${f.options.map((o) => `<option ${v === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></div>${why(f.id)}`;
+  if (f.t === "text" && f.auto) return `<div class="fw">${mark(f.id)}<input data-f="${f.id}" class="mono auto" readonly tabindex="-1" placeholder="(not recorded yet)" value="${esc(v || "")}"></div>
+    ${rv ? "" : `<div class="muted small">🔒 ${esc(f.hint || "Filled in by the lab.")}</div>`}${why(f.id)}`;
   if (f.t === "text") return `<div class="fw">${mark(f.id)}<input data-f="${f.id}" class="${f.mono ? "mono" : ""}" placeholder="${esc(f.placeholder || "type here")}" value="${esc(v || "")}" ${dis} autocomplete="off" spellcheck="false"></div>${why(f.id)}`;
   if (f.t === "check") {
     const r = S.review?.result.fields[f.id];
@@ -485,6 +504,7 @@ function trayHtml() {
 function sectionFields(s) {
   if (s.kind === "fields") return s.rows.map((r) => r.field);
   if (s.kind === "cards") return s.items.map((i) => i.field);
+  if (s.kind === "lab") return s.tasks.map((t) => t.field);
   if (s.kind === "flow") return s.stages.flatMap((st) => st.fields);
   return s.rows.flatMap((r) => r.filter((c) => typeof c !== "string"));
 }

@@ -68,6 +68,7 @@ export async function go(page, arg = null) {
   }
   S.page = page;
   S.arg = arg;
+  document.body.dataset.help = "soc-" + page;          // ❓ Help opens this page's manual chapter
   $$(".soc-nav .nav-it", S.root).forEach((b) => b.classList.toggle("on", b.dataset.p === page));
   $$(".soc-nav .nav-it", S.root).forEach((b) => b.classList.toggle("dim", NEEDS_SESSION.has(b.dataset.p) && !S.sess?.session));
   const el = $("#soc-page", S.root);

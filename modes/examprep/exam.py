@@ -128,18 +128,22 @@ def new_weak(d, save_dir, n=20):
 def new_mock(d, save_dir, use_game):
     rng = random.Random()
     # PBQs: spread across domains, weighted like the exam
+    # Both labs are always in (CompTIA's practice exam had two); the rest of the performance-based slots are ordinary PBQs.
+    labs = [p for p in PB.PBQS if p.get("lab")]
+    rng.shuffle(labs)
     byd = {}
     for p in PB.PBQS:
-        byd.setdefault(p["obj"][0], []).append(p)
+        if not p.get("lab"):
+            byd.setdefault(p["obj"][0], []).append(p)
     pb = []
     order = ["1", "2", "3", "1", "2", "4", "1", "3", "2"]
     for dom in order:
-        if len(pb) >= MOCK_PBQS:
+        if len(pb) >= MOCK_PBQS - len(labs):
             break
         left = [p for p in byd.get(dom, []) if p not in pb]
         if left:
             pb.append(rng.choice(left))
-    n_mcq = MOCK_TOTAL - len(pb)
+    n_mcq = MOCK_TOTAL - len(pb) - len(labs)
     cm = pool(save_dir, "certmaster")
     extra = pool(save_dir, "game") if use_game or not cm else []
     allq = cm + extra
@@ -162,7 +166,9 @@ def new_mock(d, save_dir, use_game):
         mcq.append(q)
         used.add(q["sid"])
     rng.shuffle(mcq)
-    items = [{"t": "pbq", "id": p["id"], "seed": rng.randint(1, 10 ** 9)} for p in pb] + [_mcq_item(rng, q) for q in mcq]
+    perf = pb[:1] + labs[1:2] + pb[1:] if len(labs) > 1 else pb[:]          # lab, PBQ, lab, PBQs - the practice exam's layout
+    perf = labs[:1] + perf
+    items = [{"t": "pbq", "id": p["id"], "seed": rng.randint(1, 10 ** 9)} for p in perf] + [_mcq_item(rng, q) for q in mcq]
     return _session("mock", "Mock exam - CS0-004", items, MOCK_MINUTES, False)
 
 

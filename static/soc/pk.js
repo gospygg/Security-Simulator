@@ -28,6 +28,7 @@ export async function draw(el, arg) {
   P.view = await pk("view");
   if (P.view.ended) showResult(P.view.ended);
   if (P.tab === "work" && !P.view.session) P.tab = "home";
+  document.body.dataset.help = "soc-pk-" + P.tab;
   if (!P.fields) pk("fields").then((r) => { P.fields = r.fields; fillDatalist(); }).catch(() => {});
   const tabs = [["home", "🏠 Packet Lab"], ["work", "📡 Analyzer"], ["learn", "🎓 Learn"], ["drills", "🔥 Drills"], ["tools", "🦈 Real tools"]];
   el.innerHTML = `<div class="pk">
@@ -882,7 +883,7 @@ async function drawTools(el) {
     <div class="panel"><div class="label">Wireshark.exe</div>
       <div class="row"><input id="tl-ws" class="mono" style="flex:1" value="${esc(t.wireshark)}"><span>${t.wireshark_ok ? `<span class="good">✔ found</span>` : `<span class="bad">✘ not found</span>`}</span></div>
       <div class="small muted">dumpcap (for live capture): ${t.dumpcap ? `<span class="good">${esc(t.dumpcap)}</span>` : "<span class='warn'>not found next to Wireshark.exe</span>"}</div>
-      <div class="label">Autopsy (for the Digital Forensics mode, coming later)</div>
+      <div class="label">Autopsy (used by the Digital Forensics mode)</div>
       <div class="row"><input id="tl-au" class="mono" style="flex:1" value="${esc(t.autopsy)}"><span>${t.autopsy_ok ? `<span class="good">✔ found</span>` : `<span class="muted">not found</span>`}</span></div>
       <div class="row"><button class="primary" id="tl-save">Save paths</button><button class="ghost" id="tl-reset">Use the defaults (apps folder)</button></div></div>
     <div class="panel"><h3>How it fits together</h3><ul class="small">

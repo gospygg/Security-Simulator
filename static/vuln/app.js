@@ -51,6 +51,7 @@ export async function go(page, arg = null) {
   if (NEEDS.has(page) && !S.sess?.session) { toast("Nothing running", "Start a mission, Free Roam, a Patch Sprint or the sandbox first.", "warn"); page = "home"; }
   S.page = page;
   S.arg = arg;
+  document.body.dataset.help = "vuln-" + page;        // ❓ Help opens this page's manual chapter
   $$(".vm-nav .nav-it", S.root).forEach((b) => b.classList.toggle("on", b.dataset.p === page));
   const el = $("#vm-page", S.root);
   el.scrollTop = 0;

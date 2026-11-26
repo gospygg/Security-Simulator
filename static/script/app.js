@@ -56,6 +56,7 @@ export async function go(page, arg = null) {
   if (S.page === "work" && page !== "work") work.leavePage();
   S.page = page;
   S.arg = arg;
+  document.body.dataset.help = "script-" + page;      // ❓ Help opens this page's manual chapter
   $$(".lab-nav .nav-it", S.root).forEach((b) => b.classList.toggle("on", b.dataset.p === page));
   $$(".lab-nav .nav-it", S.root).forEach((b) => b.classList.toggle("dim", b.dataset.p === "work" && !S.sess?.session));
   const el = $("#lab-page", S.root);

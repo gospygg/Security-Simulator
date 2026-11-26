@@ -8,6 +8,9 @@ Field kinds (each scored separately, like the real exam's "You got X of Y"):
   slot    - drag one tile here, 1 point
   bucket  - drag several tiles here (order doesn't matter), 1 point per correct tile, up to `size`
 Section layouts: fields (label + control rows) · table (grid of text and fields) · flow (stages with arrows) · cards (prompt cards each with a slot)
+  · lab (a simulated tool - a console or a forensic browser - plus its task list; see labs.py)
+An "auto" text field (A()) can't be typed into: the lab writes what the player actually did into it (the scan command they ran, the case
+settings they entered), and it's graded like any write-in.
 """
 import random
 import re
@@ -20,6 +23,11 @@ def S(fid, options, answer, why=""):
 
 def T(fid, accept, show, why="", flags=None, placeholder="", case=False, mono=True):
     return {"t": "text", "id": fid, "accept": list(accept), "show": show, "why": why, "flags": flags, "placeholder": placeholder, "case": case, "mono": mono}
+
+
+def A(fid, rec, accept, show, why="", hint=""):
+    """A field the lab fills in from the player's actions. rec names what the lab records into it (e.g. 'nmap', 'case_name')."""
+    return T(fid, accept, show, why) | {"auto": True, "rec": rec, "hint": hint}
 
 
 def C(fid, boxes, why=""):
@@ -50,6 +58,11 @@ def cards(title, items, note=""):
     return {"kind": "cards", "title": title, "items": [{"text": t, "field": f} for t, f in items], "note": note}
 
 
+def lab(title, tool, world, tasks, note=""):
+    """tool: 'console' or 'autopsy'. world: the data the tool shows. tasks: [(label, field)] - questions and auto fields."""
+    return {"kind": "lab", "title": title, "tool": tool, "world": world, "tasks": [{"label": l, "field": f} for l, f in tasks], "note": note}
+
+
 def code(title, text):
     return {"kind": "code", "title": title, "text": text}
 
@@ -69,6 +82,8 @@ def _fields_of(sec):
         return [r["field"] for r in sec["rows"]]
     if k == "cards":
         return [i["field"] for i in sec["items"]]
+    if k == "lab":
+        return [t["field"] for t in sec["tasks"]]
     if k == "flow":
         return [f for st in sec["stages"] for f in st.get("fields", [])]
     out = []
@@ -87,7 +102,7 @@ def build(defn, seed):
     rng = random.Random(seed)
     inst = defn["make"](rng) if callable(defn.get("make")) else {k: v for k, v in defn.items()}
     inst = dict(inst)
-    for k in ("id", "title", "obj", "minutes"):
+    for k in ("id", "title", "obj", "minutes", "lab"):
         inst.setdefault(k, defn.get(k))
     inst["seed"] = seed
     ids = set()
@@ -125,6 +140,8 @@ def _pub_field(inst, f):
         out["options"] = [f["options"][i] for i in o]
     elif f["t"] == "text":
         out.update(placeholder=f.get("placeholder", ""), mono=f.get("mono", True))
+        if f.get("auto"):
+            out.update(auto=True, rec=f["rec"], hint=f.get("hint", ""))
     elif f["t"] == "check":
         out["boxes"] = f["boxes"]
     elif f["t"] == "bucket":
@@ -136,11 +153,13 @@ def public(inst):
     """Everything the player sees - no answers."""
     secs = []
     for sec in inst["sections"]:
-        s = {k: v for k, v in sec.items() if k not in ("rows", "items", "stages")}
+        s = {k: v for k, v in sec.items() if k not in ("rows", "items", "stages", "tasks")}
         if sec["kind"] == "fields":
             s["rows"] = [{"label": r["label"], "field": _pub_field(inst, r["field"])} for r in sec["rows"]]
         elif sec["kind"] == "cards":
             s["items"] = [{"text": i["text"], "field": _pub_field(inst, i["field"])} for i in sec["items"]]
+        elif sec["kind"] == "lab":
+            s["tasks"] = [{"label": t["label"], "field": _pub_field(inst, t["field"])} for t in sec["tasks"]]
         elif sec["kind"] == "flow":
             s["stages"] = [{k: v for k, v in st.items() if k != "fields"} | {"fields": [_pub_field(inst, f) for f in st.get("fields", [])]}
                            for st in sec["stages"]]
@@ -149,7 +168,7 @@ def public(inst):
         secs.append(s)
     return {"id": inst["id"], "title": inst["title"], "obj": inst["obj"], "minutes": inst.get("minutes", 8), "scenario": inst["scenario"],
             "instructions": inst["instructions"], "exhibits": inst.get("exhibits", []), "sections": secs, "tiles": inst["_tiles"],
-            "points": total_points(inst)}
+            "points": total_points(inst), "lab": bool(inst.get("lab"))}
 
 
 def points(f):

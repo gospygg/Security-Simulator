@@ -129,3 +129,16 @@ blockquote { margin: 8px 0; padding: 6px 12px; border-left: 3px solid var(--acce
 .mtab { padding: 7px 9px; gap: 6px; font-size: 13.5px; }
 .mtab.soon .mn { display: none; }
 @media (max-width: 1800px) { .mtab { padding: 6px 7px; font-size: 13px; gap: 5px; } #modetabs { gap: 2px; } }
+
+/* manual / context help overlay */
+#manual-ov { position: fixed; inset: 0; z-index: 900; background: #0008; display: flex; flex-direction: column; padding: 18px 24px; }
+#manual-ov[hidden] { display: none; }
+#manual-ov .mo-bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #151a22; border: 1px solid #2a3342; border-bottom: 0; border-radius: 10px 10px 0 0; }
+#manual-ov .mo-bar .grow { flex: 1; }
+#manual-ov iframe { flex: 1; width: 100%; border: 1px solid #2a3342; border-radius: 0 0 10px 10px; background: #0e1116; }
+#tb-help { font-weight: 700; }
+/* keep every mode tab visible on narrower windows: the top-right buttons drop their words first (the title tooltips keep them) */
+.top-right { flex: none; display: flex; gap: 2px; }
+@media (max-width: 1850px) { .top-right .tbl { display: none; } #tb-help .tbl { display: inline; } .topbtn { padding: 6px 9px; } }
+@media (max-width: 1650px) { .brand-name { display: none; } }
+@media (max-width: 1450px) { #tb-help .tbl { display: none; } }

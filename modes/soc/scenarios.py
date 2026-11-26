@@ -383,7 +383,7 @@ def defender_off(rng, t, variant, subtle):
                  "clue": "Matching change entry, admin RDP from WS05 right before."}
         return _res(rule="Defender Protection Disabled", title=f"Defender real-time protection off on {host}", host=host, user="jsmith", src="",
                     events=ev, truth=truth, calendar=calx, facts={"host": host}, playbook="pb_malware", entities=[host])
-    u = _u(rng, USERS)
+    u = _u(rng, [x for x in USERS if not USERS[x].get("admin")])     # the story is "a normal user turned it off" - never an admin
     host = USERS[u]["host"]
     cmd = "powershell.exe -c Set-MpPreference -DisableRealtimeMonitoring $true; Add-MpPreference -ExclusionPath C:\\ProgramData\\svc"
     ev = [ev_edr(t0 - 3, host, u, "powershell.exe", "cmd.exe", cmd), ev_win(t0, 5001, host, u, process="powershell.exe")]

@@ -78,7 +78,7 @@ def run():
             if [q["answer"] for q in a] != [q["answer"] for q in b]:
                 print("  hunt not deterministic", name); fails += 1
     for name, dd in H.DETECTIONS.items():
-        for seed in (5, 77, 1234):
+        for seed in range(1, 25):                          # many seeds: a rare bad combination must show up here
             s, built = H.session(seed, dd["scen"])
             if not H.grade_detection(s, built, name, dd["model"])["ok"]:
                 print("  model detection failed", name, seed); fails += 1

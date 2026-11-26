@@ -1,0 +1,2262 @@
+{
+ "gs-loading": {
+  "id": "gs-loading",
+  "shot": "starting",
+  "caption": "The loading screen while the game starts Ollama for you.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#msg",
+    "label": "What's happening right now"
+   },
+   {
+    "n": 2,
+    "sel": ".bar",
+    "label": "Progress - Ollama usually answers within 20 seconds"
+   },
+   {
+    "n": 3,
+    "sel": "#secs",
+    "label": "Seconds waited so far"
+   }
+  ],
+  "where": "00-getting-started.md \u203a The loading screen"
+ },
+ "gs-loading-missing": {
+  "id": "gs-loading-missing",
+  "shot": "starting-missing",
+  "caption": "The screen you see if Ollama isn't installed.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#guide",
+    "label": "Opens the step-by-step setup guide"
+   },
+   {
+    "n": 2,
+    "sel": "#go",
+    "label": "Carries on without the AI mentor"
+   }
+  ],
+  "where": "00-getting-started.md \u203a The loading screen"
+ },
+ "gs-ollama-guide": {
+  "id": "gs-ollama-guide",
+  "shot": "ollama-setup",
+  "caption": "The Ollama setup guide built into the game.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#status",
+    "label": "Live check: is Ollama running right now?"
+   },
+   {
+    "n": 2,
+    "sel": "#st-btn",
+    "label": "Checks again after you install or start Ollama"
+   }
+  ],
+  "where": "00-getting-started.md \u203a Setting up Ollama"
+ },
+ "gs-home": {
+  "id": "gs-home",
+  "shot": "shell-home",
+  "caption": "The home screen.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#brand",
+    "label": "The SS logo - returns to this screen"
+   },
+   {
+    "n": 2,
+    "sel": ".home-card[data-m=soc]",
+    "label": "A mode card - click it to open the mode"
+   },
+   {
+    "n": 3,
+    "sel": ".home-card[data-m=soc] .tag",
+    "label": "Status: Ready means the mode is complete"
+   },
+   {
+    "n": 4,
+    "sel": ".home-card[data-m=pentest]",
+    "label": "A planned mode, marked \"Coming soon\""
+   },
+   {
+    "n": 5,
+    "sel": ".home-foot",
+    "label": "What every mode contains"
+   }
+  ],
+  "where": "00-getting-started.md \u203a The home screen"
+ },
+ "gs-topbar": {
+  "id": "gs-topbar",
+  "shot": "shell-home",
+  "caption": "The top bar.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#brand",
+    "label": "Home"
+   },
+   {
+    "n": 2,
+    "sel": "#modetabs .mtab[data-m=soc]",
+    "label": "A mode tab"
+   },
+   {
+    "n": 3,
+    "sel": "#modetabs .mtab[data-m=pentest]",
+    "label": "A planned mode (marked SOON)"
+   },
+   {
+    "n": 4,
+    "sel": "#tb-help",
+    "label": "Help for the screen you're on"
+   },
+   {
+    "n": 5,
+    "sel": "#tb-manual",
+    "label": "The full manual"
+   },
+   {
+    "n": 6,
+    "sel": "#tb-stats",
+    "label": "Stats for every mode"
+   },
+   {
+    "n": 7,
+    "sel": "#tb-settings",
+    "label": "Settings"
+   },
+   {
+    "n": 8,
+    "sel": "#tb-quit",
+    "label": "Save and close"
+   }
+  ],
+  "where": "00-getting-started.md \u203a The top bar",
+  "crop": "#topbar"
+ },
+ "gs-mentor": {
+  "id": "gs-mentor",
+  "shot": "mentor",
+  "caption": "The mentor panel (here in Incident Response).",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#mn-dot",
+    "label": "Green: the AI is ready. Red: Ollama isn't running or no model is chosen"
+   },
+   {
+    "n": 2,
+    "sel": "#mn-model",
+    "label": "Who you're talking to and which model is answering"
+   },
+   {
+    "n": 3,
+    "sel": "#mn-clear",
+    "label": "Starts a new conversation"
+   },
+   {
+    "n": 4,
+    "sel": ".mentor-log",
+    "label": "The conversation"
+   },
+   {
+    "n": 5,
+    "sel": ".mentor-quick",
+    "label": "Quick questions - click to ask"
+   },
+   {
+    "n": 6,
+    "sel": "#mn-q",
+    "label": "Type your own question"
+   },
+   {
+    "n": 7,
+    "sel": "#mn-send",
+    "label": "Sends it"
+   }
+  ],
+  "where": "00-getting-started.md \u203a The AI mentor"
+ },
+ "gs-notes": {
+  "id": "gs-notes",
+  "shot": "notes",
+  "caption": "The notes panel (here in Incident Response).",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#nt-page",
+    "label": "Which notes page you're on"
+   },
+   {
+    "n": 2,
+    "sel": "#nt-new",
+    "label": "Adds a new page"
+   },
+   {
+    "n": 3,
+    "sel": "#nt-text",
+    "label": "Your notes - saved as you type"
+   }
+  ],
+  "where": "00-getting-started.md \u203a Notes"
+ },
+ "gs-stats": {
+  "id": "gs-stats",
+  "shot": "shell-stats",
+  "caption": "The Stats page.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".st-combined",
+    "label": "Combined totals for the whole game"
+   },
+   {
+    "n": 2,
+    "sel": ".bars",
+    "label": "XP earned in each mode"
+   },
+   {
+    "n": 3,
+    "sel": ".st-mode",
+    "label": "One mode's details"
+   }
+  ],
+  "where": "00-getting-started.md \u203a Stats"
+ },
+ "gs-settings": {
+  "id": "gs-settings",
+  "shot": "shell-settings",
+  "caption": "The Settings page with Ollama running.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#ai-box .dot",
+    "label": "Ollama status"
+   },
+   {
+    "n": 2,
+    "sel": "#ai-model",
+    "label": "The model every mentor uses"
+   },
+   {
+    "n": 3,
+    "sel": "#ai-think",
+    "label": "Think harder"
+   },
+   {
+    "n": 4,
+    "sel": "#ai-warm",
+    "label": "Load the model now"
+   },
+   {
+    "n": 5,
+    "sel": "#ai-unload",
+    "label": "Unload the model"
+   },
+   {
+    "n": 6,
+    "sel": "[data-reset]",
+    "label": "Reset one mode's progress"
+   }
+  ],
+  "where": "00-getting-started.md \u203a Settings"
+ },
+ "gs-help": {
+  "id": "gs-help",
+  "shot": "help-overlay",
+  "caption": "The manual open inside the game.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#mo-frame",
+    "label": "The manual - the same one as Manual\\index.html"
+   },
+   {
+    "n": 2,
+    "sel": "#mo-browser",
+    "label": "Opens it in your normal web browser"
+   },
+   {
+    "n": 3,
+    "sel": "#mo-close",
+    "label": "Closes it (or press Esc)"
+   }
+  ],
+  "where": "00-getting-started.md \u203a Using this manual in the game"
+ },
+ "soc-home": {
+  "id": "soc-home",
+  "shot": "soc-home",
+  "caption": "SOC Home with a few chapters finished.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".sh-rank",
+    "label": "Your rank, XP and progress to the next rank"
+   },
+   {
+    "n": 2,
+    "sel": ".sh-card.story",
+    "label": "Story: chapters and missions"
+   },
+   {
+    "n": 3,
+    "sel": ".sh-card.free",
+    "label": "Free Roam: your level and record"
+   },
+   {
+    "n": 4,
+    "sel": ".sh-card.chal .tiers",
+    "label": "Challenge tiers - locked ones show \ud83d\udd12"
+   },
+   {
+    "n": 5,
+    "sel": "#sh-drills",
+    "label": "Incident Drills"
+   },
+   {
+    "n": 6,
+    "sel": ".sh-card.lrn",
+    "label": "Shortcuts to Learn and Playbooks"
+   }
+  ],
+  "where": "10-soc.md \u203a SOC Home"
+ },
+ "soc-layout": {
+  "id": "soc-layout",
+  "shot": "soc-mission",
+  "caption": "Working mission 3-4 with the Mission panel open.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".soc-nav",
+    "label": "Page list - SIEM, Reference, Add-ons, Challenge"
+   },
+   {
+    "n": 2,
+    "sel": "#soc-ctx .ctx-kind",
+    "label": "What's running: STORY, FREE ROAM or CHALLENGE"
+   },
+   {
+    "n": 3,
+    "sel": "#ctx-time",
+    "label": "Simulated time in UTC"
+   },
+   {
+    "n": 4,
+    "sel": "#soc-ctx [data-d=mission]",
+    "label": "Opens the Mission / Shift / Clock panel"
+   },
+   {
+    "n": 5,
+    "sel": "#soc-ctx [data-d=mentor]",
+    "label": "Opens the AI mentor"
+   },
+   {
+    "n": 6,
+    "sel": "#ctx-leave",
+    "label": "Leave the mission, end the shift or finish the run"
+   },
+   {
+    "n": 7,
+    "sel": ".soc-drawer",
+    "label": "The side panel"
+   }
+  ],
+  "where": "10-soc.md \u203a The SOC screen"
+ },
+ "soc-free": {
+  "id": "soc-free",
+  "shot": "soc-drawer-free",
+  "caption": "The Shift panel during Free Roam.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".soc-drawer .kpis",
+    "label": "Your level, streak and record"
+   },
+   {
+    "n": 2,
+    "sel": ".soc-drawer ol",
+    "label": "The routine to follow on every alert"
+   }
+  ],
+  "where": "10-soc.md \u203a Free Roam"
+ },
+ "soc-overview": {
+  "id": "soc-overview",
+  "shot": "soc-overview",
+  "caption": "The Security Overview dashboard.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".kpis",
+    "label": "Open alerts by severity, and the total in the window"
+   },
+   {
+    "n": 2,
+    "sel": ".dash-grid .panel:first-child",
+    "label": "Events per log source - click one to search it"
+   },
+   {
+    "n": 3,
+    "sel": ".dash-grid .panel:last-child",
+    "label": "Which detection rules fired, and how often"
+   }
+  ],
+  "where": "10-soc.md \u203a Overview"
+ },
+ "soc-incidents": {
+  "id": "soc-incidents",
+  "shot": "soc-incidents",
+  "caption": "Incident Review with an alert selected.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#ir-st",
+    "label": "Show open, all, or triaged alerts"
+   },
+   {
+    "n": 2,
+    "sel": "#ir-sev",
+    "label": "Filter by severity"
+   },
+   {
+    "n": 3,
+    "sel": "#ir-q",
+    "label": "Filter by any text: ID, host, IP, user"
+   },
+   {
+    "n": 4,
+    "sel": "#ir-table tr.sel",
+    "label": "The selected alert"
+   },
+   {
+    "n": 5,
+    "sel": ".ad .kv",
+    "label": "The rule, its logic, time, host, user and ATT&CK technique"
+   },
+   {
+    "n": 6,
+    "sel": ".ad-actions",
+    "label": "Drilldown, Playbook and Ask the mentor"
+   },
+   {
+    "n": 7,
+    "sel": ".ents",
+    "label": "Entities - search or look up each one"
+   }
+  ],
+  "where": "10-soc.md \u203a Incident Review"
+ },
+ "soc-triage-form": {
+  "id": "soc-triage-form",
+  "shot": "soc-triage",
+  "caption": "The triage form, filled in.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".tri .opt:first-of-type",
+    "label": "Disposition - what is it?"
+   },
+   {
+    "n": 2,
+    "sel": ".tri .row",
+    "label": "Severity"
+   },
+   {
+    "n": 3,
+    "sel": "#tri-note",
+    "label": "Your analyst note"
+   },
+   {
+    "n": 4,
+    "sel": "#tri-s",
+    "label": "Submit"
+   }
+  ],
+  "where": "10-soc.md \u203a Incident Review"
+ },
+ "soc-graded": {
+  "id": "soc-graded",
+  "shot": "soc-graded",
+  "caption": "A graded triage.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".grade .g-h",
+    "label": "Correct or not, and the score out of 100"
+   },
+   {
+    "n": 2,
+    "sel": ".grade .kv",
+    "label": "Points for each part, with a tip"
+   },
+   {
+    "n": 3,
+    "sel": ".grade p:last-of-type",
+    "label": "The clue that proves the answer"
+   }
+  ],
+  "where": "10-soc.md \u203a Incident Review"
+ },
+ "soc-search": {
+  "id": "soc-search",
+  "shot": "soc-search",
+  "caption": "An event search with one event opened.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#sr-q",
+    "label": "The search box - Enter runs it, Shift+Enter adds a line"
+   },
+   {
+    "n": 2,
+    "sel": "#sr-time",
+    "label": "Time range"
+   },
+   {
+    "n": 3,
+    "sel": ".sr-tl",
+    "label": "Timeline - click a bar to zoom in to that slice of time"
+   },
+   {
+    "n": 4,
+    "sel": ".sr-fields",
+    "label": "Fields found in the results - click one for its top values"
+   },
+   {
+    "n": 5,
+    "sel": ".ev-fields",
+    "label": "An opened event: every field, with + add and \u2212 exclude"
+   },
+   {
+    "n": 6,
+    "sel": "#sr-note",
+    "label": "Send the search and result to your notes"
+   }
+  ],
+  "where": "10-soc.md \u203a Search"
+ },
+ "soc-search-field": {
+  "id": "soc-search-field",
+  "shot": "soc-search-field",
+  "caption": "The top values of one field.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".modal .tbl",
+    "label": "Top values, counts and percentages"
+   },
+   {
+    "n": 2,
+    "sel": "#fp-stats",
+    "label": "Count every value with stats"
+   }
+  ],
+  "where": "10-soc.md \u203a Search"
+ },
+ "soc-search-stats": {
+  "id": "soc-search-stats",
+  "shot": "soc-search-stats",
+  "caption": "A stats search turns thousands of events into a short table.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#sr-q",
+    "label": "The search: failures, counted by source IP and user"
+   },
+   {
+    "n": 2,
+    "sel": ".sr-table",
+    "label": "One row per source IP and user"
+   }
+  ],
+  "where": "10-soc.md \u203a Search"
+ },
+ "soc-cases": {
+  "id": "soc-cases",
+  "shot": "soc-cases",
+  "caption": "A case with linked alerts and a timeline.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#cs-new",
+    "label": "Start a new case"
+   },
+   {
+    "n": 2,
+    "sel": ".cs-it.on",
+    "label": "The open case"
+   },
+   {
+    "n": 3,
+    "sel": "#cs-link",
+    "label": "Choose which alerts belong to it"
+   },
+   {
+    "n": 4,
+    "sel": ".tl-list",
+    "label": "The timeline, in time order"
+   },
+   {
+    "n": 5,
+    "sel": "#cs-time",
+    "label": "Optional time for a new entry (UTC)"
+   },
+   {
+    "n": 6,
+    "sel": "#cs-notes",
+    "label": "Case notes"
+   }
+  ],
+  "where": "10-soc.md \u203a Investigations"
+ },
+ "soc-intel": {
+  "id": "soc-intel",
+  "shot": "soc-intel",
+  "caption": "An IP looked up in the threat-intel feed.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#ti-q",
+    "label": "The indicator to look up"
+   },
+   {
+    "n": 2,
+    "sel": ".intel .verdict",
+    "label": "The verdict"
+   },
+   {
+    "n": 3,
+    "sel": ".intel .kv",
+    "label": "Source, first seen, and how many events in this session mention it"
+   },
+   {
+    "n": 4,
+    "sel": "#ti-s",
+    "label": "Search the logs for it"
+   }
+  ],
+  "where": "10-soc.md \u203a Threat Intel"
+ },
+ "soc-calendar": {
+  "id": "soc-calendar",
+  "shot": "soc-calendar",
+  "caption": "The Change Calendar for a mission.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".soc-page .tbl",
+    "label": "When, who and what"
+   }
+  ],
+  "where": "10-soc.md \u203a Change Calendar"
+ },
+ "soc-assets": {
+  "id": "soc-assets",
+  "shot": "soc-assets",
+  "caption": "The asset and identity lists.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#as-q",
+    "label": "Filter both tables"
+   },
+   {
+    "n": 2,
+    "sel": "#as-a",
+    "label": "Assets: name, IP, role, zone, criticality, owner, OS"
+   },
+   {
+    "n": 3,
+    "sel": "#as-i",
+    "label": "Identities: account, name, department, title, workstation, flags"
+   }
+  ],
+  "where": "10-soc.md \u203a Assets & Identities"
+ },
+ "soc-detections": {
+  "id": "soc-detections",
+  "shot": "soc-detections",
+  "caption": "The detection rules.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".rule >> nth=0 >> b",
+    "label": "Rule name"
+   },
+   {
+    "n": 2,
+    "sel": ".rule >> nth=0 >> .sev",
+    "label": "Default severity"
+   },
+   {
+    "n": 3,
+    "sel": ".rule >> nth=0 >> pre",
+    "label": "The rule's logic"
+   }
+  ],
+  "where": "10-soc.md \u203a Detections"
+ },
+ "soc-decoder": {
+  "id": "soc-decoder",
+  "shot": "soc-decoder",
+  "caption": "An encoded PowerShell command, decoded.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#dc-in",
+    "label": "Paste the encoded text - a whole command line is fine"
+   },
+   {
+    "n": 2,
+    "sel": "[data-k=ps]",
+    "label": "Decode PowerShell -EncodedCommand"
+   },
+   {
+    "n": 3,
+    "sel": "#dc-out",
+    "label": "The result"
+   }
+  ],
+  "where": "10-soc.md \u203a Decoder"
+ },
+ "soc-playbooks": {
+  "id": "soc-playbooks",
+  "shot": "soc-playbooks",
+  "caption": "A playbook with its runbooks showing.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#pb-f",
+    "label": "Filter the list"
+   },
+   {
+    "n": 2,
+    "sel": ".pb-rbtoggle",
+    "label": "Show the step-by-step runbooks"
+   },
+   {
+    "n": 3,
+    "sel": ".pb-head h1",
+    "label": "The playbook"
+   }
+  ],
+  "where": "10-soc.md \u203a Playbooks"
+ },
+ "soc-learn": {
+  "id": "soc-learn",
+  "shot": "soc-learn",
+  "caption": "The SIEM & search course.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".lrn-tabs",
+    "label": "The five tabs"
+   },
+   {
+    "n": 2,
+    "sel": "#lrn-list",
+    "label": "Lessons or articles in the chosen tab"
+   },
+   {
+    "n": 3,
+    "sel": "#lrn-main",
+    "label": "The lesson"
+   }
+  ],
+  "where": "10-soc.md \u203a Learn"
+ },
+ "pk-home": {
+  "id": "pk-home",
+  "shot": "pk-home",
+  "caption": "Packet Lab's home tab.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".pk-tabs",
+    "label": "The five tabs"
+   },
+   {
+    "n": 2,
+    "sel": "#pk-realstart",
+    "label": "Start story missions in Real tool mode"
+   },
+   {
+    "n": 3,
+    "sel": ".pk-side .sh-card:first-child",
+    "label": "Free Roam"
+   },
+   {
+    "n": 4,
+    "sel": ".pk-side .tiers",
+    "label": "Challenge tiers"
+   },
+   {
+    "n": 5,
+    "sel": "#pk-file",
+    "label": "Open your own capture file"
+   }
+  ],
+  "where": "10-soc.md \u203a Packet Lab"
+ },
+ "pk-analyzer": {
+  "id": "pk-analyzer",
+  "shot": "pk-analyzer",
+  "caption": "The analyzer during a story mission.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#ws-f",
+    "label": "Display filter - green when valid, red with the error when not"
+   },
+   {
+    "n": 2,
+    "sel": "#ws-list",
+    "label": "Packet list"
+   },
+   {
+    "n": 3,
+    "sel": "#ws-detail",
+    "label": "Packet details: every layer and field"
+   },
+   {
+    "n": 4,
+    "sel": "#ws-hex",
+    "label": "The raw bytes"
+   },
+   {
+    "n": 5,
+    "sel": ".ws-tool",
+    "label": "Statistics, Export Objects, Follow stream, Decode As, time format"
+   },
+   {
+    "n": 6,
+    "sel": "#pk-qs .q-brief",
+    "label": "The brief, lesson and guide; skills and questions below"
+   },
+   {
+    "n": 7,
+    "sel": "#pk-ws",
+    "label": "Open this capture in the real Wireshark"
+   }
+  ],
+  "where": "10-soc.md \u203a Packet Lab"
+ },
+ "th-home": {
+  "id": "th-home",
+  "shot": "th-home",
+  "caption": "Intel & Hunting's home tab.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".th-tabs",
+    "label": "The five tabs"
+   },
+   {
+    "n": 2,
+    "sel": ".th-grid .th-card:first-child",
+    "label": "Story chapters with Leo Park"
+   },
+   {
+    "n": 3,
+    "sel": "#th-free",
+    "label": "Free Roam"
+   },
+   {
+    "n": 4,
+    "sel": ".th-side .tiers",
+    "label": "Challenge tiers"
+   },
+   {
+    "n": 5,
+    "sel": ".th-side .th-card:last-child",
+    "label": "Your record"
+   }
+  ],
+  "where": "10-soc.md \u203a Intel & Hunting"
+ },
+ "th-work": {
+  "id": "th-work",
+  "shot": "th-work",
+  "caption": "The workbench during a story mission.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".th-body .th-tool",
+    "label": "The tool for this part"
+   },
+   {
+    "n": 2,
+    "sel": ".th-body .th-qs",
+    "label": "Questions"
+   }
+  ],
+  "where": "10-soc.md \u203a Intel & Hunting"
+ },
+ "soc-drills": {
+  "id": "soc-drills",
+  "shot": "soc-drills",
+  "caption": "Choosing a drill.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".ir-start .cards >> nth=0",
+    "label": "Pick a scenario"
+   },
+   {
+    "n": 2,
+    "sel": ".ir-start .cards >> nth=1",
+    "label": "Pick a level"
+   },
+   {
+    "n": 3,
+    "sel": "#ir-go",
+    "label": "Start the drill"
+   }
+  ],
+  "where": "10-soc.md \u203a Incident Drills"
+ },
+ "soc-drill-live": {
+  "id": "soc-drill-live",
+  "shot": "soc-drill-live",
+  "caption": "A training drill after investigating the first host.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".ir-top",
+    "label": "Clock, level, and whether the attacker is contained"
+   },
+   {
+    "n": 2,
+    "sel": ".ir-svg",
+    "label": "Network map - click a host to select it"
+   },
+   {
+    "n": 3,
+    "sel": "#ir-feed",
+    "label": "What's happening, minute by minute"
+   },
+   {
+    "n": 4,
+    "sel": ".ir-coach",
+    "label": "Sam's suggestions (Training and Standard)"
+   },
+   {
+    "n": 5,
+    "sel": ".ir-right .panel:nth-of-type(2)",
+    "label": "The selected host and its actions"
+   }
+  ],
+  "where": "10-soc.md \u203a Incident Drills"
+ },
+ "script-home": {
+  "id": "script-home",
+  "shot": "script-home",
+  "caption": "Lab Home with a few chapters finished.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".lh-rank",
+    "label": "Your rank and XP"
+   },
+   {
+    "n": 2,
+    "sel": ".lh-lang",
+    "label": "Your main language"
+   },
+   {
+    "n": 3,
+    "sel": ".lh-card.story",
+    "label": "Story chapters and missions"
+   },
+   {
+    "n": 4,
+    "sel": ".lh-card.free",
+    "label": "Free Roam: level, solved, best streak, languages"
+   },
+   {
+    "n": 5,
+    "sel": ".lh-card.chal",
+    "label": "Challenge: language and tiers"
+   },
+   {
+    "n": 6,
+    "sel": ".lh-card.lrn",
+    "label": "Shortcuts to Learn and the Playground"
+   }
+  ],
+  "where": "20-script.md \u203a Lab Home"
+ },
+ "script-layout": {
+  "id": "script-layout",
+  "shot": "script-work",
+  "caption": "The Workbench during a story mission.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".lab-nav",
+    "label": "Page list"
+   },
+   {
+    "n": 2,
+    "sel": "#lab-ctx .ctx-kind",
+    "label": "What's running"
+   },
+   {
+    "n": 3,
+    "sel": ".wb-side .ws-jobs",
+    "label": "The tasks in this mission"
+   },
+   {
+    "n": 4,
+    "sel": ".wp-tabs",
+    "label": "Task, Files and Hints"
+   },
+   {
+    "n": 5,
+    "sel": ".ed-bar",
+    "label": "Language, Run on Kali, Run, Submit and More"
+   },
+   {
+    "n": 6,
+    "sel": "#ed-wrap",
+    "label": "The code editor"
+   },
+   {
+    "n": 7,
+    "sel": "#out-panel",
+    "label": "Output and checking"
+   },
+   {
+    "n": 8,
+    "sel": ".lab-drawer",
+    "label": "Mentor and Notes"
+   }
+  ],
+  "where": "20-script.md \u203a The Script Lab screen"
+ },
+ "script-files": {
+  "id": "script-files",
+  "shot": "script-files",
+  "caption": "The Files tab shows exactly what your script will read.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".wp-tabs",
+    "label": "The three tabs"
+   },
+   {
+    "n": 2,
+    "sel": ".ftabs",
+    "label": "One button per file"
+   },
+   {
+    "n": 3,
+    "sel": ".filev",
+    "label": "The file, with line numbers"
+   }
+  ],
+  "where": "20-script.md \u203a The Workbench"
+ },
+ "script-hints": {
+  "id": "script-hints",
+  "shot": "script-hints",
+  "caption": "The first hint step revealed.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".steps",
+    "label": "Each step: what to do, and the script so far"
+   },
+   {
+    "n": 2,
+    "sel": "[data-copy]",
+    "label": "Copy that step into the editor"
+   },
+   {
+    "n": 3,
+    "sel": "#wp-hint",
+    "label": "Reveal the next step"
+   }
+  ],
+  "where": "20-script.md \u203a The Workbench"
+ },
+ "script-output": {
+  "id": "script-output",
+  "shot": "script-output",
+  "caption": "A run that doesn't match yet.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".out-tabs",
+    "label": "Output, Compare and Errors"
+   },
+   {
+    "n": 2,
+    "sel": ".out-tabs .small",
+    "label": "Matches or not, and the first line that's different"
+   },
+   {
+    "n": 3,
+    "sel": ".cmp",
+    "label": "Your output beside the expected output - differences are highlighted"
+   }
+  ],
+  "where": "20-script.md \u203a The Workbench"
+ },
+ "script-playground": {
+  "id": "script-playground",
+  "shot": "script-playground",
+  "caption": "The Playground.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#pg-new",
+    "label": "Start a new script"
+   },
+   {
+    "n": 2,
+    "sel": ".pg-files",
+    "label": "Your saved scripts"
+   },
+   {
+    "n": 3,
+    "sel": "#pg-lang",
+    "label": "Language"
+   },
+   {
+    "n": 4,
+    "sel": "#pg-sample",
+    "label": "Which sample data your script runs on"
+   },
+   {
+    "n": 5,
+    "sel": "#pg-args",
+    "label": "Command-line arguments"
+   },
+   {
+    "n": 6,
+    "sel": "#pg-save",
+    "label": "Save"
+   }
+  ],
+  "where": "20-script.md \u203a Playground"
+ },
+ "script-course": {
+  "id": "script-course",
+  "shot": "script-course",
+  "caption": "A Course lesson.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".lrn-side",
+    "label": "The 15 lessons"
+   },
+   {
+    "n": 2,
+    "sel": ".lang-tabs",
+    "label": "Python, Bash or PowerShell"
+   },
+   {
+    "n": 3,
+    "sel": "#ex-ed",
+    "label": "The example - edit it freely"
+   },
+   {
+    "n": 4,
+    "sel": "#ex-run",
+    "label": "Run it"
+   }
+  ],
+  "where": "20-script.md \u203a Course"
+ },
+ "script-guides": {
+  "id": "script-guides",
+  "shot": "script-guides",
+  "caption": "A task guide.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#gd-practise",
+    "label": "Practise this task on fresh data"
+   },
+   {
+    "n": 2,
+    "sel": ".lang-tabs",
+    "label": "Language"
+   },
+   {
+    "n": 3,
+    "sel": ".steps",
+    "label": "The walkthrough, one step at a time"
+   },
+   {
+    "n": 4,
+    "sel": "[data-run]",
+    "label": "Run any step"
+   }
+  ],
+  "where": "20-script.md \u203a Task guides"
+ },
+ "script-settings": {
+  "id": "script-settings",
+  "shot": "script-settings",
+  "caption": "Lab settings.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".settings-lab section:nth-of-type(1) .tbl",
+    "label": "Which languages were found, and where"
+   },
+   {
+    "n": 2,
+    "sel": "#st-bash",
+    "label": "Git Bash path, if it's somewhere unusual"
+   },
+   {
+    "n": 3,
+    "sel": ".settings-lab section:nth-of-type(2)",
+    "label": "Kali over SSH (optional)"
+   },
+   {
+    "n": 4,
+    "sel": ".settings-lab section:nth-of-type(3)",
+    "label": "Editor font size and indent"
+   }
+  ],
+  "where": "20-script.md \u203a Lab settings"
+ },
+ "appsec-home": {
+  "id": "appsec-home",
+  "shot": "appsec-home",
+  "caption": "AppSec Home.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".ah-rank",
+    "label": "Rank and XP"
+   },
+   {
+    "n": 2,
+    "sel": ".legal",
+    "label": "The rules of engagement"
+   },
+   {
+    "n": 3,
+    "sel": ".ah-card.story",
+    "label": "Story chapters"
+   },
+   {
+    "n": 4,
+    "sel": ".ah-card.free",
+    "label": "Free Roam"
+   },
+   {
+    "n": 5,
+    "sel": ".ah-card.chal .tiers",
+    "label": "Bug bounty sprint tiers"
+   },
+   {
+    "n": 6,
+    "sel": "#ah-sand",
+    "label": "Practice sandbox"
+   }
+  ],
+  "where": "30-appsec.md \u203a AppSec Home"
+ },
+ "appsec-layout": {
+  "id": "appsec-layout",
+  "shot": "appsec-layout",
+  "caption": "A story mission in progress, with the Tasks panel open.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".as-nav",
+    "label": "Page list"
+   },
+   {
+    "n": 2,
+    "sel": "#as-ctx .ctx-kind",
+    "label": "What's running, and the portal's level"
+   },
+   {
+    "n": 3,
+    "sel": ".px-tabs",
+    "label": "The proxy's tools"
+   },
+   {
+    "n": 4,
+    "sel": ".as-drawer",
+    "label": "Tasks, Mentor and Notes"
+   }
+  ],
+  "where": "30-appsec.md \u203a The AppSec screen"
+ },
+ "appsec-history": {
+  "id": "appsec-history",
+  "shot": "appsec-history",
+  "caption": "HTTP history with one request opened.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".hist-top .row",
+    "label": "Filter by source and URL"
+   },
+   {
+    "n": 2,
+    "sel": "#hist-list",
+    "label": "Every request, newest first"
+   },
+   {
+    "n": 3,
+    "sel": ".hist-detail .row",
+    "label": "Send to Repeater, Send to Intruder, Decode selection, Explain"
+   },
+   {
+    "n": 4,
+    "sel": ".rr",
+    "label": "The raw request and response"
+   }
+  ],
+  "where": "30-appsec.md \u203a The Proxy"
+ },
+ "appsec-repeater": {
+  "id": "appsec-repeater",
+  "shot": "appsec-repeater",
+  "caption": "Repeater with a request sent.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#rp-tpl",
+    "label": "Request templates"
+   },
+   {
+    "n": 2,
+    "sel": "#rp-raw",
+    "label": "The raw request - edit anything"
+   },
+   {
+    "n": 3,
+    "sel": "#rp-send",
+    "label": "Send (Ctrl+Enter)"
+   },
+   {
+    "n": 4,
+    "sel": ".rp-res",
+    "label": "The response"
+   }
+  ],
+  "where": "30-appsec.md \u203a The Proxy"
+ },
+ "appsec-intruder": {
+  "id": "appsec-intruder",
+  "shot": "appsec-intruder",
+  "caption": "An Intruder attack sorted by status - the one password that worked stands out.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#in-raw",
+    "label": "The request, with \u00a7positions\u00a7"
+   },
+   {
+    "n": 2,
+    "sel": "#in-pay",
+    "label": "Payloads, one per line"
+   },
+   {
+    "n": 3,
+    "sel": "#in-grep",
+    "label": "Flag responses containing this text"
+   },
+   {
+    "n": 4,
+    "sel": "#in-res",
+    "label": "Results - click a column to sort"
+   }
+  ],
+  "where": "30-appsec.md \u203a The Proxy"
+ },
+ "appsec-review": {
+  "id": "appsec-review",
+  "shot": "appsec-review",
+  "caption": "A code review task.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".code-rev",
+    "label": "Click the vulnerable line(s)"
+   },
+   {
+    "n": 2,
+    "sel": "#rv-cls",
+    "label": "The vulnerability class"
+   },
+   {
+    "n": 3,
+    "sel": ".opt-row",
+    "label": "The best fix"
+   }
+  ],
+  "where": "30-appsec.md \u203a Tasks page"
+ },
+ "appsec-labs": {
+  "id": "appsec-labs",
+  "shot": "appsec-labs",
+  "caption": "The lab guide for SQL injection.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".lrn-side",
+    "label": "The 13 vulnerabilities"
+   },
+   {
+    "n": 2,
+    "sel": ".lvl-box >> nth=0",
+    "label": "Low: step by step"
+   },
+   {
+    "n": 3,
+    "sel": ".lvl-box >> nth=1",
+    "label": "Medium: the naive fix and how to get past it"
+   },
+   {
+    "n": 4,
+    "sel": "#lb-try",
+    "label": "Try it in the sandbox"
+   }
+  ],
+  "where": "30-appsec.md \u203a Lab guides"
+ },
+ "helpdesk-home": {
+  "id": "helpdesk-home",
+  "shot": "helpdesk-home",
+  "caption": "Help Desk Home.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".hh-rank",
+    "label": "Rank and XP"
+   },
+   {
+    "n": 2,
+    "sel": ".hh-card.story",
+    "label": "Story - Level 2 chapters are marked L2"
+   },
+   {
+    "n": 3,
+    "sel": ".hh-card.free",
+    "label": "Free Roam"
+   },
+   {
+    "n": 4,
+    "sel": ".hh-card.chal .tiers",
+    "label": "Shifts"
+   },
+   {
+    "n": 5,
+    "sel": "#hh-sand",
+    "label": "Practice sandbox"
+   }
+  ],
+  "where": "40-helpdesk.md \u203a Help Desk Home"
+ },
+ "helpdesk-layout": {
+  "id": "helpdesk-layout",
+  "shot": "helpdesk-tickets",
+  "caption": "Working a ticket.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".hd-nav",
+    "label": "Page list"
+   },
+   {
+    "n": 2,
+    "sel": "#hd-ctx .role-badge",
+    "label": "Your role: L1 or L2"
+   },
+   {
+    "n": 3,
+    "sel": ".tk-queue",
+    "label": "The ticket queue"
+   },
+   {
+    "n": 4,
+    "sel": ".tk-conv",
+    "label": "The conversation with the caller"
+   },
+   {
+    "n": 5,
+    "sel": ".tk-side",
+    "label": "The resolution form"
+   },
+   {
+    "n": 6,
+    "sel": ".hd-drawer",
+    "label": "Mission, Mentor, Notes and KB"
+   }
+  ],
+  "where": "40-helpdesk.md \u203a The Help Desk screen"
+ },
+ "helpdesk-form": {
+  "id": "helpdesk-form",
+  "shot": "helpdesk-form",
+  "caption": "The resolution form, filled in.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".rf-grid",
+    "label": "Category, type, impact and urgency"
+   },
+   {
+    "n": 2,
+    "sel": ".rf-pri",
+    "label": "The priority they give"
+   },
+   {
+    "n": 3,
+    "sel": ".rf-causes",
+    "label": "Root cause"
+   },
+   {
+    "n": 4,
+    "sel": ".rf .row.wrap",
+    "label": "Resolve, or escalate to a team"
+   },
+   {
+    "n": 5,
+    "sel": ".rf-ta >> nth=0",
+    "label": "Work notes (internal)"
+   },
+   {
+    "n": 6,
+    "sel": ".rf-ta >> nth=1",
+    "label": "Close notes (for the user)"
+   }
+  ],
+  "where": "40-helpdesk.md \u203a Tickets"
+ },
+ "helpdesk-review": {
+  "id": "helpdesk-review",
+  "shot": "helpdesk-review",
+  "caption": "A closed ticket's review.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".rv-head",
+    "label": "The score"
+   },
+   {
+    "n": 2,
+    "sel": ".rv-rows",
+    "label": "Points for each part, with notes"
+   },
+   {
+    "n": 3,
+    "sel": ".rv details",
+    "label": "What a senior tech would have done"
+   }
+  ],
+  "where": "40-helpdesk.md \u203a Tickets"
+ },
+ "helpdesk-directory": {
+  "id": "helpdesk-directory",
+  "shot": "helpdesk-directory",
+  "caption": "A user in the Directory.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#u-q",
+    "label": "Search by name, user name, employee ID, phone or PC"
+   },
+   {
+    "n": 2,
+    "sel": ".ud .kv",
+    "label": "Employee ID, manager, phone on file, account and password status"
+   },
+   {
+    "n": 3,
+    "sel": ".ud .acts",
+    "label": "Unlock, Reset password, Disable / Enable"
+   },
+   {
+    "n": 4,
+    "sel": ".grp-chips",
+    "label": "Group memberships"
+   }
+  ],
+  "where": "40-helpdesk.md \u203a Directory (AD)"
+ },
+ "helpdesk-m365": {
+  "id": "helpdesk-m365",
+  "shot": "helpdesk-m365",
+  "caption": "A user in Microsoft 365, with their sign-in log.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".ud .label >> nth=0",
+    "label": "Licence"
+   },
+   {
+    "n": 2,
+    "sel": ".ud .label >> nth=1",
+    "label": "MFA methods"
+   },
+   {
+    "n": 3,
+    "sel": ".scroll-s",
+    "label": "Sign-in log - failures and odd locations stand out"
+   }
+  ],
+  "where": "40-helpdesk.md \u203a Microsoft 365"
+ },
+ "helpdesk-remote": {
+  "id": "helpdesk-remote",
+  "shot": "helpdesk-remote",
+  "caption": "Remote Support's command window.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".rs-bar",
+    "label": "The PC, its network state, and Restart / Disconnect"
+   },
+   {
+    "n": 2,
+    "sel": ".rs-tabs",
+    "label": "Windows-style tool tabs"
+   },
+   {
+    "n": 3,
+    "sel": ".term",
+    "label": "The command window"
+   }
+  ],
+  "where": "40-helpdesk.md \u203a Remote Support"
+ },
+ "vuln-home": {
+  "id": "vuln-home",
+  "shot": "vuln-home",
+  "caption": "VM Home.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".vh-rank",
+    "label": "Rank and XP"
+   },
+   {
+    "n": 2,
+    "sel": ".vh-card.story",
+    "label": "Story chapters"
+   },
+   {
+    "n": 3,
+    "sel": ".vh-card.free",
+    "label": "Free Roam"
+   },
+   {
+    "n": 4,
+    "sel": ".vh-card.chal .tiers",
+    "label": "Patch sprints"
+   },
+   {
+    "n": 5,
+    "sel": "#vh-sand",
+    "label": "Practice sandbox"
+   },
+   {
+    "n": 6,
+    "sel": ".vh-card.lrn",
+    "label": "Library, drills and the vulnerability reference"
+   }
+  ],
+  "where": "50-vuln.md \u203a VM Home"
+ },
+ "vuln-tasks": {
+  "id": "vuln-tasks",
+  "shot": "vuln-tasks",
+  "caption": "The Tasks page during a mission.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".brief-box",
+    "label": "The briefing"
+   },
+   {
+    "n": 2,
+    "sel": ".tcard >> nth=0",
+    "label": "A task card"
+   },
+   {
+    "n": 3,
+    "sel": ".tc-hints >> nth=0",
+    "label": "Hints and Ask Rafael"
+   }
+  ],
+  "where": "50-vuln.md \u203a Tasks"
+ },
+ "vuln-assets": {
+  "id": "vuln-assets",
+  "shot": "vuln-assets",
+  "caption": "The asset inventory with one asset selected.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#as-q",
+    "label": "Search name, IP, OS, owner or software"
+   },
+   {
+    "n": 2,
+    "sel": "#as-t",
+    "label": "Every asset"
+   },
+   {
+    "n": 3,
+    "sel": ".ud .kv",
+    "label": "Owner, criticality, exposure, ports, controls"
+   },
+   {
+    "n": 4,
+    "sel": ".ud .tbl",
+    "label": "Installed software and versions"
+   }
+  ],
+  "where": "50-vuln.md \u203a Assets"
+ },
+ "vuln-scanner": {
+  "id": "vuln-scanner",
+  "shot": "vuln-scanner",
+  "caption": "The scanner with a finished scan.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".scan-new",
+    "label": "Set up a new scan: name, type, targets (exclusions and safe checks are further down)"
+   },
+   {
+    "n": 2,
+    "sel": "#sh-list",
+    "label": "Scan history"
+   },
+   {
+    "n": 3,
+    "sel": "#sh-det",
+    "label": "Results: hosts and findings"
+   }
+  ],
+  "where": "50-vuln.md \u203a Scanner"
+ },
+ "vuln-findings": {
+  "id": "vuln-findings",
+  "shot": "vuln-findings",
+  "caption": "A finding opened in the register.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".tool-head",
+    "label": "Search and filter"
+   },
+   {
+    "n": 2,
+    "sel": "#ff-t",
+    "label": "The register"
+   },
+   {
+    "n": 3,
+    "sel": ".fd .kv",
+    "label": "Asset, exposure, CVSS, exploitation, status"
+   },
+   {
+    "n": 4,
+    "sel": "#fd-val",
+    "label": "Validate"
+   },
+   {
+    "n": 5,
+    "sel": ".fd .seg",
+    "label": "Set the priority (status, notes, fix options and Plan a change are below)"
+   }
+  ],
+  "where": "50-vuln.md \u203a Findings"
+ },
+ "vuln-remediation": {
+  "id": "vuln-remediation",
+  "shot": "vuln-remediation",
+  "caption": "Planning a change.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#cr-a",
+    "label": "The asset"
+   },
+   {
+    "n": 2,
+    "sel": "#cr-acts",
+    "label": "What to do - and what it fixes or only mitigates"
+   },
+   {
+    "n": 3,
+    "sel": ".chg-new .opt-row >> nth=-2",
+    "label": "Normal change"
+   },
+   {
+    "n": 4,
+    "sel": ".chg-new .opt-row >> nth=-1",
+    "label": "Emergency change"
+   },
+   {
+    "n": 5,
+    "sel": "#cr-why",
+    "label": "Justification, risk, rollback, verification"
+   }
+  ],
+  "where": "50-vuln.md \u203a Remediation"
+ },
+ "vuln-reports": {
+  "id": "vuln-reports",
+  "shot": "vuln-reports",
+  "caption": "The Reports page.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".kpis",
+    "label": "Headline numbers"
+   },
+   {
+    "n": 2,
+    "sel": ".two > div:first-child",
+    "label": "Open findings by severity and priority"
+   },
+   {
+    "n": 3,
+    "sel": ".two > div:last-child",
+    "label": "MTTR against SLA, and the riskiest assets"
+   }
+  ],
+  "where": "50-vuln.md \u203a Reports"
+ },
+ "vuln-calc": {
+  "id": "vuln-calc",
+  "shot": "vuln-calc",
+  "caption": "The CVSS v3.1 calculator.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".lrn-side .li >> nth=0",
+    "label": "The calculator"
+   },
+   {
+    "n": 2,
+    "sel": ".lrn-main .pad",
+    "label": "Pick each metric; the score and vector update as you go"
+   }
+  ],
+  "where": "50-vuln.md \u203a Drills & CVSS calculator"
+ },
+ "forensics-home": {
+  "id": "forensics-home",
+  "shot": "forensics-home",
+  "caption": "Digital Forensics Home.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".fx-rank",
+    "label": "Rank and XP"
+   },
+   {
+    "n": 2,
+    "sel": "#fh-real",
+    "label": "Start story missions in Real tool mode"
+   },
+   {
+    "n": 3,
+    "sel": ".fx-grid > .card",
+    "label": "Story chapters"
+   },
+   {
+    "n": 4,
+    "sel": ".side .card >> nth=0",
+    "label": "Free Roam"
+   },
+   {
+    "n": 5,
+    "sel": ".side .card >> nth=1",
+    "label": "Challenge tiers"
+   },
+   {
+    "n": 6,
+    "sel": "#fh-file",
+    "label": "Open your own image"
+   }
+  ],
+  "where": "60-forensics.md \u203a Home"
+ },
+ "forensics-case": {
+  "id": "forensics-case",
+  "shot": "forensics-case",
+  "caption": "The case workspace with a deleted file selected.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".ws-tree",
+    "label": "The tree: Data Sources, Views, Results, Tags"
+   },
+   {
+    "n": 2,
+    "sel": ".ws-bar",
+    "label": "Keyword search, Timeline and Hash sets"
+   },
+   {
+    "n": 3,
+    "sel": "#ws-table",
+    "label": "Files or results"
+   },
+   {
+    "n": 4,
+    "sel": "#ws-viewer",
+    "label": "The content viewer"
+   },
+   {
+    "n": 5,
+    "sel": ".fx-drawer",
+    "label": "Questions, Mentor and Notes"
+   }
+  ],
+  "where": "60-forensics.md \u203a The case workspace"
+ },
+ "forensics-volume": {
+  "id": "forensics-volume",
+  "shot": "forensics-volume",
+  "caption": "The image's volume details, with the hash verified.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".kvt",
+    "label": "Image, partition and file system details"
+   },
+   {
+    "n": 2,
+    "sel": "#vf-go",
+    "label": "Verify the hash against the acquisition record"
+   }
+  ],
+  "where": "60-forensics.md \u203a The case workspace"
+ },
+ "ir-home": {
+  "id": "ir-home",
+  "shot": "ir-home",
+  "caption": "Incident Response Home.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".ir-rank",
+    "label": "Rank and XP"
+   },
+   {
+    "n": 2,
+    "sel": ".ex-list",
+    "label": "The six story exercises"
+   },
+   {
+    "n": 3,
+    "sel": ".side .card >> nth=0",
+    "label": "Free Roam"
+   },
+   {
+    "n": 4,
+    "sel": ".side .card >> nth=1",
+    "label": "Challenge tiers"
+   },
+   {
+    "n": 5,
+    "sel": ".side .card >> nth=2",
+    "label": "Your record"
+   }
+  ],
+  "where": "70-ir.md \u203a Home"
+ },
+ "ir-room": {
+  "id": "ir-room",
+  "shot": "ir-room",
+  "caption": "The war room during an exercise.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".room-top",
+    "label": "The exercise, its days, the clocks and your points"
+   },
+   {
+    "n": 2,
+    "sel": ".room-feed",
+    "label": "The message feed - the current inject is at the bottom"
+   },
+   {
+    "n": 3,
+    "sel": ".phases",
+    "label": "Where you are in the lifecycle"
+   },
+   {
+    "n": 4,
+    "sel": ".room-side .met >> nth=0",
+    "label": "Incident metrics"
+   },
+   {
+    "n": 5,
+    "sel": ".hosts",
+    "label": "Systems board"
+   },
+   {
+    "n": 6,
+    "sel": ".ilog",
+    "label": "Incident log"
+   }
+  ],
+  "where": "70-ir.md \u203a The war room"
+ },
+ "examprep-home": {
+  "id": "examprep-home",
+  "shot": "examprep-home",
+  "caption": "The Readiness page: one tile per exam objective.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".hero-btns",
+    "label": "Start a mock exam, a practice set or a weak-spot review"
+   },
+   {
+    "n": 2,
+    "sel": ".rt >> nth=0",
+    "label": "An objective tile - click it to practise just that objective"
+   },
+   {
+    "n": 3,
+    "sel": ".rt.t-none >> nth=0",
+    "label": "Grey: not practised yet"
+   },
+   {
+    "n": 4,
+    "sel": ".ep-grid .card >> nth=0",
+    "label": "Your question bank"
+   },
+   {
+    "n": 5,
+    "sel": ".ep-grid .card >> nth=1",
+    "label": "Your most recent results"
+   }
+  ],
+  "where": "80-examprep.md \u203a Readiness"
+ },
+ "examprep-practice": {
+  "id": "examprep-practice",
+  "shot": "examprep-practice",
+  "caption": "The practice set builder.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".builder .card >> nth=0",
+    "label": "Objectives - tick a domain to tick all its objectives"
+   },
+   {
+    "n": 2,
+    "sel": "#pb-n",
+    "label": "How many questions"
+   },
+   {
+    "n": 3,
+    "sel": "#pb-pool",
+    "label": "Which questions"
+   },
+   {
+    "n": 4,
+    "sel": "#pb-fb",
+    "label": "When you see the answers"
+   },
+   {
+    "n": 5,
+    "sel": "#pb-go",
+    "label": "Start"
+   }
+  ],
+  "where": "80-examprep.md \u203a Practice sets"
+ },
+ "examprep-mock-run": {
+  "id": "examprep-mock-run",
+  "shot": "examprep-mock-run",
+  "caption": "A mock exam in progress, on one of the performance-based items.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".xtop .qno",
+    "label": "Where you are in the exam"
+   },
+   {
+    "n": 2,
+    "sel": "#x-flag",
+    "label": "Flag this item for review"
+   },
+   {
+    "n": 3,
+    "sel": "#x-clock",
+    "label": "Time left"
+   },
+   {
+    "n": 4,
+    "sel": "#x-nav",
+    "label": "See every item at once"
+   },
+   {
+    "n": 5,
+    "sel": ".ep-dots",
+    "label": "Jump to any item"
+   }
+  ],
+  "where": "80-examprep.md \u203a Mock exam"
+ },
+ "examprep-pbq": {
+  "id": "examprep-pbq",
+  "shot": "examprep-pbq",
+  "caption": "PBQ practice: every PBQ and lab, grouped by domain.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".pbq-it >> nth=0",
+    "label": "A PBQ - its objective, title and suggested time"
+   },
+   {
+    "n": 2,
+    "sel": ".pbq-it:has(.ep-lab) >> nth=0",
+    "label": "A lab"
+   },
+   {
+    "n": 3,
+    "sel": ".pbq-it .pbest.good >> nth=0",
+    "label": "Your best score and number of tries"
+   }
+  ],
+  "where": "80-examprep.md \u203a PBQ practice"
+ },
+ "examprep-pbq-run": {
+  "id": "examprep-pbq-run",
+  "shot": "examprep-pbq-run",
+  "caption": "A PBQ: the scenario and instructions, the answer fields and the tile tray.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".run-top .clock",
+    "label": "Suggested time - the clock turns amber when you go over"
+   },
+   {
+    "n": 2,
+    "sel": "#rn-scen",
+    "label": "Read the scenario again"
+   },
+   {
+    "n": 3,
+    "sel": ".slot.full >> nth=0",
+    "label": "A tile dropped into place"
+   },
+   {
+    "n": 4,
+    "sel": ".tray",
+    "label": "Tiles still to place"
+   },
+   {
+    "n": 5,
+    "sel": "#rn-submit",
+    "label": "Submit for marking"
+   }
+  ],
+  "where": "80-examprep.md \u203a PBQ practice"
+ },
+ "examprep-lab-recon": {
+  "id": "examprep-lab-recon",
+  "shot": "examprep-lab-recon",
+  "caption": "A lab: the tool on the left, the tasks and questions on the right.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#labpane",
+    "label": "The lab's tool - here, a console"
+   },
+   {
+    "n": 2,
+    "sel": ".scen",
+    "label": "The scenario"
+   },
+   {
+    "n": 3,
+    "sel": ".frow.auto",
+    "label": "Filled in by the lab from what you did"
+   },
+   {
+    "n": 4,
+    "sel": ".frow:has([data-f=q2])",
+    "label": "A question you answer yourself"
+   }
+  ],
+  "where": "80-examprep.md \u203a Labs"
+ },
+ "examprep-lab-autopsy": {
+  "id": "examprep-lab-autopsy",
+  "shot": "examprep-lab-autopsy",
+  "caption": "The Autopsy lab with a case open.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".ap-tools",
+    "label": "New Case, Add Data Source, Close Case"
+   },
+   {
+    "n": 2,
+    "sel": "#ap-tree",
+    "label": "The tree: Data Sources, Views and Results"
+   },
+   {
+    "n": 3,
+    "sel": "#ap-table",
+    "label": "What's in the selected item"
+   },
+   {
+    "n": 4,
+    "sel": "#ap-view",
+    "label": "The content viewer for the selected file"
+   }
+  ],
+  "where": "80-examprep.md \u203a Labs"
+ },
+ "examprep-result": {
+  "id": "examprep-result",
+  "shot": "examprep-result",
+  "caption": "Results for a finished practice set.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".rbig",
+    "label": "Your score"
+   },
+   {
+    "n": 2,
+    "sel": ".dom >> nth=0",
+    "label": "Score by domain"
+   },
+   {
+    "n": 3,
+    "sel": ".objgrid",
+    "label": "Score by objective"
+   },
+   {
+    "n": 4,
+    "sel": ".rlist",
+    "label": "Every question - click one to review it"
+   }
+  ],
+  "where": "80-examprep.md \u203a Results"
+ }
+}

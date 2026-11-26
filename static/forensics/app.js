@@ -46,6 +46,7 @@ async function refresh() {
 async function go(page, arg) {
   if (page === "case" && !S.view?.session) { toast("No case open", "Start a mission, Free Roam or a Challenge from Home.", "warn"); page = "home"; }
   S.page = page;
+  document.body.dataset.help = "forensics-" + page;   // ❓ Help opens this page's manual chapter
   $$(".fx-nav .nav-it", S.root).forEach((b) => b.classList.toggle("on", b.dataset.p === page));
   const el = $("#fx-page", S.root);
   el.innerHTML = `<div class="loading">Loading…</div>`;

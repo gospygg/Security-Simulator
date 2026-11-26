@@ -81,7 +81,7 @@ def hub():
     rows = []
     for p in PB.PBQS:
         rec = d["pbq"].get(p["id"], {})
-        rows.append({"id": p["id"], "title": p["title"], "obj": p["obj"], "minutes": p.get("minutes", 8), "attempts": rec.get("attempts", 0),
+        rows.append({"id": p["id"], "title": p["title"], "obj": p["obj"], "minutes": p.get("minutes", 8), "attempts": rec.get("attempts", 0), "lab": bool(p.get("lab")),
                      "best": rec.get("best"), "last": rec.get("last")})
     s = d.get("session")
     sess = None
@@ -204,7 +204,7 @@ def set_view(body):
         a = s["answers"].get(str(k))
         done = bool(a) if it["t"] == "mcq" else bool((a or {}).get("answers"))
         g = s["graded"].get(str(k)) if it["t"] == "mcq" else None
-        nav.append({"t": it["t"], "done": done, "flag": k in s["flags"], "ok": g})
+        nav.append({"t": it["t"], "done": done, "flag": k in s["flags"], "ok": g, "lab": it["t"] == "pbq" and bool(PB.BY_ID.get(it["id"], {}).get("lab"))})
     return {"session": {"mode": s["mode"], "title": s["title"], "instant": s["instant"], "n": len(s["items"]), "cur": i, "nav": nav,
                         "remaining": max(0, int(s["ends"] - time.time())) if s.get("ends") else None, "elapsed": int(time.time() - s["started"])},
             "item": EX.item_public(s, store.SAVE_DIR, i), "obj_titles": OBJECTIVES}

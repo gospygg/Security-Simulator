@@ -13,6 +13,7 @@ export function leave() { clearInterval(X.poll); X.poll = null; }
 export async function draw(el, arg) {
   X.el = el;
   if (arg?.tab) S.ptab = arg.tab;
+  document.body.dataset.help = "appsec-proxy-" + (TABS.some(([k]) => k === S.ptab) ? S.ptab : "browser");
   el.innerHTML = `<div class="px"><div class="px-tabs">${TABS.map(([k, l]) => `<button class="${k === S.ptab ? "on" : ""}" data-t="${k}">${l}<span class="tb-b" id="tb-${k}"></span></button>`).join("")}</div>
     <div class="px-body" id="px-body"></div></div>`;
   $$(".px-tabs button", el).forEach((b) => b.onclick = () => { S.ptab = b.dataset.t; localStorage.setItem("as.ptab", S.ptab); draw(el); });

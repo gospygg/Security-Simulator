@@ -24,6 +24,7 @@ export async function draw(el, arg) {
   T.view = await th("view");
   if (T.view.ended) showResult(T.view.ended);
   if (T.tab === "work" && !T.view.session) T.tab = "home";
+  document.body.dataset.help = "soc-th-" + T.tab;
   const tabs = [["home", "🏠 Intel & Hunting"], ["work", "🧭 Workbench"], ["attack", "🗺️ ATT&CK"], ["learn", "🎓 Learn"], ["drills", "🔥 Drills"]];
   el.innerHTML = `<div class="th">
     <div class="th-tabs">${tabs.map(([id, l]) => `<button class="th-tab ${T.tab === id ? "on" : ""} ${id === "work" && !T.view.session ? "dim" : ""}" data-t="${id}">${l}</button>`).join("")}

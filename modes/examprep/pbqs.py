@@ -572,4 +572,7 @@ pbq(id="log_arch", title="Fix the Logging Architecture", obj="1.1", minutes=6,
         ("Which standard protocol do network devices most commonly use to send logs to a collector?", S("q2", ["Syslog", "SNMP traps only", "SMTP", "FTP"], "Syslog")),
     ])])
 
+from .labs import LABS  # noqa: E402  (lab-style PBQs: a simulated tool plus questions)
+
+PBQS.extend(LABS)
 BY_ID = {p["id"]: p for p in PBQS}

@@ -11,6 +11,15 @@ async function boot() {
   $("#brand").onclick = () => go("home");
   $("#tb-stats").onclick = () => go("stats");
   $("#tb-settings").onclick = () => go("settings");
+  $("#tb-help").onclick = () => openManual(helpAnchor());
+  $("#tb-manual").onclick = () => openManual("");
+  $("#mo-close").onclick = closeManual;
+  $("#mo-browser").onclick = () => window.open("/manual/index.html" + (MAN.at ? "#" + MAN.at : ""), "_blank");
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "F1") { e.preventDefault(); openManual(helpAnchor()); }
+    else if (e.key === "Escape" && !$("#manual-ov").hidden) closeManual();
+  });
+  window.addEventListener("message", (e) => { if (e.data && e.data.manualClose && e.origin === location.origin) closeManual(); });
   $("#tb-quit").onclick = async () => {
     if (!(await confirmBox("Save and close Security Simulator?", "Close"))) return;
     const q = await api("/api/core/quit").catch(() => ({}));
@@ -46,6 +55,7 @@ async function go(page) {
   const root = $("#root");
   root.innerHTML = "";
   const m = SHELL.modes.find((x) => x.id === page);
+  document.body.dataset.help = { home: "gs-home", stats: "gs-stats", settings: "gs-settings" }[page] || page;
   document.body.className = "theme-" + (m && m.ready ? page : "shell");
   if (page === "home") return drawHome(root);
   if (page === "stats") return drawStats(root);
@@ -62,6 +72,46 @@ async function go(page) {
     root.innerHTML = `<div class="pad"><h2>Couldn't load ${esc(m.name)}</h2><pre>${esc(e.stack || e.message)}</pre></div>`;
   }
 }
+
+// ---------------- manual and context help
+// Every screen sets document.body.dataset.help to its manual anchor (modes do it on each page change).
+// The manual publishes the list of anchors it really has; if a screen's exact chapter doesn't exist we fall back to its
+// section, then to Getting Started - so Help always lands somewhere real.
+const MAN = { anchors: null, loaded: false, at: "" };
+async function manualAnchors() {
+  if (!MAN.anchors) {
+    try { MAN.anchors = new Set((await (await fetch("/manual/anchors.json", { cache: "no-store" })).json()).anchors); }
+    catch (e) { MAN.anchors = new Set(); }
+  }
+  return MAN.anchors;
+}
+function helpAnchor() { return document.body.dataset.help || "gs-home"; }
+async function resolveAnchor(want) {
+  const have = await manualAnchors();
+  if (!want) return "";
+  const parts = want.split("-");                       // soc-pk-work → soc-pk → soc → Getting Started
+  while (parts.length) { const id = parts.join("-"); if (have.has(id)) return id; parts.pop(); }
+  return have.has("gs") ? "gs" : "";
+}
+async function openManual(want) {
+  const id = await resolveAnchor(want);
+  MAN.at = id;
+  const ov = $("#manual-ov"), fr = $("#mo-frame");
+  const where = () => { try { const d = $("#mo-frame").contentDocument, el = id && d.getElementById(id);
+    const h = el && (el.matches("h1, h2, h3, h4") ? el : el.querySelector("h1, h2, h3, h4, .gt b"));
+    $("#mo-where").textContent = el ? "› " + (h?.firstChild?.textContent || "") : "› Contents"; } catch (e) { $("#mo-where").textContent = ""; } };
+  ov.hidden = false;
+  if (!MAN.loaded) {
+    fr.onload = () => { MAN.loaded = true; where(); };
+    fr.src = "/manual/index.html" + (id ? "#" + id : "#top");
+  } else {
+    fr.contentWindow.postMessage({ manualGoto: id || "top" }, "*");
+    where();
+  }
+  setTimeout(() => fr.focus(), 50);
+}
+function closeManual() { $("#manual-ov").hidden = true; }
+window.SSHelp = { open: openManual, anchor: helpAnchor, resolve: resolveAnchor };
 
 // ---------------- home
 function drawHome(root) {

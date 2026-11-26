@@ -50,6 +50,7 @@ export async function go(page, arg = null) {
   if (S.page === "proxy" && page !== "proxy") proxy.leave();
   S.page = page;
   S.arg = arg;
+  document.body.dataset.help = "appsec-" + page;      // ❓ Help opens this page's manual chapter
   $$(".as-nav .nav-it", S.root).forEach((b) => b.classList.toggle("on", b.dataset.p === page));
   const el = $("#as-page", S.root);
   el.scrollTop = 0;

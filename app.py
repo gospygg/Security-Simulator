@@ -19,7 +19,7 @@ import time
 import traceback
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 from core import ai, store
 import modes
@@ -28,6 +28,7 @@ HOST = "127.0.0.1"
 PORT = 8766                     # Night Shift uses 8765 - both can run side by side
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(APP_DIR, "static")
+MANUAL_DIR = os.path.join(APP_DIR, "Manual")
 IDLE_SHUTDOWN = 25
 BROWSER = {"proc": None, "server": None, "last_seen": 0.0, "started": 0.0}
 BUILD = None
@@ -56,9 +57,10 @@ class Handler(BaseHTTPRequestHandler):
     def _json(self, code, obj):
         self._send(code, json.dumps(obj).encode("utf-8"), "application/json")
 
-    def _static(self, rel):
-        full = os.path.normpath(os.path.join(STATIC_DIR, rel))
-        if not full.startswith(STATIC_DIR + os.sep) or not os.path.isfile(full):
+    def _static(self, rel, base=None):
+        base = base or STATIC_DIR
+        full = os.path.normpath(os.path.join(base, rel))
+        if not full.startswith(base + os.sep) or not os.path.isfile(full):
             return self._json(404, {"error": "not found"})
         ctype = "text/javascript" if full.endswith(".js") else (mimetypes.guess_type(full)[0] or "application/octet-stream")
         with open(full, "rb") as f:
@@ -72,6 +74,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._static("index.html")
         if path.startswith("/static/"):
             return self._static(path[len("/static/"):])
+        if path in ("/manual", "/manual/"):
+            return self._static("index.html", MANUAL_DIR)
+        if path.startswith("/manual/"):
+            return self._static(unquote(path[len("/manual/"):]), MANUAL_DIR)
         if path == "/api/version":
             return self._json(200, {"build": BUILD})
         if path == "/starting":
@@ -334,6 +340,13 @@ def selftest():
         except Exception:
             traceback.print_exc()
             fails += 1
+    print("== Manual")
+    try:
+        from core import manualcheck
+        fails += manualcheck.run()
+    except Exception:
+        traceback.print_exc()
+        fails += 1
     print("\nALL PASSED" if not fails else f"\n{fails} PROBLEM(S) FOUND")
     return fails
 
