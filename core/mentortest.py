@@ -74,6 +74,11 @@ def run():
         hs = [{"role": "assistant", "content": "Use index=vpn | stats count"}, {"role": "user", "content": "save that as a formula called vpn count"}]
         offline.answer("soc", hs[-1]["content"], hs, "")
         check(any(p["key"] == "formulas/vpn-count" for p in library.pages("soc")), "offline: save as formula")
+        # the shared key format: steps before the end line, code after it never becomes a step or leaks into the public part
+        from core import coachkey
+        kctx = "Running: task\n" + coachkey.block(["Read the file", coachkey.qa("Count", "42")], "```\nprint(42)\n```") + "\nScreen: x"
+        pub, priv = offline._split_context(kctx)
+        check(offline._steps(kctx) == ["Read the file", "Count -> 42"] and not any("42" in l for l in pub) and "Screen: x" in pub, "shared key format")
         # campaign answer key
         import modes.campaign as CP
         from modes.campaign import coach

@@ -10,7 +10,7 @@ import re
 import threading
 import time
 
-from core import store
+from core import coachkey as K, store
 from . import learn as LN, scen as SC
 
 META = {"id": "ir", "name": "Incident Response", "icon": "🚨"}
@@ -587,6 +587,21 @@ lessons learned. You are calm, practical and plain-spoken. When a decision is op
 and who should own the decision - don't just name the best option. Never present legal advice as definitive; say Legal counsel decides."""
 
 
+def _coach_key(s, inj):
+    v = s["vars"]
+    lines = [f"Think about: {fill(inj['hint'], v)}"] if inj.get("hint") else []
+    if inj["type"] == "decide":
+        best = max(inj["opts"], key=lambda o: o.get("g", 0))
+        lines.append(K.qa("Best decision", fill(best["t"], v) + (f" (why: {fill(best['why'], v)})" if best.get("why") else "")))
+    elif inj["type"] == "ask":
+        lines.append(K.qa("Answer", fill(inj["answer"], v)))
+    elif inj["type"] == "order":
+        lines.append(K.qa("Correct order", " -> ".join(fill(x, v) for x in inj["items"]).replace(" -> ", " then ")))
+    elif inj["type"] == "match":
+        lines += [K.qa(fill(a, v), fill(b, v)) for a, b in inj["rows"]]
+    return K.block(lines)
+
+
 def mentor_context(ctx):
     with _lock:
         d = _load()
@@ -608,6 +623,8 @@ def mentor_context(ctx):
             if p.get("choices") and inj["type"] == "ask":
                 parts.append("Choices shown: " + " / ".join(p["choices"]))
             parts.append("This inject is still open - coach the reasoning, don't name the answer outright.")
+            if s["kind"] != "challenge":
+                parts.append(_coach_key(s, inj))
         if ctx.get("screen"):
             parts.append(f"Screen: {str(ctx['screen'])[:40]}")
         return "\n".join(parts)

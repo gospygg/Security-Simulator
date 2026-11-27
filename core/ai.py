@@ -42,9 +42,13 @@ def status():
         v = _get("/api/version").get("version", "")
         tags = _get("/api/tags").get("models", [])
         models = [{"name": m["name"], "size_gb": round(m.get("size", 0) / 1e9, 1)} for m in tags if "embed" not in m["name"]]
-        return {"running": True, "version": v, "models": models}
+        try:
+            loaded = [m["name"] for m in _get("/api/ps").get("models", [])]      # models in memory right now
+        except Exception:
+            loaded = []
+        return {"running": True, "version": v, "models": models, "loaded": loaded}
     except Exception:
-        return {"running": False, "version": "", "models": []}
+        return {"running": False, "version": "", "models": [], "loaded": []}
 
 
 def start(model, persona, context, history, think=False):

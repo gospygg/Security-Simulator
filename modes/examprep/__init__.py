@@ -8,7 +8,7 @@ import random
 import threading
 import time
 
-from core import store
+from core import coachkey as K, store
 from . import exam as EX, pbq as P, pbqs as PB
 
 META = {"id": "examprep", "name": "Exam Prep", "icon": "📝"}
@@ -317,6 +317,33 @@ how to eliminate distractors, and which exam objective it targets. While a PBQ o
 teach the concept and point at the evidence in the exhibit instead. Be concise and plain-spoken; the candidate is a beginner."""
 
 
+def _pbq_key(inst):
+    labels = {}
+
+    def walk(n):
+        if isinstance(n, dict) and n.get("kind") == "table":           # table rows: [row label, field, field...] under column headings
+            cols = n.get("cols") or []
+            for row in n.get("rows") or []:
+                if isinstance(row, list) and row and isinstance(row[0], str):
+                    for ci, cell in enumerate(row[1:], 1):
+                        if isinstance(cell, dict) and cell.get("id"):
+                            labels[cell["id"]] = f"{row[0]} - {cols[ci] if ci < len(cols) else 'answer'}"
+        if isinstance(n, dict):
+            if isinstance(n.get("label"), str) and isinstance(n.get("field"), dict) and n["field"].get("id"):
+                labels[n["field"]["id"]] = n["label"]
+            for v in n.values():
+                walk(v)
+        elif isinstance(n, list):
+            for v in n:
+                walk(v)
+    walk(inst)
+    try:
+        ans = P.model_answers(inst)
+    except Exception:
+        return ""
+    return K.block([K.qa(labels.get(k, k), v) for k, v in ans.items()])
+
+
 def mentor_context(ctx):
     with _lock:
         s = _load().get("session")
@@ -326,7 +353,8 @@ def mentor_context(ctx):
             inst = _inst(s)
             ex = " | ".join(f"{e.get('title', '')}: {str(e.get('text', ''))[:300]}" for e in inst.get("exhibits", []) if e.get("kind") != "table")
             return (f"PBQ open: {inst['title']} (objective {inst['obj']} - {OBJECTIVES.get(inst['obj'], '')}).\nScenario: {inst['scenario']}\n"
-                    f"Instructions: {inst['instructions']}\nExhibits: {ex[:900]}\nThe PBQ is unanswered - coach the method, never fill in a field for them.")
+                    f"Instructions: {inst['instructions']}\nExhibits: {ex[:900]}\nThe PBQ is unanswered - coach the method, never fill in a field for them.\n"
+                    + _pbq_key(inst))
         if s.get("kind") == "set":
             it = s["items"][s["cur"]]
             if s["mode"] == "mock":

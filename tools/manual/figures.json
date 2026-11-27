@@ -172,16 +172,21 @@
    },
    {
     "n": 6,
+    "sel": "#mn-grip",
+    "label": "Drag up or down to resize the question box"
+   },
+   {
+    "n": 7,
     "sel": ".mentor-quick",
     "label": "Quick questions - click to ask"
    },
    {
-    "n": 7,
+    "n": 8,
     "sel": "#mn-q",
     "label": "Type anything"
    },
    {
-    "n": 8,
+    "n": 9,
     "sel": "#mn-send",
     "label": "Sends it"
    }

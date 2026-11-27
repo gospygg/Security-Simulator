@@ -10,7 +10,7 @@ import re
 import threading
 import time
 
-from core import store
+from core import coachkey as K, store
 from . import vulndb as VD, world as W, story, learn
 
 META = {"id": "vuln", "name": "Vuln Management", "icon": "🩹"}
@@ -1049,7 +1049,9 @@ def mentor_context(ctx):
                 parts.append("Timed patch sprint: no hints - explain concepts only.")
             for j in s["jobs"]:
                 if not j["done"]:
-                    parts.append(f"Open task: {_title(j)}" + (f" (guide for you only, don't just read it out: {' | '.join(j['guide'])})" if j["guide"] and s["kind"] != "challenge" else ""))
+                    parts.append(f"Open task: {_title(j)}")
+                    if j["guide"] and s["kind"] != "challenge":
+                        parts.append(K.block(j["guide"]))
             w = WORLD["w"]
             if w:
                 m = W.metrics(w)

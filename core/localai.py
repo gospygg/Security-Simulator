@@ -97,6 +97,8 @@ def chosen_size():
     inst = installed()["models"]
     if want in MODELS and inst.get(want):
         return want
+    if inst.get(suggested_size()):          # no choice saved (e.g. a shared copy of the game): use the size that suits this PC's memory
+        return suggested_size()
     for k in ("standard", "light"):
         if inst.get(k):
             return k

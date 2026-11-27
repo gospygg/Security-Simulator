@@ -6,6 +6,8 @@ rules tell it never to paste them. Checkpoints (gated beats) get no key at all.
 """
 import copy
 
+from core import coachkey as K
+
 from .beats import BY_ID
 
 
@@ -68,7 +70,7 @@ def answer_key(data):
         fields, names = _fields(view, {}), _ids(view, {})
     except Exception:
         return ""
-    out = []
+    out, code = [], ""
     for action, body in rec.calls:
         op = body.get("op")
         if op == "answers":
@@ -76,18 +78,19 @@ def answer_key(data):
                 f = fields.get(k)
                 label = (f or {}).get("label", k)
                 if (f or {}).get("type") == "textarea":
-                    out.append(f"- {label}: free text - a good answer covers: {_show(f, v)}")
+                    out.append(f"{label}: free text - a good answer covers: {_show(f, v)}")
                 else:
-                    out.append(f"- {label} -> {_show(f, v)}")
+                    out.append(f"{label} -> {_show(f, v)}")
         elif op == "run":
-            out.append("- A working script for the script desk:\n```python\n" + body.get("code", "").strip() + "\n```")
+            out.append("Write the script one move at a time: read the input files, find the values, collect them, print them exactly as asked")
+            code = "A working script for the script desk:\n```python\n" + body.get("code", "").strip() + "\n```"
         elif op in ("respond", "account", "say", "obj_act"):
             what = body.get("action") or body.get("id") or ""
             what = names.get(what, what)
             verb = {"say": "Say", "respond": "Response action", "account": "Account action", "obj_act": "Action"}[op]
-            out.append(f"- {verb}: {body.get('obj', '') + ' - ' if body.get('obj') else ''}{what}")
+            out.append(f"{verb}: {body.get('obj', '') + ' - ' if body.get('obj') else ''}{what}")
         elif op == "ticket":
-            out.append("- Ticket: " + "; ".join(f"{k}={v}" for k, v in body.get("values", {}).items()))
+            out.append("Ticket: " + "; ".join(f"{k}={v}" for k, v in body.get("values", {}).items()))
         elif op not in (None,):
-            out.append(f"- {op}: " + ", ".join(f"{k}={v}" for k, v in body.items() if k != "op"))
-    return "\n".join(out)
+            out.append(f"{op}: " + ", ".join(f"{k}={v}" for k, v in body.items() if k != "op"))
+    return K.block(out, code)

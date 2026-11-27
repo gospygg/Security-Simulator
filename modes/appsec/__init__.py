@@ -8,7 +8,7 @@ import random
 import threading
 import time
 
-from core import store
+from core import coachkey as K, store
 from . import portal as P, tools, review as RV, puzzles as Z, story, learn
 
 META = {"id": "appsec", "name": "AppSec", "icon": "🔐"}
@@ -838,9 +838,13 @@ def mentor_context(ctx):
             for j in s["jobs"]:
                 if not j["done"]:
                     parts.append(f"Open task: {_title(j)}")
+                    if s["kind"] != "challenge" and (j.get("guide") or j.get("answers")):
+                        parts.append(K.block(list(j.get("guide") or []) + ([K.qa(j.get("text") or _title(j), j["answers"][0])] if j.get("answers") else [])))
                     if j["type"] == "review":
                         sn = RV.BY_ID[j["snippet"]]
-                        parts.append(f"Code under review:\n{sn['code']}\n(the answer is: {sn['cls']} - don't reveal it directly)")
+                        parts.append(f"Code under review:\n{sn['code']}")
+                        if s["kind"] != "challenge":
+                            parts.append(K.block([K.qa("What's wrong with this code", sn["cls"])]))
         for k in ("screen", "request", "response", "selection"):
             if ctx.get(k):
                 parts.append(f"{k.title()} they're looking at:\n{str(ctx[k])[:4000]}")

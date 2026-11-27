@@ -203,7 +203,7 @@ const PV = { section: "shell", frame: null };
 function previewSection(root, m, themes) {
   const sec = themeSections().find((x) => x.id === m);
   PV.section = m;
-  $$(".th-row", root).forEach((r) => r.classList.toggle("on", r.dataset.m === m));
+  $$(".th-tab", root).forEach((r) => r.classList.toggle("on", r.dataset.m === m));
   $("#stp-title", root).textContent = `Preview: ${sec.icon} ${sec.name}`;
   $("#stp-note", root).textContent = "Live - changes to this section's theme show here straight away.";
   const box = $("#stp-frame", root);
@@ -223,28 +223,29 @@ function fitPreview(root) {
 
 function drawThemes(root) {
   const themes = { ...(SHELL.settings.themes || {}) };
-  const box = $("#th-rows", root);
   if (!root.__pvResize) { root.__pvResize = true; new ResizeObserver(() => fitPreview(root)).observe($("#st-preview", root)); }
-  box.innerHTML = themeSections().map((m) => {
-    const c = themes[m.id] || {};
-    const cur = c.custom ? "custom" : c.preset || "default";
-    const v = varsFor(m.id, c) || MODE_DEFAULTS[m.id] || MODE_DEFAULTS.shell;
-    return `<div class="th-row ${PV.section === m.id && PV.frame ? "on" : ""}" data-m="${m.id}"><button class="th-name" data-pv="${m.id}" title="Preview this section">${m.icon} ${esc(m.name)}</button>${swatch(v)}
-      <select data-th="${m.id}"><option value="default" ${cur === "default" ? "selected" : ""}>Default (${esc((MODE_DEFAULTS[m.id] || MODE_DEFAULTS.shell).name)})</option>
-        ${PRESETS.map((p) => `<option value="${p.id}" ${cur === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}
-        <option value="custom" ${cur === "custom" ? "selected" : ""}>Custom colours</option></select>
-      <button class="ghost mini" data-thc="${m.id}">🎨 Customise…</button></div>`;
-  }).join("");
-  $$("[data-pv]", box).forEach((b) => b.onclick = () => previewSection(root, b.dataset.pv, themes));
-  $$("[data-th]", box).forEach((sel) => sel.onchange = async () => {
-    const m = sel.dataset.th;
-    if (sel.value === "custom") return customTheme(root, m);
-    if (sel.value === "default") delete themes[m]; else themes[m] = { preset: sel.value };
+  const secs = themeSections();
+  if (!secs.some((x) => x.id === PV.section)) PV.section = "shell";
+  const vars = (id) => varsFor(id, themes[id] || {}) || MODE_DEFAULTS[id] || MODE_DEFAULTS.shell;
+  const tabs = $("#th-tabs", root);
+  tabs.innerHTML = secs.map((m) => `<button class="th-tab ${PV.section === m.id ? "on" : ""}" data-m="${m.id}" title="Preview and theme ${esc(m.name)}">
+      <span>${m.icon} ${esc(m.name)}</span><i style="background:${vars(m.id).accent}"></i></button>`).join("");
+  const m = PV.section, sec = secs.find((x) => x.id === m), c = themes[m] || {};
+  const cur = c.custom ? "custom" : c.preset || "default";
+  $("#th-ctl", root).innerHTML = `<b class="th-cur">${sec.icon} ${esc(sec.name)}</b>${swatch(vars(m))}
+    <select id="th-sel" aria-label="Theme for ${esc(sec.name)}"><option value="default" ${cur === "default" ? "selected" : ""}>Default (${esc((MODE_DEFAULTS[m] || MODE_DEFAULTS.shell).name)})</option>
+      ${PRESETS.map((p) => `<option value="${p.id}" ${cur === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}
+      <option value="custom" ${cur === "custom" ? "selected" : ""}>Custom colours</option></select>
+    <button class="ghost mini" id="th-custom">🎨 Customise…</button>`;
+  $$(".th-tab", tabs).forEach((b) => b.onclick = () => { previewSection(root, b.dataset.m, themes); drawThemes(root); });
+  $("#th-sel", root).onchange = async (e) => {
+    if (e.target.value === "custom") return customTheme(root, m);
+    if (e.target.value === "default") delete themes[m]; else themes[m] = { preset: e.target.value };
     await saveThemes(themes);
-    if (PV.section !== m || !PV.frame) previewSection(root, m, themes); else sendPreview(themes);
+    if (!PV.frame) previewSection(root, m, themes); else sendPreview(themes);
     drawThemes(root);
-  });
-  $$("[data-thc]", box).forEach((b) => b.onclick = () => customTheme(root, b.dataset.thc));
+  };
+  $("#th-custom", root).onclick = () => customTheme(root, m);
 }
 
 function customTheme(root, m) {
@@ -296,10 +297,12 @@ async function drawSettings(root) {
     <section><h2>Progress</h2><p class="muted">Each mode resets on its own. Its notes and files are kept, and no other mode is touched.</p>
       <div class="st-resets" id="st-resets">${SHELL.modes.filter((m) => m.ready).map((m) => `<div class="st-reset" data-m="${m.id}"><span class="st-rn">${m.icon} ${esc(m.name)}</span>
         <span class="st-rx"></span><button class="ghost danger" data-reset="${m.id}">Reset all ${esc(m.name)} progress</button></div>`).join("")}</div></section>
-    <section><h2>Themes</h2><p class="muted">Every section has its own look. Pick a theme for each one, or make your own colours. Changes apply straight away.</p>
-      <div class="th-rows" id="th-rows"></div></section>
     <section><h2>About</h2><p>Security Simulator - local, offline training. Saves live in the <code>save</code> folder next to the app, one folder per mode.</p></section></div>
-    <aside class="st-preview" id="st-preview"><div class="stp-head"><b id="stp-title">Theme preview</b><span class="muted small" id="stp-note">Click a section's name under Themes to see it here.</span></div>
+    <aside class="st-preview" id="st-preview"><h2>Themes</h2>
+      <p class="muted small">Every section has its own look. Pick a section, then choose its theme - or make your own colours. Changes apply straight away.</p>
+      <div class="th-tabs" id="th-tabs"></div>
+      <div class="th-ctl" id="th-ctl"></div>
+      <div class="stp-head"><b id="stp-title">Preview</b><span class="muted small" id="stp-note"></span></div>
       <div class="stp-frame" id="stp-frame"></div></aside></div>`;
   $$("[data-reset]", root).forEach((b) => b.onclick = async () => {
     const m = SHELL.modes.find((x) => x.id === b.dataset.reset);
@@ -321,7 +324,7 @@ async function drawAI(root) {
   const box = $("#ai-box", root);
   if (!box) return;
   const st = await api("/api/ai/status");
-  const L = st.local, who = st.mentor.backend, dl = L.download;
+  const L = st.local, who = st.backend_choice || st.mentor.backend, dl = L.download;
   const busy = ["downloading", "verifying", "installing"].includes(dl.state);
   const srv = L.server;
   const srvLine = !L.ready ? "" : srv.state === "ready" ? `<span class="dot ok"></span> Running: ${esc(L.sizes[L.size].label)}${srv.build === "cpu" ? " (on the processor)" : ""}.`
@@ -335,11 +338,23 @@ async function drawAI(root) {
       <div class="muted small">${esc(z.about)} Needs about ${z.ram_gb} GB of memory.</div></div><div class="mt-btns">${btns}</div></div>`;
   };
   const pct = dl.total ? Math.floor(100 * dl.got / dl.total) : 0;
+  drawAI.open = drawAI.open || {};      // remembers which cards the player opened or closed, so the 1-second refresh doesn't undo it
+  const openCard = (k, dflt) => ((k in drawAI.open ? drawAI.open[k] : dflt) ? "open" : "");
+  const oLoaded = st.model && (st.loaded || []).includes(st.model);
+  const oWaiting = drawAI.waitOllama && Date.now() - drawAI.waitOllama < 120000 && !oLoaded;
+  if (oLoaded) drawAI.waitOllama = 0;
+  const ollLine = !st.model ? `<span class="dot"></span> Pick a model below.`
+    : oLoaded ? `<span class="dot ok"></span> Loaded: ${esc(st.model)} is in memory and ready.`
+    : oWaiting ? `<span class="dot"></span> Loading ${esc(st.model)}…`
+    : `<span class="dot"></span> Not loaded. ${esc(st.model)} loads when you ask a question, or press Load it now.`;
   box.innerHTML = `<div class="mt-who">
-      <label class="check"><input type="radio" name="mt-who" value="builtin" ${who === "builtin" ? "checked" : ""} ${L.ready ? "" : "disabled"}> <b>Built-in AI</b> - runs inside the game folder. No Ollama, no account, no internet.${L.ready ? "" : ` <span class="muted">(download it below first)</span>`}</label>
-      <label class="check"><input type="radio" name="mt-who" value="ollama" ${who === "ollama" ? "checked" : ""} ${st.running && st.model ? "" : "disabled"}> <b>Ollama</b> - use a model you've installed in Ollama.${st.running && st.model ? "" : ` <span class="muted">(${st.running ? "pick a model below" : "not running"})</span>`}</label>
+      <label class="check"><input type="radio" name="mt-who" value="builtin" ${who === "builtin" ? "checked" : ""} ${L.ready || who === "builtin" ? "" : "disabled"}> <b>Built-in AI</b> - runs inside the game folder. No Ollama, no account, no internet.${L.ready ? "" : ` <span class="muted">(download it below first)</span>`}</label>
+      <label class="check"><input type="radio" name="mt-who" value="ollama" ${who === "ollama" ? "checked" : ""} ${(st.installed && st.model) || who === "ollama" ? "" : "disabled"}> <b>Ollama</b> - use a model you've installed in Ollama.${st.model ? (st.running ? "" : ` <span class="muted">(starts when needed)</span>`) : ` <span class="muted">(${st.running ? "pick a model below" : st.installed ? "start Ollama and pick a model" : "not installed"})</span>`}</label>
       <label class="check"><input type="radio" name="mt-who" value="offline" ${who === "offline" ? "checked" : ""}> <b>Offline guide only</b> - no AI model. Explains terms, walks you through tasks step by step, saves notes - but can't hold an open conversation.</label></div>
-    <div class="mt-card"><h3>Built-in AI</h3>
+    <details class="mt-card" data-card="builtin" ${openCard("builtin", who === "builtin" || !L.ready || busy)}><summary><h3 style="display:inline">Built-in AI</h3>
+      <span class="small mt-oll">${!L.ready ? (busy ? `<span class="dot"></span> downloading… ${pct}%` : `<span class="muted">not downloaded</span>`)
+        : srv.state === "ready" ? `<span class="dot ok"></span> ${esc(L.sizes[L.size].label)} loaded` : srv.state === "starting" ? `<span class="dot"></span> loading…`
+        : srv.state === "failed" ? `<span class="dot bad"></span> failed to start` : `<span class="dot"></span> not loaded`}</span></summary>
       <p class="muted small">A small AI model (Qwen3, free and open) run by llama.cpp, downloaded once into <code>apps\\mentor</code> - about 1-2.5 GB. After that it works with the internet off.
         It uses your graphics card if it can, and your processor if not. This PC has ${L.ram_gb || "?"} GB of memory.</p>
       ${sizeRow("standard")}${sizeRow("light")}
@@ -347,12 +362,15 @@ async function drawAI(root) {
         ${busy ? `<div class="mt-bar"><i style="width:${pct}%"></i></div><div class="small">${esc(dl.state === "downloading" ? `Downloading ${dl.what}: ${gb(dl.got)} of ${gb(dl.total)} (${pct}%)` : dl.msg)}
           <button class="mini ghost" id="mt-pause">Pause</button></div>` : `<div class="small">${esc(dl.msg)}</div>`}</div>` : ""}
       ${dl.state === "done" ? `<p class="small good">${esc(dl.msg)}</p>` : ""}
-      ${L.ready ? `<p class="small">${srvLine}</p><div class="row"><button id="mt-load">Load it now</button><button class="ghost" id="mt-stop">Unload (free memory)</button></div>` : ""}</div>
-    <details class="mt-card" ${who === "ollama" ? "open" : ""}><summary><h3 style="display:inline">Ollama</h3> <span class="muted small">${st.running ? `running, version ${esc(st.version)}` : st.installed ? "installed, not running" : "not installed"}</span></summary>
+      ${L.ready ? `<p class="small">${srvLine}</p><div class="row"><button id="mt-load">Load it now</button><button class="ghost" id="mt-stop">Unload (free memory)</button></div>` : ""}</details>
+    <details class="mt-card" data-card="ollama" ${openCard("ollama", who === "ollama")}><summary><h3 style="display:inline">Ollama</h3> <span class="muted small">${st.running ? `running, version ${esc(st.version)}` : st.installed ? "installed, not running" : "not installed"}</span>
+      ${st.running && st.model ? `<span class="small mt-oll">${oLoaded ? `<span class="dot ok"></span> ${esc(st.model)} loaded` : oWaiting ? `<span class="dot"></span> loading…` : `<span class="dot"></span> not loaded`}</span>` : ""}</summary>
+      ${st.running ? `<p class="small">${ollLine}</p>` : ""}
       ${st.running ? `<label>Model <select id="ai-model"><option value="">- pick a model -</option>${st.models.map((m) => `<option value="${esc(m.name)}" ${m.name === st.model ? "selected" : ""}>${esc(m.name)} (${m.size_gb} GB)</option>`).join("")}</select></label>
       <label class="check"><input type="checkbox" id="ai-think" ${st.think ? "checked" : ""}> Think harder (slower, more careful answers)</label>
       <div class="row"><button id="ai-warm">Load it now</button><button class="ghost" id="ai-unload">Unload (free GPU memory)</button></div>`
       : `<p class="small">${st.installed ? "Start the Ollama app to use it here." : "You don't need Ollama if you use the Built-in AI."} <a href="/static/ollama-setup.html">Ollama setup guide</a></p>`}</details>`;
+  $$("details[data-card]", box).forEach((d) => d.ontoggle = () => { drawAI.open[d.dataset.card] = d.open; });
   $$("[name=mt-who]", box).forEach((r) => r.onchange = async () => {
     await api("/api/mentor/backend", { backend: r.value });
     toast("AI Mentor", { builtin: "The built-in AI answers from now on.", ollama: "Ollama answers from now on.", offline: "The offline guide answers from now on." }[r.value], "good");
@@ -371,16 +389,16 @@ async function drawAI(root) {
     drawAI(root);
   });
   if ($("#mt-pause", box)) $("#mt-pause", box).onclick = () => api("/api/mentor/cancel_download").then(() => setTimeout(() => drawAI(root), 800));
-  if ($("#mt-load", box)) $("#mt-load", box).onclick = () => api("/api/ai/warm").then(() => { toast("AI Mentor", "Loading the built-in AI…"); setTimeout(() => drawAI(root), 600); });
-  if ($("#mt-stop", box)) $("#mt-stop", box).onclick = () => api("/api/ai/unload").then(() => { toast("AI Mentor", "Unloaded."); drawAI(root); });
+  if ($("#mt-load", box)) $("#mt-load", box).onclick = () => api("/api/ai/warm", { target: "builtin" }).then(() => { toast("AI Mentor", "Loading the built-in AI…"); setTimeout(() => drawAI(root), 600); });
+  if ($("#mt-stop", box)) $("#mt-stop", box).onclick = () => api("/api/ai/unload", { target: "builtin" }).then(() => { toast("AI Mentor", "Unloaded."); drawAI(root); });
   if ($("#ai-model", box)) {
     $("#ai-model", box).onchange = (e) => api("/api/core/settings", { set: { ai_model: e.target.value } }).then(() => { toast("AI Mentor", "Model saved.", "good"); drawAI(root); });
     $("#ai-think", box).onchange = (e) => api("/api/core/settings", { set: { ai_think: e.target.checked } });
-    $("#ai-warm", box).onclick = () => api("/api/ai/warm").then(() => toast("AI Mentor", "Loading the model in the background…"));
-    $("#ai-unload", box).onclick = () => api("/api/ai/unload").then(() => toast("AI Mentor", "Model unloaded."));
+    $("#ai-warm", box).onclick = () => api("/api/ai/warm", { target: "ollama" }).then(() => { toast("AI Mentor", "Loading the model in the background…"); drawAI.waitOllama = Date.now(); drawAI(root); });
+    $("#ai-unload", box).onclick = () => api("/api/ai/unload", { target: "ollama" }).then(() => { toast("AI Mentor", "Model unloaded."); drawAI.waitOllama = 0; drawAI(root); });
   }
   clearTimeout(drawAI.t);
-  if (busy || srv.state === "starting") drawAI.t = setTimeout(() => { if (document.body.contains(box)) drawAI(root); }, 1000);
+  if (busy || srv.state === "starting" || oWaiting) drawAI.t = setTimeout(() => { if (document.body.contains(box)) drawAI(root); }, 1000);
 }
 
 boot().catch((e) => { document.body.innerHTML = `<pre style="padding:20px">${esc(e.stack || e.message)}</pre>`; });

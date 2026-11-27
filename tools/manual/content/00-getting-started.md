@@ -260,17 +260,19 @@ caption: The mentor panel (here in Incident Response).
 3 | #mn-save | **Save**: keeps this conversation in your notes
 4 | #mn-clear | **New**: starts a new conversation
 5 | .mentor-log | The conversation
-6 | .mentor-quick | Quick questions - click to ask
-7 | #mn-q | Type anything
-8 | #mn-send | Sends it
+6 | #mn-grip | Drag up or down to resize the question box
+7 | .mentor-quick | Quick questions - click to ask
+8 | #mn-q | Type anything
+9 | #mn-send | Sends it
 :::
 
 How to use it:
 
 1. Type in the box at the bottom and press **Ask** (or Enter), or click a quick question. Shift+Enter starts a new line.
 2. The answer appears as it's written. While the mentor works, the panel shows what it's doing - "thinking…", "Checking the manual…", "Looking through your notes…".
-3. Keep talking: the mentor follows the conversation, so "why?", "what about the other one?" and "next" work.
-4. **Save** keeps the whole conversation in your notes. **New** clears it and starts fresh. Hover over the name at the top to see exactly what is answering.
+3. Need more room to type? Drag the small bar above the quick questions up to make the question box taller, or down to shrink it. Double-click the bar to reset it. The size is remembered for every mentor.
+4. Keep talking: the mentor follows the conversation, so "why?", "what about the other one?" and "next" work.
+5. **Save** keeps the whole conversation in your notes. **New** clears it and starts fresh. Hover over the name at the top to see exactly what is answering.
 
 ### Who answers {#gs-mentor-brains}
 
@@ -339,6 +341,7 @@ To set it up:
 Things to know:
 
 - What's downloaded: the model file (one GGUF file, from Hugging Face) and llama.cpp, the free program that runs it (from GitHub, about 60 MB). Both are open source. Every file is checked against its published SHA-256 fingerprint before it's used; a file that doesn't match is deleted.
+- If both sizes are downloaded, the game uses the one that suits the PC's memory until you pick one with **Use this**. So a copy of the game folder you share with both sizes in it picks the right one on each PC.
 - Everything goes in the game's `apps\mentor` folder. **Remove** deletes a size; removing the last one deletes the folder.
 - It uses your graphics card if it can, and your processor if not. On a processor, answers take longer - try **Light** if they're too slow.
 - It starts with the game, in the background, and stops when you close the game. **Load it now** and **Unload (free memory)** are in Settings.
@@ -405,10 +408,12 @@ caption: The Settings page with the built-in AI installed.
 | Control | What it does |
 |---|---|
 | **Who answers** | **Built-in AI**, **Ollama** or **Offline guide only**. A choice is greyed out until it's ready (downloaded, or Ollama running with a model picked). See [Who answers](#gs-mentor-brains). |
+| **Built-in AI** and **Ollama** headings | Click a heading (or its ▸ arrow) to fold that part away or open it. Each heading shows at a glance whether its model is loaded: a green dot means loaded and ready. |
 | **Built-in AI ▸ Download** | Downloads that size of the built-in AI, with a progress bar. **Pause** stops it; **Download** resumes. See [The built-in AI](#gs-builtin-ai). |
 | **Use this** / **Remove** | Switches the built-in AI to another downloaded size, or deletes one. |
 | Status line | Whether the built-in AI is running, loading, or failed (with the reason). "(on the processor)" means it couldn't use the graphics card. |
 | **Load it now** / **Unload (free memory)** | Loads the model in the background so your first question is quick, or frees its memory - for example before playing a game. It reloads by itself next time you ask. |
+| **Ollama ▸ status line** | Green dot: the chosen model is loaded in memory and ready. No dot: it isn't loaded yet - it loads when you ask, or press **Load it now** (the line shows "Loading…" until it's in). |
 | **Ollama ▸ Model** | The Ollama model the mentors use, when Ollama answers. |
 | **Ollama ▸ Think harder** | Makes an Ollama model reason more before answering. Slower but more careful. |
 | **Ollama ▸ Load it now / Unload** | The same, for the Ollama model. |
@@ -421,15 +426,15 @@ Some modes have extra options in their row. The campaign has **Restart Act …**
 
 ### Themes
 
-Every section of the game has its own colour theme: the home, stats and settings screens, and each mode. Each row has:
+Every section of the game has its own colour theme: the home, stats and settings screens, and each mode. The Themes panel is on the right of Settings:
 
-- a strip showing the theme's colours;
-- a list of themes: **Default** (the section's own), the other sections' themes, and more - 26 in all;
-- **🎨 Customise…**, which opens a colour picker for that section: background, panels, borders, text, quiet text, two accents, and the good, warning and danger colours. **Start from** fills the pickers from any theme, and the preview shows the result as you go. **Use these colours** saves them as that section's **Custom colours**.
+1. **Pick a section** from the row of section buttons at the top. Each button has a stripe in that section's current accent colour. The one you picked is highlighted, and the preview below switches to it.
+2. **Choose its theme** from the list under the buttons: **Default** (the section's own), the other sections' themes, and more - 26 in all. The strip next to the list shows the theme's colours.
+3. Or click **🎨 Customise…** for a colour picker: background, panels, borders, text, quiet text, two accents, and the good, warning and danger colours. **Start from** fills the pickers from any theme, and the preview shows the result as you go. **Use these colours** saves them as that section's **Custom colours**.
 
 Changes apply straight away and are saved with your settings. Choosing **Default** puts a section back to its own look.
 
-**The preview.** To the right of the settings is a live preview of one section - the real screen, shrunk to fit. Click a section's name in the Themes list to preview it there. Picking a theme, or changing colours in **🎨 Customise…**, shows in the preview immediately, so you can try themes without leaving Settings. The preview is only for looking: you can't click anything in it. On a narrow window it moves below the settings.
+**The preview** under the theme list is the real section, shrunk to fit. Picking a theme, or changing colours in **🎨 Customise…**, shows in it immediately, so you can try themes without leaving Settings. The preview is only for looking: you can't click anything in it. On a narrow window the Themes panel moves below the other settings.
 
 ### About
 

@@ -16,17 +16,22 @@ _PRIVATE = re.compile(r"for you only|don't reveal|do not tell|never paste|answer
 
 
 def _split_context(ctx):
-    """(public lines, private block) from a mode's mentor_context text."""
+    """(public lines, private block) from a mode's mentor_context text. The private block is the answer key (core/coachkey.py)
+    plus any older-style 'for you only' notes."""
+    from core.coachkey import END
     public, private, in_key = [], [], False
     for line in (ctx or "").splitlines():
+        if in_key:
+            private.append(line)
+            in_key = line.strip() != END
+            continue
+        if line.startswith("Answer key (for you only"):
+            in_key = True
+            private.append(line)
+            continue
         if _PRIVATE.search(line):
-            in_key = line.rstrip().endswith(":") or "answer key" in line.lower()
             private.append(line)
             continue
-        if in_key and (line.startswith("- ") or line.startswith("```") or line.startswith(" ") or (private and private[-1].startswith("```"))):
-            private.append(line)
-            continue
-        in_key = False
         public.append(line)
     return [l for l in public if l.strip()], "\n".join(private)
 
@@ -34,7 +39,12 @@ def _split_context(ctx):
 def _steps(ctx):
     """Ordered steps for the task in progress: the private answer key / step list, else the open objectives."""
     _pub, priv = _split_context(ctx)
-    steps = [l[2:].strip() for l in priv.splitlines() if l.startswith("- ")]
+    steps, fence = [], False
+    for l in priv.splitlines():
+        if l.startswith("```"):
+            fence = not fence
+        elif l.startswith("- ") and not fence:
+            steps.append(l[2:].strip())
     m = re.search(r"steps: (.+?)\)?$", priv, re.M)
     if m:
         steps += [s.strip() for s in m.group(1).split("|") if s.strip()]

@@ -7,7 +7,7 @@ import random
 import re
 import time
 
-from core import store
+from core import coachkey as K, store
 from core.pkt import analyze as A, dfilter as DF, fields as FD, net as N
 from . import game as G, learn as LN, live as L, scen as S, story as ST
 
@@ -593,10 +593,14 @@ def mentor_context(d, ctx):
         if case["scen"] != "live":
             out, cap = G.load_case(case)
             parts.append(f"Capture: {out['title']} - {out['brief']} ({len(cap.pk)} packets).")
+        open_qs = []
         for q in G.case_questions(s):
             rec = s["answers"].get(G.qkey(s, q["id"])) or {}
             if not rec.get("ok"):
                 parts.append(f"Open question: {q['q']}" + (f" (a filter that helps: {q['filter']})" if q.get("filter") else ""))
+                open_qs.append(q)
+        if s["kind"] != "challenge":
+            parts.append(K.block(K.questions(open_qs)))
     except PkError:
         pass
     if ctx.get("pkfilter"):

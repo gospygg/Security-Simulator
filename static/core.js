@@ -110,6 +110,7 @@ export function mentorPanel(root, mode, getContext, opts = {}) {
       <button class="mini ghost" id="mn-save" title="Save this conversation to your Notes (Saved chats)">Save</button>
       <button class="mini ghost" id="mn-clear" title="Start a new conversation">New</button></div>
     <div class="mentor-log" id="mn-log"></div>
+    <div class="mentor-grip" id="mn-grip" title="Drag up or down to make the question box bigger or smaller (double-click to reset)"><i></i></div>
     <div class="mentor-quick">${(opts.quick || []).map((q) => `<button class="mini chip" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>
     <div class="mentor-ask"><textarea id="mn-q" rows="2" placeholder="Ask ${esc(name)} anything about what you're doing…"></textarea>
       <button class="primary" id="mn-send">Ask</button></div></div>`;
@@ -160,6 +161,23 @@ export function mentorPanel(root, mode, getContext, opts = {}) {
     busy = false; job = null;
   };
   $("#mn-send", root).onclick = () => { const t = $("#mn-q", root); ask(t.value); t.value = ""; };
+  // The grip between the conversation and the question box: drag to resize the box. The height is remembered for every mentor.
+  const qBox = $("#mn-q", root), grip = $("#mn-grip", root);
+  const setH = (h) => { qBox.style.height = h ? Math.round(h) + "px" : ""; };
+  try { setH(+localStorage.getItem("ss.mentorInputH") || 0); } catch (e) { /* storage unavailable */ }
+  grip.onpointerdown = (e) => {
+    e.preventDefault();
+    grip.setPointerCapture(e.pointerId);
+    grip.classList.add("drag");
+    const y0 = e.clientY, h0 = qBox.offsetHeight, max = Math.max(80, root.querySelector(".mentor").clientHeight * 0.65);
+    grip.onpointermove = (m) => setH(Math.min(max, Math.max(38, h0 + (y0 - m.clientY))));
+    grip.onpointerup = () => {
+      grip.onpointermove = grip.onpointerup = null;
+      grip.classList.remove("drag");
+      try { localStorage.setItem("ss.mentorInputH", String(qBox.offsetHeight)); } catch (e2) { /* ignore */ }
+    };
+  };
+  grip.ondblclick = () => { setH(0); try { localStorage.removeItem("ss.mentorInputH"); } catch (e) { /* ignore */ } };
   $("#mn-q", root).placeholder = `Ask ${name} anything - or say "save this as a note", "show my notes", "what's next"…`;
   $("#mn-q", root).onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#mn-send", root).click(); } };
   $("#mn-clear", root).onclick = async () => { await api("/api/ai/clear", { mode }); load(); };

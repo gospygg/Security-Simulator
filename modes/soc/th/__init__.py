@@ -7,6 +7,7 @@ import re
 import time
 from collections import OrderedDict
 
+from core import coachkey as K
 from .. import engine as E
 from . import attack as AT, content as C, hunts as H, intel as IN, yara as Y
 
@@ -694,10 +695,15 @@ def mentor_context(d, ctx):
     p = _part_info(s, s["pi"])
     lines.append(f"Session: {s['title']} ({s['kind']}). Current step: {p['title']}.")
     lines.append("Brief: " + p.get("brief", ""))
+    open_qs = []
     for q in part_questions(_cur(s)):
         rec = s["answers"].get(_qkey(s, q["id"])) or {}
         state_ = "answered correctly" if rec.get("ok") else "revealed" if rec.get("revealed") else f"open ({rec.get('tries', 0)} tries)"
-        lines.append(f"- Q: {q['q']} [{state_}]")
+        lines.append(f"Q: {q['q']} [{state_}]")
+        if not rec.get("ok"):
+            open_qs.append(q)
+    if s["kind"] != "challenge":
+        lines.append(K.block(K.questions(open_qs)))
     if s["searches"]:
         lines.append("Their recent searches: " + " | ".join(s["searches"][-4:]))
     if s["pivots"]:

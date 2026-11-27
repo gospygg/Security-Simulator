@@ -65,20 +65,20 @@ def _openai_tools():
 
 # ------------------------------------------------------------------ which brain answers
 def backend():
-    """'builtin', 'ollama' or 'offline' - what will answer the next question."""
+    """'builtin', 'ollama' or 'offline' - what will answer the next question. The player's choice in Settings always wins and is
+    remembered across restarts; only when they've never chosen is one picked for them (and then saved, so it stays put)."""
     st = store.settings()
     want = st.get("ai_backend") or ""
-    if want == "builtin" and localai.ready():
-        return "builtin"
-    if want == "ollama" and st.get("ai_model"):
-        return "ollama"
-    if want == "offline":
-        return "offline"
+    if want in ("builtin", "ollama", "offline"):
+        return want
     if localai.ready():
-        return "builtin"
-    if st.get("ai_model") and ai.status()["running"]:
-        return "ollama"
-    return "offline"
+        pick = "builtin"
+    elif st.get("ai_model") and ai._ollama_exes():
+        pick = "ollama"
+    else:
+        return "offline"            # nothing installed yet: not saved, so a later download or Ollama setup is picked up
+    store.set_settings({"ai_backend": pick})
+    return pick
 
 
 def status():
@@ -86,6 +86,9 @@ def status():
     st = store.settings()
     if b == "builtin":
         srv = localai.SERVER
+        if not localai.ready():
+            return {"backend": b, "ready": False, "starting": False, "label": "Built-in AI (not downloaded)",
+                    "msg": "Download it in Settings ▸ AI Mentor. Until then the offline guide answers."}
         up = localai.health()
         label = localai.MODELS[localai.chosen_size()]["label"] + " (built in)"
         return {"backend": b, "ready": up, "starting": srv["state"] == "starting", "label": label, "msg": srv["msg"]}
@@ -174,6 +177,12 @@ def _run(job, mode, persona, context, history, q, think):
         else:
             system = _system(mode, persona, context, q, history)
             messages = [{"role": "system", "content": system}] + [{"role": m["role"], "content": m["content"]} for m in history]
+            if job["backend"] == "builtin" and not localai.ready():
+                raise RuntimeError("the built-in AI isn't downloaded yet")
+            if job["backend"] == "ollama" and not ai.status()["running"]:
+                job["note"] = "Starting Ollama…"
+                if not ai.ensure_running(log=lambda m: None):
+                    raise RuntimeError("Ollama isn't running")
             if job["backend"] == "builtin":
                 if not localai.health():
                     job["note"] = "Starting the built-in mentor (first answer after launch takes a little longer)…"

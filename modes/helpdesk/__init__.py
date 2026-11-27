@@ -12,7 +12,7 @@ import random
 import threading
 import time
 
-from core import store
+from core import coachkey as K, store
 from . import world as W, endpoint as E, admin as A, desk as D, scenarios as SC, kb as KB, learn, story
 
 META = {"id": "helpdesk", "name": "Help Desk", "icon": "🎧"}
@@ -779,8 +779,8 @@ def mentor_context(ctx):
                 parts.append("Recent conversation:\n" + "\n".join(f"{m['who']}: {m['text']}" for m in t["chat"][-8:]))
                 parts.append(f"Identity verified: {t['verify']['passed']}. Approval needed: {t['needs_approval']} (got: {t['approved']}). Remote consent: {t['consent']}.")
                 if s["kind"] != "challenge":
-                    parts.append(f"(For you only - don't reveal directly unless they're stuck: root cause = {sc['causes'][0]}; "
-                                 f"{'escalate to ' + sc['escalate'] if sc['escalate'] else 'resolvable at their level'}; steps: " + " | ".join(D.fmt(t, g) for g in sc["guide"]) + ")")
+                    parts.append(K.block([D.fmt(t, g) for g in sc["guide"]] + [K.qa("Root cause", sc["causes"][0]),
+                                          K.qa("Escalate?", "escalate to " + sc["escalate"] if sc["escalate"] else "no - resolvable at their level")]))
                 flags = [a["flag"] for a in w["audit"][t["audit_from"]:] if a.get("flag")]
                 if flags:
                     parts.append("Policy problems so far: " + "; ".join(flags))

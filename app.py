@@ -247,14 +247,14 @@ def route(path, body):
         return {"ok": True}
     if path == "/api/ai/warm":
         model = store.settings().get("ai_model") or ""
-        if mentor.backend() == "builtin":
+        if (body.get("target") or mentor.backend()) == "builtin":
             threading.Thread(target=localai.start, daemon=True).start()
         elif model:
             threading.Thread(target=ai.warm, args=(model,), daemon=True).start()
         return {"ok": True}
     if path == "/api/ai/unload":
         model = store.settings().get("ai_model") or ""
-        if mentor.backend() == "builtin":
+        if (body.get("target") or mentor.backend()) == "builtin":
             localai.stop()
             return {"ok": True}
         return {"ok": ai.unload(model) if model else True}
@@ -452,13 +452,13 @@ def main():
             if not already_running():
                 break
             time.sleep(0.25)
-    choice = store.settings().get("ai_backend", "")
-    if choice == "builtin" or (not choice and localai.ready()):
+    choice = mentor.backend()          # the player's last choice (remembered in settings), or the best one available
+    if choice == "builtin":
         # The built-in mentor: load it in the background. The game opens straight away; the first answer waits for it if needed.
         if localai.ready():
             threading.Thread(target=localai.start, daemon=True).start()
-    elif choice == "offline" or (not choice and not ai._ollama_exes()):
-        pass                                    # no AI model: the offline guide answers, nothing to start
+    elif store.settings().get("ai_backend") == "offline" or not ai._ollama_exes():
+        pass                                    # the offline guide answers: nothing to start
     elif not ai.status()["running"]:
         # Ollama isn't up: start it in the background and show a loading screen until it answers.
         BOOT.update(state="starting", msg="Starting the AI mentor (Ollama)...")

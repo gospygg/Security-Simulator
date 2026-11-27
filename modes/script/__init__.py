@@ -14,7 +14,7 @@ import re
 import threading
 import time
 
-from core import store
+from core import coachkey as K, store
 from . import runner, story, learn
 from . import tasks_core as T
 from . import tasks_basic, tasks_mid, tasks_adv  # noqa: F401  (they register the task library)
@@ -815,6 +815,9 @@ def mentor_context(ctx):
                 if j["type"] == "fix":
                     parts.append("This is a 'fix the bug' task. The bug: " + T.bug(j["tid"], j["lang"], j["params"])[1] +
                                  " (don't reveal this directly - guide them to it).")
+                if s["kind"] != "challenge":
+                    st = T.steps(j["tid"], j["lang"], j["params"])
+                    parts.append(K.block([x["say"] for x in st], "A working solution:\n```\n" + T.solution(j["tid"], j["lang"], j["params"]).strip() + "\n```"))
                 lr = j.get("last_run")
                 if lr:
                     parts.append(f"Their last run: {'PASSED' if lr['passed'] else 'did not match'}.\nOutput (end):\n{lr['stdout'][-1500:]}\nErrors:\n{lr['stderr'][-1200:]}")

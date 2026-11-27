@@ -26,7 +26,7 @@ FAKE_LOCAL = {"installed": {"runtime": True, "models": {"light": False, "standar
 
 def fake_ai(page, history=None):
     page.route("**/api/ai/status", lambda r: _json(r, {"running": True, "installed": True, "version": "0.13.0", "model": "qwen3:8b", "think": False,
-                                                       "models": [{"name": "qwen3:8b", "size_gb": 5.2}, {"name": "qwen3:4b", "size_gb": 2.5}],
+                                                       "models": [{"name": "qwen3:8b", "size_gb": 5.2}, {"name": "qwen3:4b", "size_gb": 2.5}], "loaded": [],
                                                        "mentor": {"backend": "builtin", "ready": True, "starting": False, "label": "Standard - Qwen3 4B (built in)", "msg": ""},
                                                        "backend_choice": "builtin", "local": FAKE_LOCAL}))
     page.route("**/api/ai/history", lambda r: _json(r, {"history": history or []}))

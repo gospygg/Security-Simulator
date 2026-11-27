@@ -14,7 +14,7 @@ import threading
 import time
 from collections import OrderedDict
 
-from core import store
+from core import coachkey as K, store
 from . import analyze as AN, cases as C, learn as LN, story as ST
 
 META = {"id": "forensics", "name": "Digital Forensics", "icon": "🔍"}
@@ -763,10 +763,14 @@ def mentor_context(ctx):
         n = out.get("notes") or {}
         parts = [f"Case: {out['title']} - {out['brief']}", f"Offence: {n.get('offence', '')}. Item: {n.get('item', '')}. {n.get('extra', '')}",
                  f"Image: {out['name']}, label {eng.fs.vol_label}, {eng.volume()['files']} files, {eng.volume()['deleted']} deleted, {eng.volume()['carved']} carved."]
+        open_qs = []
         for q in case_questions(s):
             rec = s["answers"].get(qkey(s, q["id"])) or {}
             if not rec.get("ok"):
                 parts.append(f"Open question: {q['q']}")
+                open_qs.append(q)
+        if s.get("kind") != "challenge":
+            parts.append(K.block(K.questions(open_qs)))
         if ctx.get("file"):
             f = eng.by_id.get(str(ctx["file"]))
             if f:

@@ -3,7 +3,7 @@ import random
 import threading
 import time
 
-from core import store
+from core import coachkey as K, store
 from . import challenge, drill, engine as E, freeroam, learn, pk, scenarios as SC, story, th, world as W
 
 META = {"id": "soc", "name": "SOC Analyst", "icon": "🛡️"}
@@ -478,6 +478,29 @@ You may suggest exact SPL searches. For graded questions and triage decisions, g
 unless they've clearly tried and are stuck - then walk them through it step by step."""
 
 
+def _coach_key(s):
+    """The mentor's private key for the open story objectives: each one's guide steps, then its answer."""
+    lines = []
+    for o in s["meta"]["objectives"]:
+        if s["meta"]["progress"][o["id"]]["done"]:
+            continue
+        lines.append(f"Objective: {o['text']}")
+        for g in o.get("guide") or []:
+            if isinstance(g, dict):
+                lines.append(g.get("say", "") + (f" Search: {g['spl']}" if g.get("spl") else ""))
+            else:
+                lines.append(str(g))
+        if o["type"] == "answer":
+            lines.append(K.qa(o["text"], o["answer"]))
+        elif o["type"] == "triage":
+            try:
+                a = E.find_alert(s, o["alert_id"])
+                lines.append(K.qa(f"Triage {a['id']} ({a['title']})", f"{SC.DISP[a['truth']['disposition']]}, severity {a['truth']['severity']}"))
+            except ModeError:
+                pass
+    return K.block(lines)
+
+
 def mentor_context(ctx):
     with _lock:
         d = _load()
@@ -493,11 +516,15 @@ def mentor_context(ctx):
             for o in story.public_objectives(s):
                 if not o["done"]:
                     parts.append(f"Open objective: {o['text']}")
+            parts.append(_coach_key(s))
         if ctx.get("screen"):
             parts.append(f"Screen they're on: {str(ctx['screen'])[:60]}")
         if ctx.get("alert") and s:
             try:
                 a = E.find_alert(s, str(ctx["alert"]))
+                if s["kind"] != "challenge" and a.get("truth"):
+                    parts.append(K.block([K.qa(f"Disposition for {a['id']}", SC.DISP[a["truth"]["disposition"]]),
+                                          K.qa(f"Severity for {a['id']}", a["truth"]["severity"])]))
                 parts.append(f"Alert they have open: {a['id']} {a['title']} - rule '{a['rule']}' ({SC.RULES.get(a['rule'], {}).get('desc', '')}). "
                              f"Host {a['host']}, user {a['user']}, source {a['src']}. Drilldown search: {a['drilldown']}")
             except ModeError:

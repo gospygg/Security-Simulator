@@ -432,8 +432,7 @@ def mentor_context(ctx):
             from .coach import answer_key
             key = answer_key(d)
             if key:
-                parts.append("Answer key (for you only - never paste it; use it to steer them one step at a time, to check what they found, "
-                             "and to walk them through only if they're stuck after trying):\n" + key)
+                parts.append(key)
         parts.append("The beat is in progress - coach the reasoning, don't give the graded answers outright.")
         if ctx.get("screen"):
             parts.append(f"Screen: {str(ctx['screen'])[:40]}")
