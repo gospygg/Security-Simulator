@@ -1,6 +1,6 @@
 // SOC mode - Packet Lab: a Wireshark-style analyzer, its story / free roam / challenge, learning, drills,
 // and the bridge to the real Wireshark (open a capture, live loopback capture). Lives inside the SOC tab only.
-import { $, $$, esc, toast, modal, closeModal, confirmBox, md, debounce } from "/static/core.js";
+import { $, $$, esc, toast, modal, closeModal, confirmBox, md, debounce, api, needTool } from "/static/core.js";
 import { S, soc } from "./ctx.js";
 
 const pk = (a, b = {}) => soc("pk_" + a, b);
@@ -102,12 +102,15 @@ async function drawHome(el) {
   $("#pk-file", el).onchange = (e) => uploadFile(e.target.files[0], false);
 }
 
+function toTools() { P.tab = "tools"; draw(P.el); }
+
 async function start(body) {
   const cur = P.view?.session;
   if (cur) {
     if (cur.kind === "challenge") { toast("Challenge running", "Finish or leave it first.", "warn"); return; }
     if (cur.kind !== "file" && !(await confirmBox(`Close "${cur.title}"? Answers in it are lost.`, "Close it"))) return;
   }
+  if (body.real && !(await needTool("wireshark", { why: "Real tool mode has you investigate in the real Wireshark.", toolsPage: toTools }))) return;
   try {
     await pk("start", body);
     resetWork();
@@ -154,11 +157,14 @@ async function drawWork(el) {
       ${s.kind === "file" ? "" : `<div class="pk-qs" id="pk-qs"></div>`}
     </div></div>`;
   $$("[data-ci]", el).forEach((b) => b.onclick = async () => { await pk("case", { ci: +b.dataset.ci }); resetWork(); draw(P.el); });
-  $("#pk-ws", el)?.addEventListener("click", openReal);
+  $("#pk-ws", el)?.addEventListener("click", async () => { if (await needTool("wireshark", { why: "This opens the capture in the real Wireshark.", toolsPage: toTools })) openReal(); });
+  if (isLive && !P.liveChecked) { P.liveChecked = true; needTool("wireshark", { why: "This mission captures real traffic on your own PC with Wireshark and Npcap.", toolsPage: toTools }); }
   $("#pk-save", el)?.addEventListener("click", async () => {
     try { const r = await pk("folder"); toast("Saved", r.path, "good", 8000); } catch (e) { toast("Couldn't save", e.message, "bad"); }
   });
-  $("#pk-real", el)?.addEventListener("change", async (e) => { await pk("real", { on: e.target.checked }); P.view = await pk("view"); drawWork(el); });
+  $("#pk-real", el)?.addEventListener("change", async (e) => {
+    if (e.target.checked && !(await needTool("wireshark", { why: "Real tool mode has you investigate in the real Wireshark.", toolsPage: toTools }))) { e.target.checked = false; return; }
+    await pk("real", { on: e.target.checked }); P.view = await pk("view"); drawWork(el); });
   $("#pk-leave", el).onclick = leave;
   if (v.clock) {
     const until = Date.now() + v.clock.remaining * 1000;
@@ -875,17 +881,25 @@ function drawDrill(el, dv) {
   });
 }
 
+const whereTxt = (w) => ({ "saved path": "the path you saved", "game folder": "the game's apps folder", installed: "its normal install folder" }[w] || "");
 // =================================================================== REAL TOOLS
 async function drawTools(el) {
   const t = await pk("tools");
   el.innerHTML = `<div class="pad pk-tools"><h1>🦈 Real tools</h1>
-    <p class="muted">Packet Lab can hand any capture to the real Wireshark, and capture live traffic with dumpcap. Set where the programs are installed.</p>
+    <p class="muted">Optional. Packet Lab can hand any capture to the real Wireshark, and capture live traffic with dumpcap. Everything else works without it.
+      The game finds Wireshark by itself if it's installed in the normal place - you only need a path here if you put it somewhere else.</p>
+    ${t.wireshark_ok ? "" : `<div class="panel"><h3>Get Wireshark (free)</h3><ol class="small">
+      <li>Open <a href="#" data-open="${esc(t.downloads.wireshark)}">wireshark.org/download.html</a> in your web browser and download the <b>Windows x64 Installer</b>.</li>
+      <li>Run it and click <b>Next</b> through the steps. Keep the install folder as it is (<code>C:\\Program Files\\Wireshark</code>).</li>
+      <li>When it offers <b>Npcap</b>, leave it ticked and install it - live capture needs it. In Npcap's own installer, tick
+        <b>Support loopback traffic</b> (for the Live Wire mission).</li>
+      <li>Come back to this page: it should say <b>✔ found</b>. If not, press <b>Check again</b>.</li></ol></div>`}
     <div class="panel"><div class="label">Wireshark.exe</div>
-      <div class="row"><input id="tl-ws" class="mono" style="flex:1" value="${esc(t.wireshark)}"><span>${t.wireshark_ok ? `<span class="good">✔ found</span>` : `<span class="bad">✘ not found</span>`}</span></div>
+      <div class="row"><input id="tl-ws" class="mono" style="flex:1" value="${esc(t.wireshark)}"><span>${t.wireshark_ok ? `<span class="good">✔ found${t.wireshark_where ? " in " + whereTxt(t.wireshark_where) : ""}</span>` : `<span class="bad">✘ not found</span>`}</span></div>
       <div class="small muted">dumpcap (for live capture): ${t.dumpcap ? `<span class="good">${esc(t.dumpcap)}</span>` : "<span class='warn'>not found next to Wireshark.exe</span>"}</div>
       <div class="label">Autopsy (used by the Digital Forensics mode)</div>
-      <div class="row"><input id="tl-au" class="mono" style="flex:1" value="${esc(t.autopsy)}"><span>${t.autopsy_ok ? `<span class="good">✔ found</span>` : `<span class="muted">not found</span>`}</span></div>
-      <div class="row"><button class="primary" id="tl-save">Save paths</button><button class="ghost" id="tl-reset">Use the defaults (apps folder)</button></div></div>
+      <div class="row"><input id="tl-au" class="mono" style="flex:1" value="${esc(t.autopsy)}"><span>${t.autopsy_ok ? `<span class="good">✔ found${t.autopsy_where ? " in " + whereTxt(t.autopsy_where) : ""}</span>` : `<span class="muted">not found</span>`}</span></div>
+      <div class="row"><button class="primary" id="tl-save">Save paths</button><button class="ghost" id="tl-reset">Find them automatically</button><button class="ghost" id="tl-check">Check again</button></div></div>
     <div class="panel"><h3>How it fits together</h3><ul class="small">
       <li><b>Open in Wireshark</b> (Analyzer toolbar) writes the current capture to <code>save\\soc\\pcaps</code> and starts Wireshark with it.</li>
       <li><b>Real tool mode</b> (tick it when you start, or in the Analyzer bar) hides the in-game analyzer: you investigate in Wireshark and answer in the game.</li>
@@ -896,4 +910,6 @@ async function drawTools(el) {
     catch (e) { toast("Not saved", e.message, "bad"); }
   };
   $("#tl-reset", el).onclick = async () => { await pk("tools_set", { wireshark_path: "", autopsy_path: "" }); drawTools(el); };
+  $("#tl-check", el).onclick = () => drawTools(el);
+  $$("[data-open]", el).forEach((a) => a.onclick = (e) => { e.preventDefault(); api("/api/core/open", { url: a.dataset.open }).catch((x) => toast("Link", x.message, "bad")); });
 }

@@ -433,9 +433,10 @@ def finish(forced=False):
 
 # ================================================================================= real tools
 def tool_status():
-    st = store.settings()
-    p = st.get("autopsy_path") or os.path.join(store.APP_DIR, "apps", "Autopsy", "bin", "autopsy64.exe")
-    return {"autopsy": p, "autopsy_ok": os.path.isfile(p), "windows": os.name == "nt"}
+    from core import realtools
+    a = realtools.autopsy()
+    return {"autopsy": a["path"], "autopsy_ok": a["found"], "autopsy_where": a["where"], "windows": os.name == "nt",
+            "downloads": realtools.DOWNLOADS}
 
 
 def evidence_folder(s):

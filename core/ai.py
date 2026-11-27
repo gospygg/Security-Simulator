@@ -197,6 +197,12 @@ def ensure_running(wait=20.0, log=print):
         si.wShowWindow = 0  # SW_HIDE
         kw = {"creationflags": 0x00000200 | 0x08000000, "startupinfo": si}  # new process group, no window
     args = [exe] if exe.lower().endswith("ollama app.exe") else [exe, "serve"]
+    # Models kept in the game's own ollama\models folder are used when that folder has any (and the player hasn't set OLLAMA_MODELS themselves).
+    env = dict(os.environ)
+    here = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ollama", "models")
+    if not env.get("OLLAMA_MODELS") and os.path.isdir(os.path.join(here, "manifests")):
+        env["OLLAMA_MODELS"] = here
+    kw["env"] = env
     try:
         subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True, **kw)
     except OSError as e:

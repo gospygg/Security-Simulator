@@ -259,17 +259,16 @@ def check_filters(s, flt, cap):
 
 # ============================================================================== real tools
 def tool_paths():
-    st = store.settings()
-    app = store.APP_DIR
-    return {"wireshark": st.get("wireshark_path") or os.path.join(app, "apps", "Wireshark", "Wireshark.exe"),
-            "autopsy": st.get("autopsy_path") or os.path.join(app, "apps", "Autopsy", "bin", "autopsy64.exe")}
+    from core import realtools
+    return {"wireshark": realtools.wireshark()["path"], "autopsy": realtools.autopsy()["path"]}
 
 
 def tool_status():
-    p = tool_paths()
-    ws = p["wireshark"]
-    return {"wireshark": ws, "wireshark_ok": os.path.isfile(ws), "dumpcap": L.dumpcap_path(ws), "autopsy": p["autopsy"],
-            "autopsy_ok": os.path.isfile(p["autopsy"]), "windows": os.name == "nt"}
+    from core import realtools
+    w, a = realtools.wireshark(), realtools.autopsy()
+    return {"wireshark": w["path"], "wireshark_ok": w["found"], "wireshark_where": w["where"], "dumpcap": L.dumpcap_path(w["path"]),
+            "autopsy": a["path"], "autopsy_ok": a["found"], "autopsy_where": a["where"], "windows": os.name == "nt",
+            "downloads": realtools.DOWNLOADS}
 
 
 def set_tool_paths(body):

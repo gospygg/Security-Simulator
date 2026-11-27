@@ -101,7 +101,7 @@ caption: The screen you see if Ollama isn't installed.
 2 | #go | Carries on without the AI mentor
 :::
 
-When the game starts Ollama itself, it tells Ollama to use the models in the game's own `ollama\models` folder, so the game and its models stay together. If you start Ollama yourself first (for example from its tray icon), Ollama uses its normal model folder instead.
+When the game starts Ollama itself and the game's own `ollama\models` folder has models in it, Ollama uses that folder, so the game and its models stay together. Otherwise (or if you start Ollama yourself first, for example from its tray icon) Ollama uses its normal model folder.
 
 ## Setting up Ollama {#gs-ollama}
 
@@ -522,14 +522,42 @@ What is **never** uploaded (listed in the [[.gitignore]] file):
 
 ## Real tools: Wireshark and Autopsy {#gs-realtools}
 
-Two modes can also use the real professional tools:
+Two modes can also use the real professional tools. They're **optional**: the built-in Wireshark-style and Autopsy-style screens cover every mission, so you only need them to practise in the real programs.
 
 | Tool | Used by | What it does there |
 |---|---|---|
 | Wireshark | SOC ▸ Packet Lab | Opens the scenario's capture file in real Wireshark, and captures live traffic for the live-capture missions. |
-| Autopsy | Digital Forensics | Opens the case's disk image in real Autopsy. |
+| Autopsy | Digital Forensics | Opens the case's evidence in real Autopsy. |
 
-Install them into the game's `apps` folder (for example `apps\Autopsy\bin\autopsy64.exe`) or anywhere else, then tell the mode where they are on its **Real tools** page. Each mode's section explains its Real tool options in detail. The game works fully without them - the built-in Wireshark-style and Autopsy-style screens cover every mission.
+**You don't need to tell the game where they are.** It looks in this order and uses the first one it finds:
+
+1. a path you saved on the mode's **Real tools** page;
+2. the game's own `apps` folder (`apps\Wireshark\Wireshark.exe`, `apps\Autopsy\bin\autopsy64.exe`);
+3. the normal Windows install folders: `C:\Program Files\Wireshark\Wireshark.exe`, and `C:\Program Files\Autopsy-`*version*`\bin\autopsy64.exe` (the newest version, if there are several).
+
+The **Real tools** page (SOC ▸ Packet Lab ▸ 🦈 Real tools, and Digital Forensics ▸ 🧰 Real tools) shows **✔ found** and where, or **✘ not found** with these same install steps.
+
+If you try something that needs one of them - **Open in Wireshark**, **🧰 Autopsy**, ticking **Real tool mode**, or the Live Wire capture mission - before it's installed, the game stops and tells you, with a **📖 Show me how to install it** button that opens the steps below. **Not now** cancels that one action; the rest of the game carries on as normal.
+
+### Installing Wireshark {#gs-realtools-wireshark}
+
+1. In your web browser, go to **wireshark.org/download.html** and download the **Windows x64 Installer**.
+2. Run it. Click **Yes** if Windows asks for permission, then **Next** through the steps. Keep the install folder as it is (`C:\Program Files\Wireshark`).
+3. When it offers to install **Npcap**, leave it ticked. Live capture needs it. In Npcap's own installer, tick **Support loopback traffic** - the Live Wire mission captures traffic on your own PC.
+4. Click **Finish**. Back in the game, open **SOC ▸ Packet Lab ▸ 🦈 Real tools** and press **Check again**. It should say **✔ found in its normal install folder**.
+
+### Installing Autopsy {#gs-realtools-autopsy}
+
+1. In your web browser, go to **autopsy.com/download** and download the **64-bit MSI Installer**.
+2. Run it. Click **Yes** if Windows asks for permission, then **Next** through the steps until **Finish**. Keep the install folder as it is (`C:\Program Files\Autopsy-`*version*). Autopsy needs about 2 GB on the C: drive and works best with 16 GB of memory.
+3. Start Autopsy once from the Start menu and close it, so it finishes setting itself up.
+4. Back in the game, open **Digital Forensics ▸ 🧰 Real tools** and press **Check again**. It should say **✔ found in its normal install folder**.
+
+### Already installed somewhere else?
+
+If you installed either program in a different folder, paste the full path to `Wireshark.exe` or `autopsy64.exe` into the box on the **Real tools** page and click **Save**. **Find it automatically** clears your saved path and goes back to looking in the places above.
+
+Each mode's section explains its Real tool options in detail.
 
 ## Troubleshooting {#gs-trouble}
 
@@ -539,9 +567,11 @@ Install them into the game's `apps` folder (for example `apps\Autopsy\bin\autops
 | "Python 3.9 or newer is required" | Install a newer Python. |
 | The desktop shortcut does nothing | Run `Create Desktop Shortcut.bat` again. It needs `pyw.exe` or `pythonw.exe`, which come with Python. |
 | The game opens in a normal browser tab instead of its own window | Edge or Chrome wasn't found. The game still works the same way. |
-| The mentor says "AI is offline" | Start Ollama (or restart the game, which starts it for you), then check **⚙️ Settings ▸ AI Mentor**. |
-| The mentor says "Pick a model in Settings" | Choose a model in **⚙️ Settings ▸ AI Mentor**. If the list is empty, download one - see [Setting up Ollama](#gs-ollama). |
-| Mentor answers are very slow | Choose a smaller model, turn off **Think harder**, or use **Load it now** before you start. |
+| The mentor says "offline guide" and can't hold a conversation | No AI model is set up. Download the [built-in AI](#gs-builtin-ai) in **⚙️ Settings ▸ AI Mentor**, or set up [Ollama](#gs-ollama). |
+| The mentor shows "(not ready)" with Ollama | Start Ollama (or restart the game, which starts it for you), and pick a model in **⚙️ Settings ▸ AI Mentor**. |
+| The built-in AI says it failed to start | **⚙️ Settings ▸ AI Mentor** shows why, and `apps\mentor\server.log` has the details. Try the **Light** size. |
+| Mentor answers are very slow | Use the **Light** built-in size or a smaller Ollama model, turn off **Think harder**, or press **Load it now** before you start. |
+| **Real tool** buttons say Wireshark or Autopsy wasn't found | Install them as shown in [Real tools](#gs-realtools), then press **Check again** on the mode's **Real tools** page. |
 | A screen shows "Couldn't load …" | Run `selftest.bat` and note what it reports. The details are also in `save\app.log` when you use the desktop shortcut. |
 | You want to start a mode over | **⚙️ Settings ▸ Progress ▸ Reset**. Notes and files are kept. |
 | You want to move the game to another drive | Close it, move the whole `Security Simulator` folder, then run `Create Desktop Shortcut.bat` again. |

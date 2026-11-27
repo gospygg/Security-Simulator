@@ -1,6 +1,6 @@
 // Digital Forensics mode - an Autopsy-style workspace, cases (story / free roam / challenge), learning, drills and the
 // bridge to the real Autopsy. Owns nothing outside #root.
-import { $, $$, esc, toast, modal, closeModal, confirmBox, md, mentorPanel, notesPanel, modeApi } from "/static/core.js";
+import { $, $$, esc, toast, modal, closeModal, confirmBox, md, mentorPanel, notesPanel, modeApi, api, needTool } from "/static/core.js";
 
 const fx = modeApi("forensics");
 const S = { page: "home", view: null, drawer: localStorage.getItem("fx.drawer") || "qs", drawerOpen: localStorage.getItem("fx.drawerOpen") !== "0",
@@ -75,7 +75,9 @@ function drawCtx() {
   $$("[data-d]", box).forEach((b) => b.onclick = () => toggleDrawer(b.dataset.d));
   $$("[data-ci]", box).forEach((b) => b.onclick = async () => { await fx("case", { ci: +b.dataset.ci }); S.node = "volume"; S.sel = null; await refresh(); go("case"); });
   $("#cx-notes", box)?.addEventListener("click", showNotes);
-  $("#cx-real", box)?.addEventListener("change", async (e) => { await fx("real", { on: e.target.checked }); S.showLab = false; await refresh(); if (S.page === "case") go("case"); });
+  $("#cx-real", box)?.addEventListener("change", async (e) => {
+    if (e.target.checked && !(await needTool("autopsy", { why: "Real tool mode has you examine the evidence in the real Autopsy.", toolsPage: () => go("tools") }))) { e.target.checked = false; return; }
+    await fx("real", { on: e.target.checked }); S.showLab = false; await refresh(); if (S.page === "case") go("case"); });
   $("#cx-autopsy", box)?.addEventListener("click", openAutopsy);
   $("#cx-leave", box)?.addEventListener("click", leave);
   if (v?.clock) {
@@ -154,6 +156,7 @@ async function drawHome(el) {
 }
 
 async function start(body) {
+  if (body.real && !(await needTool("autopsy", { why: "Real tool mode has you examine the evidence in the real Autopsy.", toolsPage: () => go("tools") }))) return;
   const cur = S.view?.session;
   if (cur) {
     if (cur.kind === "challenge") { toast("Challenge running", "Finish it first.", "warn"); return; }
@@ -189,6 +192,7 @@ async function leave() {
 }
 
 async function openAutopsy() {
+  if (!(await needTool("autopsy", { why: "This opens the case's evidence in the real Autopsy.", toolsPage: () => go("tools") }))) return;
   try {
     const r = await fx("realtool");
     toast("Opening Autopsy", `Evidence folder: ${r.folder}`, "good", 9000);
@@ -627,12 +631,24 @@ function drawDrill(el, v) {
 
 async function drawTools(el) {
   const t = await fx("tools");
-  el.innerHTML = `<div class="pad"><h1>🧰 Real tools</h1><div class="panel"><div class="label">autopsy64.exe</div>
-    <div class="row"><input id="ta" class="mono" style="flex:1" value="${esc(t.autopsy)}">${t.autopsy_ok ? `<span class="good">✔ found</span>` : `<span class="bad">✘ not found</span>`}</div>
-    <div class="row"><button class="primary" id="ts">Save</button><button class="ghost" id="td">Use the default (apps folder)</button></div></div>
+  el.innerHTML = `<div class="pad"><h1>🧰 Real tools</h1>
+    <p class="muted">Optional. Digital Forensics can open its evidence in the real Autopsy. Everything else works without it.
+      The game finds Autopsy by itself if it's installed in the normal place - you only need a path here if you put it somewhere else.</p>
+    ${t.autopsy_ok ? "" : `<div class="panel"><h3>Get Autopsy (free)</h3><ol class="small">
+      <li>Open <a href="#" data-open="${esc(t.downloads.autopsy)}">autopsy.com/download</a> in your web browser and download the <b>64-bit MSI Installer</b>.</li>
+      <li>Run it, click <b>Yes</b> if Windows asks, and click <b>Next</b> through the steps to <b>Finish</b>. Keep the install folder as it is
+        (<code>C:\\Program Files\\Autopsy-</code><i>version</i>).</li>
+      <li>Start Autopsy once from the Start menu and close it, so it finishes setting itself up.</li>
+      <li>Come back to this page: it should say <b>✔ found</b>. If not, press <b>Check again</b>.</li></ol>
+      <p class="small muted">Autopsy needs about 2 GB of disk space on C: and works best with 16 GB of memory.</p></div>`}
+    <div class="panel"><div class="label">autopsy64.exe</div>
+    <div class="row"><input id="ta" class="mono" style="flex:1" value="${esc(t.autopsy)}">${t.autopsy_ok ? `<span class="good">✔ found${t.autopsy_where === "installed" ? " in its normal install folder" : t.autopsy_where === "game folder" ? " in the game's apps folder" : ""}</span>` : `<span class="bad">✘ not found</span>`}</div>
+    <div class="row"><button class="primary" id="ts">Save</button><button class="ghost" id="td">Find it automatically</button><button class="ghost" id="tc">Check again</button></div></div>
     <div class="panel small"><b>How Real tool mode works</b><ul><li><b>Open in Autopsy</b> writes the evidence folder under <code>save\\forensics\\evidence</code>: the .dd image, its .md5/.sha256 files, case_notes.txt, any hash set and keyword list - then starts Autopsy and opens the folder.</li>
       <li>Autopsy has no "open this image" command line, so create the case and add the image yourself (the Lesson <i>Working a case in real Autopsy</i> walks through it).</li>
       <li>The Wireshark path for Packet Lab lives in SOC → Packet Lab → Real tools.</li></ul></div></div>`;
   $("#ts", el).onclick = async () => { try { await fx("tools_set", { autopsy_path: $("#ta", el).value }); toast("Saved", "", "good"); drawTools(el); } catch (e) { toast("Not saved", e.message, "bad"); } };
   $("#td", el).onclick = async () => { await fx("tools_set", { autopsy_path: "" }); drawTools(el); };
+  $("#tc", el).onclick = () => drawTools(el);
+  $$("[data-open]", el).forEach((a) => a.onclick = (e) => { e.preventDefault(); api("/api/core/open", { url: a.dataset.open }).catch((x) => toast("Link", x.message, "bad")); });
 }

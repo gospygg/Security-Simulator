@@ -163,9 +163,13 @@ def route(path, body):
     if path == "/api/ai/start":
         ok = ai.ensure_running(wait=25)
         return {**ai.status(), "installed": bool(ai._ollama_exes()), "started": ok}
+    if path == "/api/core/realtools":
+        from core import realtools
+        return {"wireshark": realtools.wireshark(), "autopsy": realtools.autopsy(), "windows": os.name == "nt"}
     if path == "/api/core/open":
         url = str(body.get("url", ""))
-        if not url.startswith(("https://ollama.com/", "https://docs.ollama.com/", "https://github.com/ollama/")):
+        if not url.startswith(("https://ollama.com/", "https://docs.ollama.com/", "https://github.com/ollama/", "https://www.wireshark.org/",
+                               "https://www.autopsy.com/")):
             raise UserError("That link isn't allowed.")
         webbrowser.open(url)
         return {"ok": True}

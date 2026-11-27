@@ -193,6 +193,29 @@ export function mentorPanel(root, mode, getContext, opts = {}) {
   return { ask, reload: load };
 }
 
+// ---------------- real tools: before anything that needs the real Wireshark or Autopsy, check it's there - and if it isn't, say so and
+// point at the manual's install steps. Resolves true when the tool was found (or the player chose to carry on anyway).
+const TOOL_INFO = {
+  wireshark: { name: "Wireshark", anchor: "gs-realtools-wireshark", what: "the free packet analyser" },
+  autopsy: { name: "Autopsy", anchor: "gs-realtools-autopsy", what: "the free digital forensics program" },
+};
+export async function needTool(tool, opts = {}) {
+  let st;
+  try { st = await api("/api/core/realtools"); } catch (e) { return true; }
+  if (st[tool]?.found) return true;
+  const T = TOOL_INFO[tool];
+  return new Promise((res) => {
+    const b = modal(`<div class="cf"><h2>🧰 ${T.name} isn't installed yet</h2>
+      <p>${esc(opts.why || `This needs the real ${T.name}, ${T.what}.`)} The game couldn't find it on this PC${st[tool]?.where === "saved path" ? " at the path saved on the Real tools page" : ""}.</p>
+      <p class="muted small">It's optional: everything else in the game works without it. Installing it takes a few minutes, and once it's in its normal folder the game finds it by itself.</p>
+      <div class="row end"><button class="ghost" id="nt-no">Not now</button>${opts.toolsPage ? `<button class="ghost" id="nt-page">Real tools page</button>` : ""}
+        <button class="primary" id="nt-how">📖 Show me how to install it</button></div></div>`, { sticky: true });
+    $("#nt-no", b).onclick = () => { closeModal(); res(false); };
+    $("#nt-how", b).onclick = () => { closeModal(); res(false); const H = window.SSHelp || window.parent?.SSHelp; if (H) H.open(T.anchor); };
+    if (opts.toolsPage) $("#nt-page", b).onclick = () => { closeModal(); res(false); opts.toolsPage(); };
+  });
+}
+
 // ---------------- notes: pages inside one mode's own folder
 export function notesPanel(root, mode, opts = {}) {
   let key = opts.key || "general";
