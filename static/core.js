@@ -342,19 +342,6 @@ async function glossaryAnchor(sel) {
 }
 
 function rowText(tr) { return [...tr.cells].map((c) => c.innerText.trim()).filter(Boolean).join("\t"); }
-const ITEM_BOX = "tr, .sc-e, .cp-beat, .tt-inj, .hd-act, .sc-act, .rp-hi, li, .card";
-
-function actionItems(t) {
-  const box = t.closest?.(ITEM_BOX);
-  if (!box) return [];
-  const btns = [...box.querySelectorAll("button, [data-pin], a[href]")].filter((b) => !b.disabled && b.offsetParent !== null && b !== t && !b.closest(".CodeMirror"));
-  if (!btns.length || btns.length > 6) return [];
-  return btns.map((b) => {
-    const label = (b.title || b.innerText || b.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim();
-    return label ? { label: label.length > 48 ? label.slice(0, 48) + "…" : label, run: () => b.click() } : null;
-  }).filter(Boolean);
-}
-
 function copyItems(t, doc) {
   const out = [];
   const tr = t.closest?.("tr");
@@ -389,14 +376,11 @@ async function openCtx(e, doc) {
       if (ga && top.SSHelp) g.push({ label: `Look up "${sel}" in the glossary`, run: () => top.SSHelp.open(ga) });
       groups.push(g);
     }
-    const acts = actionItems(t);
-    if (acts.length) groups.push(acts);
     const cp = sel ? [] : copyItems(t, doc);
     if (cp.length) groups.push(cp);
   }
-  if (window.top.SSHelp && doc === window.top.document) groups.push([{ label: "Help for this screen", key: "F1", run: () => window.top.SSHelp.open(window.top.SSHelp.anchor()) }]);
-  else if (doc !== window.top.document && doc.defaultView.frameElement?.id === "mo-frame")
-    groups.push([{ label: "Close the manual", key: "Esc", run: () => window.top.postMessage({ manualClose: true }, location.origin) }]);
+  // Only things that act on what was right-clicked: selected text, a text box, a table row, code or a log line, a link - and a mode's own
+  // items (e.g. a campaign beat). Anywhere else right-click does nothing: no menu that just repeats buttons already on screen.
   const items = groups.flatMap((g, i) => (i ? ["-", ...g] : g));
   if (!items.length) return;
   let x = e.clientX, y = e.clientY;

@@ -26,11 +26,7 @@ ctxProvider((t) => {
     if (st === "done") out.push({ label: "📄 Read its debrief", run: async () => { try { S.deb = await cp("debrief", { beat: id }); go("debrief"); } catch (e) { toast("Hmm", e.message, "warn"); } } });
     return out;
   }
-  const out = [];
-  if (S.page !== "home") out.push({ label: "🗺️ Campaign map", run: () => go("home") });
-  if (S.page !== "case") out.push({ label: "🗂️ Case file", run: () => go("case") });
-  if (S.view?.session && S.page !== "beat") out.push({ label: "🎯 Back to the beat", run: () => go("beat") });
-  return out;
+  return null;
 });
 
 export async function mount(root) {

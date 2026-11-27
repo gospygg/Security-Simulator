@@ -190,19 +190,17 @@ Switching to another mode never loses work: each mode saves continuously, and wh
 
 ## Right-click menus {#gs-rightclick}
 
-Right-clicking anywhere in the game opens the game's own menu, built for what you clicked on. What it offers depends on the spot:
+Right-click only does something where there's something useful to do with what you clicked. Everywhere else it does nothing - the browser's own menu never appears.
 
 | Where you right-click | What the menu offers |
 |---|---|
 | A text box or the code editor | Undo, Redo, Cut, Copy, Paste, Select all |
 | Selected text | **Copy**; **Ask your mentor about this** (puts the text in the mentor's question box, if the mentor panel is open); **Look up in the glossary**, when the text is a glossary term |
-| A table row, log line or card with buttons | The buttons it has, such as **📌 Pin to the case file** |
-| A table row, cell or block of code | **Copy row**, **Copy cell** or **Copy text** |
+| A table row, cell, log line or block of code | **Copy row**, **Copy cell** or **Copy text** - handy for pasting evidence into your notes |
+| A link to a website | **Copy link address** |
 | A beat on the campaign map | **Play**, **Replay for practice** or **Read its debrief** |
-| Elsewhere in the campaign | Jump to the **Campaign map**, the **Case file** or **Back to the beat** |
-| The manual | **Close the manual** |
 
-The last item on most menus is **Help for this screen** (the same as **F1**). Press **Esc** or click anywhere else to close a menu.
+Press **Esc** or click anywhere else to close a menu.
 
 The first time you use **Paste** from the menu, the game asks to read your clipboard. Allow it once and it won't ask again. **Ctrl+V** always works.
 

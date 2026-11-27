@@ -71,6 +71,14 @@ export function themeCss(themes) {
 }
 
 export function applyThemes(themes) {
+  // Every section's default colours, always present - so switching sections never shows an unthemed (white) page while that
+  // section's own stylesheet is still loading. Players' choices go in the second style, which wins.
+  if (!document.getElementById("base-themes")) {
+    const b = document.createElement("style");
+    b.id = "base-themes";
+    b.textContent = Object.entries(MODE_DEFAULTS).map(([m, v]) => `body.theme-${m} { ${KEYS.filter((k) => v[k]).map((k) => `--${k}: ${v[k]};`).join(" ")} }`).join("\n");
+    document.head.prepend(b);
+  }
   let st = document.getElementById("user-themes");
   if (!st) { st = document.createElement("style"); st.id = "user-themes"; document.head.appendChild(st); }
   st.textContent = themeCss(themes);
