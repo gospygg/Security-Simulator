@@ -16,6 +16,7 @@ export const modeApi = (mode) => (action, body = {}) => api(`/api/${mode}/${acti
 // ---------------- toasts & modals
 export function toast(title, text = "", kind = "", ms = 5200) {
   const box = $("#toasts");
+  if (!box) return;
   const el = document.createElement("div");
   el.className = `toast ${kind}`;
   el.innerHTML = `<b>${esc(title)}</b>${text ? `<div>${esc(text)}</div>` : ""}`;
@@ -105,8 +106,9 @@ export const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t);
 export function mentorPanel(root, mode, getContext, opts = {}) {
   const name = opts.name || "Mentor";
   root.innerHTML = `<div class="mentor">
-    <div class="mentor-bar"><span class="dot" id="mn-dot"></span><span id="mn-model" class="muted">checking AI…</span><span class="grow"></span>
-      <button class="mini ghost" id="mn-clear" title="Start a new conversation">New chat</button></div>
+    <div class="mentor-bar"><span class="dot" id="mn-dot"></span><span id="mn-model" class="muted mn-model">checking…</span>
+      <button class="mini ghost" id="mn-save" title="Save this conversation to your Notes (Saved chats)">Save</button>
+      <button class="mini ghost" id="mn-clear" title="Start a new conversation">New</button></div>
     <div class="mentor-log" id="mn-log"></div>
     <div class="mentor-quick">${(opts.quick || []).map((q) => `<button class="mini chip" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>
     <div class="mentor-ask"><textarea id="mn-q" rows="2" placeholder="Ask ${esc(name)} anything about what you're doing…"></textarea>
@@ -123,9 +125,13 @@ export function mentorPanel(root, mode, getContext, opts = {}) {
   };
   const load = async () => {
     log.innerHTML = "";
-    const st = await api("/api/ai/status").catch(() => ({ running: false }));
-    $("#mn-dot", root).className = "dot " + (st.running && st.model ? "ok" : "bad");
-    $("#mn-model", root).textContent = st.running ? (st.model ? `${name} · ${st.model}` : "Pick a model in Settings ▸ AI Mentor") : "AI is offline (start Ollama) - the guides and Learn still work";
+    const st = await api("/api/ai/status").catch(() => ({ mentor: { backend: "offline", ready: true, label: "Offline guide" } }));
+    const mt = st.mentor;
+    $("#mn-dot", root).className = "dot " + (mt.ready ? "ok" : mt.starting ? "" : "bad");
+    const short = { builtin: "built-in AI", ollama: "Ollama", offline: "offline guide" }[mt.backend];
+    $("#mn-model", root).textContent = `${name.split(" (")[0]} · ${short}` + (mt.ready || mt.backend === "builtin" ? "" : " (not ready)");
+    $("#mn-model", root).title = `${name}\nAnswering: ${mt.label}${mt.msg ? "\n" + mt.msg : ""}` +
+      (mt.backend === "offline" ? "\nNo AI model installed: the offline guide answers. Get the built-in AI in Settings ▸ AI Mentor." : "");
     const h = await api("/api/ai/history", { mode }).catch(() => ({ history: [] }));
     if (!h.history.length) bubble("assistant", opts.greeting || `Hi - I'm ${name}. Ask me anything about what's on your screen.`, "hello");
     for (const m of h.history) bubble(m.role, m.content);
@@ -141,17 +147,29 @@ export function mentorPanel(root, mode, getContext, opts = {}) {
       for (;;) {
         await new Promise((r2) => setTimeout(r2, 350));
         const p = await api("/api/ai/poll", { job, mode });
-        out.innerHTML = p.text ? md(p.text) : `<span class="muted">thinking… ${p.secs || 0}s</span>`;
+        out.innerHTML = p.text ? md(p.text) : `<span class="muted">${esc(p.note || "thinking…")} ${p.secs || 0}s</span>`;
         log.scrollTop = log.scrollHeight;
-        if (p.done) { if (p.error) out.innerHTML = `<span class="bad">${esc(p.error)}</span>`; break; }
+        if (p.done) {
+          if (p.error) out.innerHTML = `<span class="bad">${esc(p.error)}</span>`;
+          if (p.changed) window.dispatchEvent(new CustomEvent("ss-notes", { detail: { mode } }));
+          break;
+        }
       }
     } catch (e) { out.innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
     out.classList.remove("pending");
     busy = false; job = null;
   };
   $("#mn-send", root).onclick = () => { const t = $("#mn-q", root); ask(t.value); t.value = ""; };
+  $("#mn-q", root).placeholder = `Ask ${name} anything - or say "save this as a note", "show my notes", "what's next"…`;
   $("#mn-q", root).onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#mn-send", root).click(); } };
   $("#mn-clear", root).onclick = async () => { await api("/api/ai/clear", { mode }); load(); };
+  $("#mn-save", root).onclick = async () => {
+    try {
+      const r = await api("/api/mentor/save_chat", { mode });
+      toast("Saved", `This chat is in Notes ▸ Saved chats as "${r.title}".`, "good");
+      window.dispatchEvent(new CustomEvent("ss-notes", { detail: { mode } }));
+    } catch (e) { toast("Save chat", e.message, "bad"); }
+  };
   root.querySelectorAll("[data-q]").forEach((b) => b.onclick = () => ask(b.dataset.q));
   load();
   return { ask, reload: load };
@@ -160,18 +178,206 @@ export function mentorPanel(root, mode, getContext, opts = {}) {
 // ---------------- notes: pages inside one mode's own folder
 export function notesPanel(root, mode, opts = {}) {
   let key = opts.key || "general";
+  const SH = { "": "My pages", notes: "Notes", chats: "Saved chats", scripts: "Scripts", formulas: "Formulas & queries", processes: "Processes & checklists" };
   const draw = async () => {
     const r = await api("/api/notes/get", { mode, key });
-    const pages = [...new Set(["general", ...(opts.extraKeys ? opts.extraKeys() : []), ...r.pages.map((p) => p.key), key])];
-    root.innerHTML = `<div class="notes"><div class="row"><select id="nt-page">${pages.map((p) => `<option ${p === key ? "selected" : ""}>${esc(p)}</option>`).join("")}</select>
-        <button class="mini ghost" id="nt-new">+ Page</button><span class="grow"></span><span class="muted" id="nt-st"></span></div>
-      <textarea id="nt-text" spellcheck="true" placeholder="Your notes - IPs, counts, times, what you checked. Saved automatically.">${esc(r.text)}</textarea></div>`;
+    const own = [...new Set(["general", ...(opts.extraKeys ? opts.extraKeys() : []), ...r.pages.filter((p) => !p.shelf).map((p) => p.key), ...(key.includes("/") ? [] : [key])])];
+    const groups = Object.keys(SH).filter((g) => g).map((g) => [g, r.pages.filter((p) => p.shelf === g)]).filter(([, ps]) => ps.length);
+    root.innerHTML = `<div class="notes"><div class="row"><select id="nt-page">
+        <optgroup label="${SH[""]}">${own.map((p) => `<option value="${esc(p)}" ${p === key ? "selected" : ""}>${esc(p)}</option>`).join("")}</optgroup>
+        ${groups.map(([g, ps]) => `<optgroup label="${esc(SH[g])}">${ps.map((p) => `<option value="${esc(p.key)}" ${p.key === key ? "selected" : ""}>${esc(p.title)}</option>`).join("")}</optgroup>`).join("")}</select>
+        <button class="mini ghost" id="nt-new">+ Page</button>${key.includes("/") ? `<button class="mini ghost danger" id="nt-del" title="Delete this page">Delete</button>` : ""}<span class="grow"></span><span class="muted" id="nt-st"></span></div>
+      <textarea id="nt-text" spellcheck="true" placeholder="Your notes - IPs, counts, times, what you checked. Saved automatically. The mentor can read these too.">${esc(r.text)}</textarea></div>`;
     $("#nt-page", root).onchange = (e) => { key = e.target.value; draw(); };
     $("#nt-new", root).onclick = () => { const n = prompt("Name for the new page (letters, numbers, - and _):"); if (n) { key = n.replace(/[^\w-]/g, "").slice(0, 40) || "general"; draw(); } };
+    if ($("#nt-del", root)) $("#nt-del", root).onclick = async () => {
+      if (!(await confirmBox("Delete this page? This can't be undone.", "Delete"))) return;
+      await api("/api/notes/save", { mode, key, text: "" });
+      key = "general"; draw();
+    };
     const ta = $("#nt-text", root);
     const save = debounce(async () => { await api("/api/notes/save", { mode, key, text: ta.value }); $("#nt-st", root).textContent = "saved"; }, 500);
     ta.oninput = () => { $("#nt-st", root).textContent = "saving…"; save(); };
   };
+  const onChange = (e) => { if (!document.body.contains(root)) { window.removeEventListener("ss-notes", onChange); return; } if (e.detail.mode === mode && document.activeElement !== $("#nt-text", root)) draw(); };
+  window.addEventListener("ss-notes", onChange);
   draw();
   return { setKey: (k) => { key = k; draw(); } };
+}
+
+// ---------------- app feel: no browser back/forward, and the game's own right-click menus
+// The game runs in a Chrome app window. These make it behave like a desktop app: mouse back/forward buttons and Alt+arrows do nothing,
+// browser shortcuts that would save, print or show the page source are switched off, dropping a file on the window doesn't open it,
+// and right-click shows a menu built for what you clicked on instead of Chrome's.
+const CTX = { providers: [], anchors: null, menu: null };
+
+// A mode can add its own right-click items: fn(target, {sel, doc}) -> [{label, run, disabled?}] or nothing. Each provider checks that the target
+// is on its own screens (e.g. target.closest(".cp")), so providers from modes you've left never fire.
+export function ctxProvider(fn) { CTX.providers.push(fn); }
+
+const CTX_CSS = `.ctxmenu { position: fixed; z-index: 9999; min-width: 200px; max-width: 360px; padding: 5px; background: var(--panel, #10202b); border: 1px solid var(--border, #24404f);
+  border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); display: flex; flex-direction: column; }
+.ctxmenu button { display: flex; justify-content: space-between; gap: 18px; align-items: center; text-align: left; border: 0; background: transparent; padding: 7px 10px;
+  border-radius: 6px; font-size: 13px; color: inherit; cursor: pointer; }
+.ctxmenu button:hover:not([disabled]), .ctxmenu button:focus { background: var(--hover, #17324a); outline: none; }
+.ctxmenu button[disabled] { opacity: .4; cursor: default; }
+.ctxmenu kbd { font: 11px var(--mono, monospace); opacity: .6; background: none; border: 0; }
+.ctx-sep { height: 1px; margin: 4px 6px; background: var(--border, #24404f); }`;
+
+export function installAppFeel(doc = document) {
+  if (doc.__ssFeel) return;
+  doc.__ssFeel = true;
+  if (doc === document && !document.getElementById("ctx-css")) {
+    const st = document.createElement("style");
+    st.id = "ctx-css";
+    st.textContent = CTX_CSS;
+    document.head.appendChild(st);
+  }
+  const win = doc.defaultView;
+  const stopNav = (e) => { if (e.button === 3 || e.button === 4) { e.preventDefault(); e.stopPropagation(); } };
+  ["mousedown", "mouseup", "pointerdown", "pointerup", "auxclick"].forEach((t) => doc.addEventListener(t, stopNav, true));
+  doc.addEventListener("keydown", (e) => {
+    const k = e.key.toLowerCase();
+    if ((e.altKey && (k === "arrowleft" || k === "arrowright")) || k === "browserback" || k === "browserforward" ||
+        ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && ["s", "p", "u", "o"].includes(k))) e.preventDefault();
+  }, true);
+  doc.addEventListener("dragover", (e) => { if (!e.defaultPrevented) { e.preventDefault(); e.dataTransfer.dropEffect = "none"; } });
+  doc.addEventListener("drop", (e) => { if (!e.defaultPrevented) e.preventDefault(); });
+  if (win === win.top) {      // and if a back navigation slips through anyway, step forward again
+    let armed = false;
+    const arm = () => { if (!armed) { armed = true; history.pushState({ ss: 1 }, ""); } };
+    doc.addEventListener("pointerdown", arm, true);
+    doc.addEventListener("keydown", arm, true);
+    win.addEventListener("popstate", () => { history.pushState({ ss: 1 }, ""); });
+  }
+  doc.addEventListener("contextmenu", (e) => { e.preventDefault(); openCtx(e, doc); }, true);
+  doc.addEventListener("mousedown", (e) => { if (CTX.menu && !CTX.menu.contains(e.target)) closeCtx(); }, true);
+  win.addEventListener("blur", () => closeCtx());
+  win.addEventListener("resize", () => closeCtx());
+  doc.addEventListener("scroll", () => closeCtx(), true);
+}
+
+function closeCtx() { if (CTX.menu) { CTX.menu.remove(); CTX.menu = null; } }
+
+const EDIT_TYPES = new Set(["text", "search", "url", "email", "tel", "password", "number", ""]);
+function editableOf(t) {
+  const cm = t.closest?.(".CodeMirror");
+  if (cm && cm.CodeMirror) return { cm: cm.CodeMirror };
+  const el = t.closest?.("input, textarea, [contenteditable=''], [contenteditable='true']");
+  if (!el || el.disabled || el.readOnly) return null;
+  if (el.tagName === "INPUT" && !EDIT_TYPES.has((el.getAttribute("type") || "").toLowerCase())) return null;
+  return { el };
+}
+
+async function clipText() {
+  try { return await navigator.clipboard.readText(); } catch (e) { toast("Can't paste", "Allow clipboard access when the game asks, or use Ctrl+V.", "warn"); return null; }
+}
+const copyText = (t) => navigator.clipboard.writeText(t).then(() => toast("Copied", t.length > 80 ? t.slice(0, 80) + "…" : t, "good", 1600)).catch(() => {});
+
+function editItems(ed, doc) {
+  if (ed.cm) {
+    const cm = ed.cm, has = cm.somethingSelected();
+    return [{ label: "Undo", key: "Ctrl+Z", run: () => cm.undo() }, { label: "Redo", key: "Ctrl+Y", run: () => cm.redo() }, "-",
+      { label: "Cut", key: "Ctrl+X", disabled: !has, run: () => { copyText(cm.getSelection()); cm.replaceSelection(""); } },
+      { label: "Copy", key: "Ctrl+C", disabled: !has, run: () => copyText(cm.getSelection()) },
+      { label: "Paste", key: "Ctrl+V", run: async () => { const t = await clipText(); if (t != null) { cm.replaceSelection(t); cm.focus(); } } }, "-",
+      { label: "Select all", key: "Ctrl+A", run: () => { cm.execCommand("selectAll"); cm.focus(); } }];
+  }
+  const el = ed.el;
+  const has = el.isContentEditable ? !!doc.getSelection().toString() : el.selectionStart !== el.selectionEnd;
+  const cmd = (c) => () => { el.focus(); doc.execCommand(c); };
+  return [{ label: "Undo", key: "Ctrl+Z", run: cmd("undo") }, { label: "Redo", key: "Ctrl+Y", run: cmd("redo") }, "-",
+    { label: "Cut", key: "Ctrl+X", disabled: !has, run: cmd("cut") }, { label: "Copy", key: "Ctrl+C", disabled: !has, run: cmd("copy") },
+    { label: "Paste", key: "Ctrl+V", run: async () => { const t = await clipText(); if (t != null) { el.focus(); doc.execCommand("insertText", false, t); } } }, "-",
+    { label: "Select all", key: "Ctrl+A", run: () => { el.focus(); el.select ? el.select() : doc.execCommand("selectAll"); } }];
+}
+
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+async function glossaryAnchor(sel) {
+  if (!sel || sel.length > 60) return null;
+  if (!CTX.anchors) CTX.anchors = new Set(await fetch("/manual/anchors.json").then((r) => r.json()).then((j) => j.anchors).catch(() => []));
+  const s = slug(sel), alt = s.replace(/s$/, "");
+  return CTX.anchors.has("g-" + s) ? "g-" + s : CTX.anchors.has("g-" + alt) ? "g-" + alt : null;
+}
+
+function rowText(tr) { return [...tr.cells].map((c) => c.innerText.trim()).filter(Boolean).join("\t"); }
+const ITEM_BOX = "tr, .sc-e, .cp-beat, .tt-inj, .hd-act, .sc-act, .rp-hi, li, .card";
+
+function actionItems(t) {
+  const box = t.closest?.(ITEM_BOX);
+  if (!box) return [];
+  const btns = [...box.querySelectorAll("button, [data-pin], a[href]")].filter((b) => !b.disabled && b.offsetParent !== null && b !== t && !b.closest(".CodeMirror"));
+  if (!btns.length || btns.length > 6) return [];
+  return btns.map((b) => {
+    const label = (b.title || b.innerText || b.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim();
+    return label ? { label: label.length > 48 ? label.slice(0, 48) + "…" : label, run: () => b.click() } : null;
+  }).filter(Boolean);
+}
+
+function copyItems(t, doc) {
+  const out = [];
+  const tr = t.closest?.("tr");
+  if (tr && tr.cells?.length > 1) out.push({ label: "Copy row", run: () => copyText(rowText(tr)) });
+  const blk = t.closest?.("pre, code, .mono, td, .sc-raw, .tb-pre, .pf-body");
+  if (blk) {
+    const txt = blk.innerText.trim();
+    if (txt && txt.length < 20000) out.push({ label: blk.tagName === "TD" ? "Copy cell" : "Copy text", run: () => copyText(txt) });
+  }
+  const a = t.closest?.("a[href]");
+  if (a && /^https?:/.test(a.href) && new URL(a.href).origin !== location.origin) out.push({ label: "Copy link address", run: () => copyText(a.href) });
+  return out;
+}
+
+async function openCtx(e, doc) {
+  closeCtx();
+  const t = e.target.nodeType === 1 ? e.target : e.target.parentElement;
+  const sel = (doc.getSelection()?.toString() || "").trim();
+  const groups = [];
+  for (const fn of CTX.providers) {
+    try { const r = fn(t, { sel, doc }); if (r && r.length) groups.push(r); } catch (err) { /* a provider's own problem never blocks the menu */ }
+  }
+  const ed = editableOf(t);
+  if (ed) groups.push(editItems(ed, doc));
+  else {
+    if (sel) {
+      const g = [{ label: "Copy", key: "Ctrl+C", run: () => copyText(sel) }];
+      const top = window.top;
+      const ask = top.document.querySelector("#mn-q");
+      if (ask && ask.offsetParent !== null) g.push({ label: "Ask your mentor about this", run: () => { ask.value = `Can you explain this: "${sel.slice(0, 400)}"`; ask.focus(); } });
+      const ga = await glossaryAnchor(sel);
+      if (ga && top.SSHelp) g.push({ label: `Look up "${sel}" in the glossary`, run: () => top.SSHelp.open(ga) });
+      groups.push(g);
+    }
+    const acts = actionItems(t);
+    if (acts.length) groups.push(acts);
+    const cp = sel ? [] : copyItems(t, doc);
+    if (cp.length) groups.push(cp);
+  }
+  if (window.top.SSHelp && doc === window.top.document) groups.push([{ label: "Help for this screen", key: "F1", run: () => window.top.SSHelp.open(window.top.SSHelp.anchor()) }]);
+  else if (doc !== window.top.document && doc.defaultView.frameElement?.id === "mo-frame")
+    groups.push([{ label: "Close the manual", key: "Esc", run: () => window.top.postMessage({ manualClose: true }, location.origin) }]);
+  const items = groups.flatMap((g, i) => (i ? ["-", ...g] : g));
+  if (!items.length) return;
+  let x = e.clientX, y = e.clientY;
+  const fe = doc.defaultView.frameElement;
+  if (fe) { const r = fe.getBoundingClientRect(); x += r.left; y += r.top; }
+  const m = document.createElement("div");
+  m.className = "ctxmenu";
+  m.setAttribute("role", "menu");
+  m.innerHTML = items.map((it, i) => it === "-" ? `<div class="ctx-sep"></div>`
+    : `<button role="menuitem" data-i="${i}" ${it.disabled ? "disabled" : ""}><span>${esc(it.label)}</span>${it.key ? `<kbd>${esc(it.key)}</kbd>` : ""}</button>`).join("");
+  document.body.appendChild(m);
+  const mw = m.offsetWidth, mh = m.offsetHeight;
+  m.style.left = Math.max(4, Math.min(x, innerWidth - mw - 4)) + "px";
+  m.style.top = Math.max(4, Math.min(y, innerHeight - mh - 4)) + "px";
+  CTX.menu = m;
+  m.querySelectorAll("button").forEach((b) => b.onclick = () => { const it = items[+b.dataset.i]; closeCtx(); it.run(); });
+  const btns = [...m.querySelectorAll("button:not([disabled])")];
+  let k = -1;
+  const onKey = (ev) => {
+    if (!CTX.menu) { document.removeEventListener("keydown", onKey, true); return; }
+    if (ev.key === "Escape") { ev.preventDefault(); closeCtx(); }
+    else if (ev.key === "ArrowDown" || ev.key === "ArrowUp") { ev.preventDefault(); k = (k + (ev.key === "ArrowDown" ? 1 : -1) + btns.length) % btns.length; btns[k].focus(); }
+  };
+  document.addEventListener("keydown", onKey, true);
 }

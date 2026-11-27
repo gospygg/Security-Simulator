@@ -17,9 +17,18 @@ def _json(route, obj):
     route.fulfill(status=200, content_type="application/json", body=json.dumps(obj))
 
 
+FAKE_LOCAL = {"installed": {"runtime": True, "models": {"light": False, "standard": True}}, "ready": True, "size": "standard", "suggested": "standard",
+              "ram_gb": 31.9, "folder": "apps\\mentor", "download": {"state": "idle", "what": "", "got": 0, "total": 0, "msg": ""},
+              "server": {"state": "ready", "msg": "", "build": "vulkan", "model": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf"},
+              "sizes": {"light": {"label": "Light - Qwen3 1.7B", "gb": 1.1, "ram_gb": 4, "about": "For PCs with 4-8 GB of memory or an older processor. Quick, good at explaining terms and steps, weaker on long tricky questions."},
+                        "standard": {"label": "Standard - Qwen3 4B", "gb": 2.5, "ram_gb": 8, "about": "For PCs with 8 GB+ of memory. Noticeably smarter: better conversation, follow-up questions, logs and scripts. Recommended."}}}
+
+
 def fake_ai(page, history=None):
     page.route("**/api/ai/status", lambda r: _json(r, {"running": True, "installed": True, "version": "0.13.0", "model": "qwen3:8b", "think": False,
-                                                       "models": [{"name": "qwen3:8b", "size_gb": 5.2}, {"name": "qwen3:4b", "size_gb": 2.5}]}))
+                                                       "models": [{"name": "qwen3:8b", "size_gb": 5.2}, {"name": "qwen3:4b", "size_gb": 2.5}],
+                                                       "mentor": {"backend": "builtin", "ready": True, "starting": False, "label": "Standard - Qwen3 4B (built in)", "msg": ""},
+                                                       "backend_choice": "builtin", "local": FAKE_LOCAL}))
     page.route("**/api/ai/history", lambda r: _json(r, {"history": history or []}))
 
 
@@ -57,7 +66,7 @@ def _settings(page):
     fake_ai(page)
     shell(page)
     page.click("#tb-settings")
-    page.wait_for_selector("#ai-model")
+    page.wait_for_selector(".mt-who")
 
 
 @recipe("starting")
@@ -100,7 +109,10 @@ def _mentor(page):
 def _notes(page):
     page.route("**/api/notes/get", lambda r: _json(r, {"text": "Shift notes\n- 10.0.8.31 sprayed 104 accounts (02:41-02:43)\n- a.morgan logged on by RDP at 02:47\n"
                                                               "- svc_update created 02:52 -> check persistence\n\nTODO: ask Marcus about krbtgt",
-                                                      "pages": [{"key": "general"}, {"key": "exercise-1"}]}))
+                                                      "pages": [{"key": "general", "shelf": "", "title": "general"}, {"key": "exercise-1", "shelf": "", "title": "exercise-1"},
+                                                                {"key": "scripts/count-failed-logons", "shelf": "scripts", "title": "Count failed logons per IP"},
+                                                                {"key": "processes/contain-a-compromised-account", "shelf": "processes", "title": "Contain a compromised account"},
+                                                                {"key": "chats/krbtgt-reset", "shelf": "chats", "title": "Why reset krbtgt twice"}]}))
     page.route("**/api/notes/save", lambda r: _json(r, {"ok": True}))
     shell(page, "localStorage.setItem('ir.drawer','notes'); localStorage.setItem('ir.drawerOpen','1');")
     to_mode(page, "ir")

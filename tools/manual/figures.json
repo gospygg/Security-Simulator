@@ -148,35 +148,40 @@
    {
     "n": 1,
     "sel": "#mn-dot",
-    "label": "Green: the AI is ready. Red: Ollama isn't running or no model is chosen"
+    "label": "Green: ready to answer. Grey: loading. Red: not available"
    },
    {
     "n": 2,
     "sel": "#mn-model",
-    "label": "Who you're talking to and which model is answering"
+    "label": "Who you're talking to and what's answering (built-in AI, Ollama or the offline guide)"
    },
    {
     "n": 3,
-    "sel": "#mn-clear",
-    "label": "Starts a new conversation"
+    "sel": "#mn-save",
+    "label": "**Save**: keeps this conversation in your notes"
    },
    {
     "n": 4,
+    "sel": "#mn-clear",
+    "label": "**New**: starts a new conversation"
+   },
+   {
+    "n": 5,
     "sel": ".mentor-log",
     "label": "The conversation"
    },
    {
-    "n": 5,
+    "n": 6,
     "sel": ".mentor-quick",
     "label": "Quick questions - click to ask"
    },
    {
-    "n": 6,
+    "n": 7,
     "sel": "#mn-q",
-    "label": "Type your own question"
+    "label": "Type anything"
    },
    {
-    "n": 7,
+    "n": 8,
     "sel": "#mn-send",
     "label": "Sends it"
    }
@@ -191,17 +196,17 @@
    {
     "n": 1,
     "sel": "#nt-page",
-    "label": "Which notes page you're on"
+    "label": "Which page you're on - your own pages first, then the mentor's shelves"
    },
    {
     "n": 2,
     "sel": "#nt-new",
-    "label": "Adds a new page"
+    "label": "Adds a new page of your own"
    },
    {
     "n": 3,
     "sel": "#nt-text",
-    "label": "Your notes - saved as you type"
+    "label": "The page - saved as you type"
    }
   ],
   "where": "00-getting-started.md \u203a Notes"
@@ -232,35 +237,30 @@
  "gs-settings": {
   "id": "gs-settings",
   "shot": "shell-settings",
-  "caption": "The Settings page with Ollama running.",
+  "caption": "The Settings page with the built-in AI installed.",
   "marks": [
    {
     "n": 1,
-    "sel": "#ai-box .dot",
-    "label": "Ollama status"
+    "sel": ".mt-who",
+    "label": "Who answers: built-in AI, Ollama or the offline guide"
    },
    {
     "n": 2,
-    "sel": "#ai-model",
-    "label": "The model every mentor uses"
+    "sel": ".mt-size.rec",
+    "label": "The size that suits this PC, with its download and remove buttons"
    },
    {
     "n": 3,
-    "sel": "#ai-think",
-    "label": "Think harder"
+    "sel": "#mt-load",
+    "label": "Load the built-in AI now"
    },
    {
     "n": 4,
-    "sel": "#ai-warm",
-    "label": "Load the model now"
+    "sel": "#mt-stop",
+    "label": "Unload it"
    },
    {
     "n": 5,
-    "sel": "#ai-unload",
-    "label": "Unload the model"
-   },
-   {
-    "n": 6,
     "sel": ".st-reset[data-m=campaign]",
     "label": "One mode's reset options"
    }

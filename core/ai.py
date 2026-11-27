@@ -1,10 +1,9 @@
-"""Local AI mentor through Ollama (http://127.0.0.1:11434). Standard library only; everything stays on this PC.
+"""Local AI mentor through Ollama (http://127.0.0.1:11434). Standard library only. Everything stays on this PC - the mentor never goes online.
 
 Each mode supplies its OWN persona and context - the mentors never share history or knowledge of other modes.
 Replies stream: start() runs the request in a thread; poll() returns the text so far.
 """
 import json
-import os
 import threading
 import time
 import urllib.error
@@ -12,7 +11,6 @@ import urllib.request
 import uuid
 
 OLLAMA = "http://127.0.0.1:11434"
-MODELS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ollama", "models")
 NUM_CTX = 8192
 KEEP_ALIVE = "30m"
 
@@ -23,9 +21,13 @@ How you teach:
 - Teach the reasoning and the next step. Don't just hand over answers to graded questions - guide them to find it,
   and if they're stuck after trying, walk them through it step by step.
 - Never invent facts about the data in front of them: if you can't see it, say what to look for and where.
-- Stay inside your own role and this training mode. If asked about something outside it, answer briefly and steer back.
+- You can answer any question the trainee asks - about this training, cybersecurity, IT, the CySA+ exam, or anything else.
+  Keep your character's voice. If it's about this training, use what's on their screen.
 """
-
+OFFLINE = """
+You can't look anything up online. If something may have changed since you were trained (recent CVEs, news, current versions),
+say so, and suggest where to check.
+"""
 _jobs = {}
 _lock = threading.Lock()
 
@@ -47,7 +49,8 @@ def status():
 
 def start(model, persona, context, history, think=False):
     """persona: the mode's system prompt. context: text about what's on screen now. history: [{'role','content'}]."""
-    system = persona.strip() + "\n" + RULES + "\nWhat the trainee is looking at right now:\n" + (context or "(nothing in particular)")
+    system = (persona.strip() + "\n" + RULES + OFFLINE
+              + "\nWhat the trainee is looking at right now:\n" + (context or "(nothing in particular)"))
     messages = [{"role": "system", "content": system}] + history[-12:]
     jid = uuid.uuid4().hex[:12]
     job = {"text": "", "thinking": "", "done": False, "error": None, "t0": time.time(), "cancel": False}
@@ -60,6 +63,7 @@ def start(model, persona, context, history, think=False):
 
 
 def _run(job, model, messages, think):
+    """Stream the answer into job["text"]."""
     body = {"model": model, "messages": messages, "stream": True, "think": bool(think),
             "keep_alive": KEEP_ALIVE, "options": {"num_ctx": NUM_CTX, "temperature": 0.3}}
     req = urllib.request.Request(OLLAMA + "/api/chat", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
@@ -81,12 +85,12 @@ def _run(job, model, messages, think):
                     break
     except urllib.error.HTTPError as e:
         try:
-            job["error"] = json.loads(e.read().decode()).get("error", str(e))
+            err = json.loads(e.read().decode()).get("error", str(e))
         except Exception:
-            job["error"] = str(e)
-        if "think" in str(job["error"]).lower():
-            job["error"] = None
+            err = str(e)
+        if "think" in err.lower():
             return _run_plain(job, model, messages)
+        job["error"] = err
     except Exception as e:
         job["error"] = f"Couldn't reach Ollama ({e.__class__.__name__}). Is it running?"
     job["done"] = True
@@ -137,6 +141,14 @@ def unload(model):
         return False
 
 
+def _forced_path():
+    try:
+        from core import store
+        return store.settings().get("ollama_path")
+    except Exception:
+        return None
+
+
 def _ollama_exes():
     """Likely places for Ollama on Windows. A path saved in settings ('ollama_path') wins."""
     import os
@@ -158,7 +170,7 @@ def _ollama_exes():
 
 
 def ensure_running(wait=20.0, log=print):
-    """If Ollama isn't answering, start it (tray app first, so its own settings apply) and wait until it answers.
+    """If Ollama isn't answering, start its server hidden and wait until it answers.
     Returns True if Ollama is up. Never raises: the game still works without the mentor."""
     import os
     import subprocess
@@ -168,23 +180,21 @@ def ensure_running(wait=20.0, log=print):
     if not exes:
         log("Ollama not found - the AI mentor will be offline. (Set 'ollama_path' in settings if it's installed somewhere unusual.)")
         return False
-    exe = exes[0]
-    flags = 0
+    # Start the server itself (ollama.exe serve), not the tray app. The tray app opens a PowerShell window and starts the server in a way
+    # whose helpers (GPU checks, llama-server model runners) each pop up a console window. Started here with a hidden console, every helper
+    # inherits that hidden console, so nothing shows. A tray app path saved in settings ('ollama_path') is still honoured.
+    servers = [e for e in exes if not e.lower().endswith("ollama app.exe")]
+    exe = exes[0] if (exes[0].lower().endswith("ollama app.exe") and _forced_path()) or not servers else servers[0]
+    log("Starting Ollama...")
+    kw = {}
     if os.name == "nt":
-        flags = 0x00000008 | 0x00000200 | 0x08000000  # detached, new process group, no window
-    env = None
-    cli = next((e for e in exes if os.path.basename(e).lower() in ("ollama.exe", "ollama")), None)
-    if cli and os.path.isdir(os.path.join(MODELS_DIR, "manifests")):
-        # the game's own copy of the models: run the Ollama server pointed at it
-        args = [cli, "serve"]
-        env = dict(os.environ, OLLAMA_MODELS=MODELS_DIR, OLLAMA_HOST="127.0.0.1:11434")
-        log(f"Starting Ollama with the game's models ({MODELS_DIR})...")
-    else:
-        args = [exe] if exe.lower().endswith("ollama app.exe") else [exe, "serve"]
-        log("Starting Ollama...")
+        si = subprocess.STARTUPINFO()
+        si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        si.wShowWindow = 0  # SW_HIDE
+        kw = {"creationflags": 0x00000200 | 0x08000000, "startupinfo": si}  # new process group, no window
+    args = [exe] if exe.lower().endswith("ollama app.exe") else [exe, "serve"]
     try:
-        subprocess.Popen(args, creationflags=flags, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                         stderr=subprocess.DEVNULL, close_fds=True, env=env)
+        subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True, **kw)
     except OSError as e:
         log(f"Could not start Ollama ({e}) - the AI mentor will be offline.")
         return False

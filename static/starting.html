@@ -47,7 +47,7 @@
   const $ = id => document.getElementById(id);
   let done = false;
   $("go").onclick = () => location.replace("/");
-  $("guide").onclick = () => location.href = "/static/ollama-setup.html";
+  $("guide").onclick = () => location.replace("/static/ollama-setup.html");
   function tick() {
     if (done) return;
     const s = Math.floor((Date.now() - t0) / 1000);
@@ -89,5 +89,6 @@
   setInterval(tick, 250);
   poll();
 </script>
+<script type="module">import { installAppFeel } from "/static/core.js"; installAppFeel(document);</script>
 </body>
 </html>

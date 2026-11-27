@@ -44,10 +44,12 @@
 <div class="wrap">
   <div class="top">
     <h1>Set up the AI mentor</h1>
-    <button class="alt" onclick="location.href='/'">Back to the game</button>
+    <button class="alt" onclick="location.replace('/')">Back to the game</button>
   </div>
-  <p class="lead">Each mode's AI mentor runs on your own PC through <b>Ollama</b>, a free program that runs AI models locally.
-    Nothing you type leaves your computer. This is optional: everything else in Security Simulator works without it.</p>
+  <p class="lead">This guide sets up <b>Ollama</b>, a free program that runs AI models on your own PC. Nothing you type leaves your computer.</p>
+  <div class="tip"><b>You may not need this.</b> Security Simulator has its own <b>Built-in AI</b>: open <b>Settings ▸ AI Mentor</b> and click <b>Download</b>
+    next to the size marked "best for this PC". No Ollama, no account, and it works offline once it's downloaded. Use this guide only if you'd rather use
+    Ollama - for example to run a bigger model. With neither, the mentor's offline guide still explains terms, walks you through tasks and saves notes.</div>
 
   <div class="card" id="status">
     <span class="dot" id="st-dot"></span>
@@ -93,7 +95,7 @@
     <ol>
       <li>Right-click the llama icon in the system tray and open <b>Settings</b>.</li>
       <li>Make sure <b>Expose Ollama to the network</b> is <b>off</b>. Security Simulator only talks to Ollama on this PC, so nothing else needs to reach it.</li>
-      <li>If you see a cloud or sign-in option, leave it off. Cloud models send your text to Ollama's servers; the models below all run on your PC.</li>
+      <li>If the app offers cloud models or asks you to sign in, skip it. Cloud models send your text to Ollama's servers; the models below all run on your PC.</li>
     </ol>
   </div>
 
@@ -196,5 +198,6 @@
   $("st-btn").onclick = () => check(true);
   check(false);
 </script>
+<script type="module">import { installAppFeel } from "/static/core.js"; installAppFeel(document);</script>
 </body>
 </html>

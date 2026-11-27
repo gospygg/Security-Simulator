@@ -105,7 +105,9 @@ When the game starts Ollama itself, it tells Ollama to use the models in the gam
 
 ## Setting up Ollama {#gs-ollama}
 
-Ollama is a free program that runs AI models on your own PC. The game uses it for the AI mentor in every mode. Nothing you type is sent to the internet.
+You don't need Ollama: the [built-in AI](#gs-builtin-ai) does the same job from inside the game folder. Use Ollama if you already have it, or want a bigger model than the built-in sizes.
+
+Ollama is a free program that runs AI models on your own PC. Nothing you type is sent to the internet.
 
 The game includes a full setup guide. Open it from the loading screen, from **⚙️ Settings ▸ AI Mentor**, or directly at `static\ollama-setup.html` in the game folder.
 
@@ -186,6 +188,26 @@ caption: The top bar.
 
 Switching to another mode never loses work: each mode saves continuously, and when you come back it reopens where you were.
 
+## Right-click menus {#gs-rightclick}
+
+Right-clicking anywhere in the game opens the game's own menu, built for what you clicked on. What it offers depends on the spot:
+
+| Where you right-click | What the menu offers |
+|---|---|
+| A text box or the code editor | Undo, Redo, Cut, Copy, Paste, Select all |
+| Selected text | **Copy**; **Ask your mentor about this** (puts the text in the mentor's question box, if the mentor panel is open); **Look up in the glossary**, when the text is a glossary term |
+| A table row, log line or card with buttons | The buttons it has, such as **📌 Pin to the case file** |
+| A table row, cell or block of code | **Copy row**, **Copy cell** or **Copy text** |
+| A beat on the campaign map | **Play**, **Replay for practice** or **Read its debrief** |
+| Elsewhere in the campaign | Jump to the **Campaign map**, the **Case file** or **Back to the beat** |
+| The manual | **Close the manual** |
+
+The last item on most menus is **Help for this screen** (the same as **F1**). Press **Esc** or click anywhere else to close a menu.
+
+The first time you use **Paste** from the menu, the game asks to read your clipboard. Allow it once and it won't ask again. **Ctrl+V** always works.
+
+> [!note] Security Simulator runs in a browser window without the browser around it, and behaves like a desktop app: the mouse's back and forward buttons and **Alt+←/→** do nothing, and browser shortcuts such as saving or printing the page are switched off. You move around with the game's own buttons.
+
 ## How every mode is organised {#gs-modes}
 
 Each mode has its own layout, but they share the same building blocks. Once you know them in one mode, you'll find your way in the others.
@@ -228,51 +250,120 @@ Packet Lab and Digital Forensics can hand their evidence to the real professiona
 
 ## The AI mentor {#gs-mentor}
 
-Every mode has an AI mentor: a character who coaches you through what's on your screen. The SOC has a senior analyst, Incident Response has Marcus Bell from the outside response firm, Exam Prep has an exam coach, and so on. The mentor is given the details of the screen you're on each time you ask, so you can ask about "this alert" or "this question" without copying anything.
+Every mode has a mentor: a character who coaches you through what's on your screen. The SOC has a senior analyst, Incident Response has Marcus Bell from the outside response firm, Exam Prep has an exam coach, and so on. Each time you ask, the mentor is told which page you're on, which mission or task is open, what it asks for and what you've done so far - so you can ask about "this alert", "this question" or "the next step" without copying anything.
 
 ::: figure gs-mentor
 shot: mentor
 caption: The mentor panel (here in Incident Response).
-1 | #mn-dot | Green: the AI is ready. Red: Ollama isn't running or no model is chosen
-2 | #mn-model | Who you're talking to and which model is answering
-3 | #mn-clear | Starts a new conversation
-4 | .mentor-log | The conversation
-5 | .mentor-quick | Quick questions - click to ask
-6 | #mn-q | Type your own question
-7 | #mn-send | Sends it
+1 | #mn-dot | Green: ready to answer. Grey: loading. Red: not available
+2 | #mn-model | Who you're talking to and what's answering (built-in AI, Ollama or the offline guide)
+3 | #mn-save | **Save**: keeps this conversation in your notes
+4 | #mn-clear | **New**: starts a new conversation
+5 | .mentor-log | The conversation
+6 | .mentor-quick | Quick questions - click to ask
+7 | #mn-q | Type anything
+8 | #mn-send | Sends it
 :::
 
 How to use it:
 
-1. Type a question in the box at the bottom and press **Ask**, or click one of the quick questions above the box.
-2. The answer appears as it's written. Longer answers can take a few seconds - the panel shows "thinking… Ns" while it works.
-3. Click **New chat** to clear the conversation and start fresh.
+1. Type in the box at the bottom and press **Ask** (or Enter), or click a quick question. Shift+Enter starts a new line.
+2. The answer appears as it's written. While the mentor works, the panel shows what it's doing - "thinking…", "Checking the manual…", "Looking through your notes…".
+3. Keep talking: the mentor follows the conversation, so "why?", "what about the other one?" and "next" work.
+4. **Save** keeps the whole conversation in your notes. **New** clears it and starts fresh. Hover over the name at the top to see exactly what is answering.
+
+### Who answers {#gs-mentor-brains}
+
+There are three ways the mentor can answer. Pick one in **⚙️ Settings ▸ AI Mentor**.
+
+| Choice | What it is | Good for |
+|---|---|---|
+| **Built-in AI** | A small AI model inside the game folder. Download it once from Settings; after that it works with the internet off. No Ollama, no account. See [The built-in AI](#gs-builtin-ai). | Most players. Real conversation on almost any PC. |
+| **Ollama** | A model you've installed in Ollama. See [Setting up Ollama](#gs-ollama). | Players who already use Ollama or want a bigger model. |
+| **Offline guide** | No AI model - built-in rules and the game's own manual, glossary and lessons. Instant, and works on any PC. | PCs that can't run a model, or if you'd rather not use AI. |
+
+The offline guide also steps in on its own if the AI model can't answer (for example, it failed to load), and says so under its answer. What it can do:
+
+- tell you where you are and what the open task asks for ("what's the mission?"),
+- walk you through the task one step at a time ("how do I start", "next", and "show me" if you're stuck after trying),
+- explain terms from the glossary and manual ("what is kerberoasting", then "why does it matter?"),
+- run every library command below.
+
+It can't hold an open-ended conversation or answer questions the game doesn't cover - that's what the AI is for.
+
+### How the mentor teaches {#gs-mentor-teaching}
+
+- Ask how to solve something and the mentor **teaches the process one step at a time**: the overall approach, then the first step and what to look for. Try it, tell it what you see, and it gives the next step.
+- It gives the full answer only when you've tried and are still stuck, or ask plainly - and **never** on graded work: campaign checkpoints, mock exams and timed challenges. There it explains concepts only.
+- Once a question is answered, it will happily explain why the answer is right.
+- It can answer anything - cybersecurity, IT, CySA+ study, or something else entirely - in its character's voice.
+- Each mode keeps its own conversation (the last 60 messages) and its own notes, so the SOC mentor never sees your Help Desk chats.
+- Mentors never go online. For things that change (new CVEs, recent news, current versions) they say their knowledge may be out of date.
+
+> [!warn] Mentors can be wrong, and small models more often than big ones. Treat what they say like advice from a colleague: useful, but check it against the lessons and your own evidence.
+
+### Saving to your notes {#gs-mentor-library}
+
+The mentor can write to your notes, read them back and add to them. Just ask in plain words:
+
+| Say something like | What happens |
+|---|---|
+| "Save that as a note" | The mentor's last answer becomes a page on the **Notes** shelf. |
+| "Keep this script - call it parse auth log" | Saved on the **Scripts** shelf. |
+| "Save that search as a formula" | Saved on the **Formulas & queries** shelf (SPL searches, filters, calculations). |
+| "Write that up as a process" | Saved on the **Processes & checklists** shelf, as numbered steps. |
+| "Add to my nmap notes: -sS is a SYN scan" | Added to the end of an existing page, with the date. |
+| "Save this chat" | The whole conversation goes on the **Saved chats** shelf. |
+| "Show my notes" / "list my scripts" | Lists what's saved. |
+| "Read my notes on kerberoasting" | Shows the page and uses it in the answer. |
+| "What did I save about VPN logs?" | Searches every page, your own included. |
+
+The mentor only saves or changes pages when you ask. Under its answer it says what it saved and where (for example *📝 Saved "Count failed logons per IP" to Scripts*). Everything appears in the [Notes](#gs-notes) panel straight away, where you can read, edit or delete it.
+
+## The built-in AI {#gs-builtin-ai}
+
+The built-in AI is a small AI model that runs inside the game folder: no Ollama, no account, nothing to install. It's downloaded once from its official sources, and after that it works with the internet switched off.
+
+To set it up:
+
+1. Open **⚙️ Settings ▸ AI Mentor**.
+2. Under **Built-in AI**, click **Download** next to the size marked **best for this PC** (the game picks it from your PC's memory).
+3. Confirm. You can keep playing while it downloads; a progress bar shows how far it's got. **Pause** stops it, and **Download** again carries on from where it stopped.
+4. When it's done, the game switches the mentor to **Built-in AI** and loads it. The dot in the mentor panel turns green when it's ready.
+
+| Size | Download | Memory needed | Notes |
+|---|---|---|---|
+| **Standard** - Qwen3 4B | 2.5 GB | 8 GB+ | Recommended. Better conversation, follow-ups, logs and scripts. |
+| **Light** - Qwen3 1.7B | 1.1 GB | 4 GB+ | For older or low-memory PCs. Quick, good at terms and steps, weaker on long tricky questions. |
 
 Things to know:
 
-- Mentors are told **not to give you answers** to questions you haven't answered yet. They teach the method and point at the evidence instead. Once a question is answered, they'll happily explain it.
-- During a **mock exam** in Exam Prep, the coach only gives general exam-technique tips.
-- Each mode keeps its own conversation (the last 60 messages), so the SOC mentor never sees your Help Desk chats.
-- If the AI is offline, the panel says so. Everything else in the game - lessons, guides, hints - still works.
-
-> [!warn] AI mentors can be wrong. Treat what they say like advice from a colleague: useful, but check it against the lessons and your own evidence.
+- What's downloaded: the model file (one GGUF file, from Hugging Face) and llama.cpp, the free program that runs it (from GitHub, about 60 MB). Both are open source. Every file is checked against its published SHA-256 fingerprint before it's used; a file that doesn't match is deleted.
+- Everything goes in the game's `apps\mentor` folder. **Remove** deletes a size; removing the last one deletes the folder.
+- It uses your graphics card if it can, and your processor if not. On a processor, answers take longer - try **Light** if they're too slow.
+- It starts with the game, in the background, and stops when you close the game. **Load it now** and **Unload (free memory)** are in Settings.
+- It only listens on your own PC (127.0.0.1), and no window pops up while it runs.
+- If it won't start, Settings shows why, and `apps\mentor\server.log` has the details. Meanwhile the offline guide answers.
 
 ## Notes {#gs-notes}
 
-Every mode has a notes panel for anything you want to keep: IPs, times, counts, things to check, questions for later. Notes save automatically as you type.
+Every mode has a notes panel for anything you want to keep: IPs, times, counts, things to check, questions for later - plus everything the mentor saves for you. Notes save automatically as you type.
 
 ::: figure gs-notes
 shot: notes
 caption: The notes panel (here in Incident Response).
-1 | #nt-page | Which notes page you're on
-2 | #nt-new | Adds a new page
-3 | #nt-text | Your notes - saved as you type
+1 | #nt-page | Which page you're on - your own pages first, then the mentor's shelves
+2 | #nt-new | Adds a new page of your own
+3 | #nt-text | The page - saved as you type
 :::
 
 - Each mode has its own notes. Inside a mode you can keep several **pages**: a `general` page, plus pages that open automatically for the mission or exercise you're in.
 - **+ Page** adds a page. Names can use letters, numbers, `-` and `_`.
+- The page list is grouped: **My pages** (yours), then the mentor's shelves - **Notes**, **Saved chats**, **Scripts**, **Formulas & queries** and **Processes & checklists** - each page listed by its title. See [Saving to your notes](#gs-mentor-library).
+- Shelf pages can be edited like your own. **Delete** removes the open shelf page.
+- The mentor can read every page, your own included, and add to them when you ask.
 - "saving…" then "saved" appears while your notes are written to disk.
-- Notes are plain text files in `save\<mode>\notes\` - you can open them in any text editor.
+- Notes are plain Markdown files in `save\<mode>\notes\` (shelves are sub-folders) - you can open them in any text editor.
 - Resetting a mode's progress never deletes its notes.
 
 ## Stats {#gs-stats}
@@ -297,34 +388,48 @@ caption: The Stats page.
 
 ## Settings {#gs-settings}
 
-**⚙️ Settings** has three parts.
+**⚙️ Settings** has four parts.
 
 ::: figure gs-settings
 shot: shell-settings
-caption: The Settings page with Ollama running.
-1 | #ai-box .dot | Ollama status
-2 | #ai-model | The model every mentor uses
-3 | #ai-think | Think harder
-4 | #ai-warm | Load the model now
-5 | #ai-unload | Unload the model
-6 | .st-reset[data-m=campaign] | One mode's reset options
+caption: The Settings page with the built-in AI installed.
+1 | .mt-who | Who answers: built-in AI, Ollama or the offline guide
+2 | .mt-size.rec | The size that suits this PC, with its download and remove buttons
+3 | #mt-load | Load the built-in AI now
+4 | #mt-stop | Unload it
+5 | .st-reset[data-m=campaign] | One mode's reset options
 :::
 
 ### AI Mentor
 
 | Control | What it does |
 |---|---|
-| Status | Shows whether Ollama is installed and running, and its version. If it isn't, there's a link to the setup guide. |
-| **Model** | The AI model every mentor uses. The list shows each installed model and its size. Your choice is saved immediately. |
-| **Think harder** | Makes the model reason more before answering. Answers are slower but more careful. |
-| **Load it now** | Loads the model into memory in the background so your first question is answered quickly. |
-| **Unload (free GPU memory)** | Removes the model from memory, for example before playing a game that needs your graphics card. It reloads automatically the next time you ask. |
+| **Who answers** | **Built-in AI**, **Ollama** or **Offline guide only**. A choice is greyed out until it's ready (downloaded, or Ollama running with a model picked). See [Who answers](#gs-mentor-brains). |
+| **Built-in AI ▸ Download** | Downloads that size of the built-in AI, with a progress bar. **Pause** stops it; **Download** resumes. See [The built-in AI](#gs-builtin-ai). |
+| **Use this** / **Remove** | Switches the built-in AI to another downloaded size, or deletes one. |
+| Status line | Whether the built-in AI is running, loading, or failed (with the reason). "(on the processor)" means it couldn't use the graphics card. |
+| **Load it now** / **Unload (free memory)** | Loads the model in the background so your first question is quick, or frees its memory - for example before playing a game. It reloads by itself next time you ask. |
+| **Ollama ▸ Model** | The Ollama model the mentors use, when Ollama answers. |
+| **Ollama ▸ Think harder** | Makes an Ollama model reason more before answering. Slower but more careful. |
+| **Ollama ▸ Load it now / Unload** | The same, for the Ollama model. |
 
 ### Progress
 
 One row per mode, each with its own **Reset all … progress** button. There's no button that resets everything at once. Resetting erases that mode's progress - missions, XP, ratings, challenge grades and history. It **keeps** that mode's notes and files, and never touches any other mode. You type `RESET` to confirm, and it can't be undone.
 
 Some modes have extra options in their row. The campaign has **Restart Act …**, which takes the campaign back to the start of the act you're in - see [Restarting an act](#campaign-restart-act).
+
+### Themes
+
+Every section of the game has its own colour theme: the home, stats and settings screens, and each mode. Each row has:
+
+- a strip showing the theme's colours;
+- a list of themes: **Default** (the section's own), the other sections' themes, and more - 26 in all;
+- **🎨 Customise…**, which opens a colour picker for that section: background, panels, borders, text, quiet text, two accents, and the good, warning and danger colours. **Start from** fills the pickers from any theme, and the preview shows the result as you go. **Use these colours** saves them as that section's **Custom colours**.
+
+Changes apply straight away and are saved with your settings. Choosing **Default** puts a section back to its own look.
+
+**The preview.** To the right of the settings is a live preview of one section - the real screen, shrunk to fit. Click a section's name in the Themes list to preview it there. Picking a theme, or changing colours in **🎨 Customise…**, shows in the preview immediately, so you can try themes without leaving Settings. The preview is only for looking: you can't click anything in it. On a narrow window it moves below the settings.
 
 ### About
 
@@ -336,12 +441,13 @@ The game saves continuously - there's no Save button. Everything is in the `save
 
 | Path | What's in it |
 |---|---|
-| `save\settings.json` | Your settings: AI model, Think harder, last mode used, window size and position. |
+| `save\settings.json` | Your settings: who answers, the built-in AI size, the Ollama model, Think harder, themes, last mode used, window size and position. |
 | `save\<mode>\progress.json` | That mode's progress (one folder per mode, for example `save\soc\`). |
-| `save\<mode>\notes\` | That mode's notes, one text file per page. |
+| `save\<mode>\notes\` | That mode's notes, one Markdown file per page. The mentor's shelves are sub-folders: `notes`, `chats`, `scripts`, `formulas`, `processes`. |
 | `save\<mode>\mentor.json` | That mode's mentor conversation (last 60 messages). |
 | `save\<mode>\...` | Some modes keep extra files here, for example evidence images in `save\forensics\evidence\` and your CertMaster question bank in `save\examprep\`. |
 | `save\browser-profile\` | The game window's own browser profile. Separate from your normal browser. |
+| `apps\mentor\` | The built-in AI, if you downloaded it: the model, llama.cpp and `server.log`. Not in `save` - resetting never touches it. |
 | `save\app.log` | A log written when the game runs from the desktop shortcut. Useful if something goes wrong. |
 
 To **back up** your progress, copy the `save` folder somewhere safe. To **restore**, close the game and copy it back.

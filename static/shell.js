@@ -1,12 +1,24 @@
 // Security Simulator shell: mode tabs, home, stats, settings. It hosts the modes but holds none of their content.
-import { $, $$, api, esc, toast, modal, closeModal, confirmBox, typedConfirm } from "/static/core.js";
+import { $, $$, api, esc, toast, modal, closeModal, confirmBox, typedConfirm, installAppFeel } from "/static/core.js";
+import { PRESETS, MODE_DEFAULTS, EDITABLE, varsFor, applyThemes, swatch, complete } from "/static/themes.js";
 
 const SHELL = { modes: [], settings: {}, current: null, mounted: null };
+// ?preview=<section>: the game shown inside Settings' theme preview. It only looks: it saves nothing (no last-mode, window size or pings),
+// it can't be clicked, and it takes theme changes from Settings by message.
+const PREVIEW = new URLSearchParams(location.search).get("preview");
 
 async function boot() {
+  installAppFeel(document);
   const r = await api("/api/core/modes");
   SHELL.modes = r.modes;
   SHELL.settings = r.settings || {};
+  applyThemes(SHELL.settings.themes);
+  if (PREVIEW) {
+    document.documentElement.classList.add("ss-preview");
+    window.addEventListener("message", (e) => { if (e.origin === location.origin && e.data?.ssThemes) applyThemes(e.data.ssThemes); });
+    drawTabs();
+    return go(PREVIEW === "shell" ? "home" : PREVIEW);
+  }
   drawTabs();
   $("#brand").onclick = () => go("home");
   $("#tb-stats").onclick = () => go("stats");
@@ -62,7 +74,7 @@ async function go(page) {
   if (page === "settings") return drawSettings(root);
   if (!m) return drawHome(root);
   if (!m.ready) return drawPlaceholder(root, m);
-  api("/api/core/settings", { set: { last_mode: page } }).catch(() => {});
+  if (!PREVIEW) api("/api/core/settings", { set: { last_mode: page } }).catch(() => {});
   try {
     const mod = await import(`/static/${page}/app.js`);
     SHELL.mounted = mod;
@@ -102,7 +114,7 @@ async function openManual(want) {
     $("#mo-where").textContent = el ? "› " + (h?.firstChild?.textContent || "") : "› Contents"; } catch (e) { $("#mo-where").textContent = ""; } };
   ov.hidden = false;
   if (!MAN.loaded) {
-    fr.onload = () => { MAN.loaded = true; where(); };
+    fr.onload = () => { MAN.loaded = true; where(); try { installAppFeel(fr.contentDocument); } catch (e) { /* the manual still works without it */ } };
     fr.src = "/manual/index.html" + (id ? "#" + id : "#top");
   } else {
     fr.contentWindow.postMessage({ manualGoto: id || "top" }, "*");
@@ -176,14 +188,119 @@ async function drawModeActions(root) {      // extra per-mode buttons, e.g. the 
   });
 }
 
+function themeSections() {
+  return [{ id: "shell", icon: "🏠", name: "Home, stats and settings" }, ...SHELL.modes.filter((m) => m.ready)];
+}
+
+async function saveThemes(themes) {
+  SHELL.settings.themes = themes;
+  applyThemes(themes);
+  await api("/api/core/settings", { set: { themes } });
+}
+
+// The preview on the right: the real section, loaded in a small, unclickable copy of the game (?preview=<section>), scaled to fit.
+const PV = { section: "shell", frame: null };
+function previewSection(root, m, themes) {
+  const sec = themeSections().find((x) => x.id === m);
+  PV.section = m;
+  $$(".th-row", root).forEach((r) => r.classList.toggle("on", r.dataset.m === m));
+  $("#stp-title", root).textContent = `Preview: ${sec.icon} ${sec.name}`;
+  $("#stp-note", root).textContent = "Live - changes to this section's theme show here straight away.";
+  const box = $("#stp-frame", root);
+  box.innerHTML = `<iframe title="Theme preview" src="/?preview=${encodeURIComponent(m)}" tabindex="-1"></iframe><div class="stp-shield"></div>`;
+  PV.frame = $("iframe", box);
+  PV.frame.onload = () => sendPreview(themes);
+  fitPreview(root);
+}
+function sendPreview(themes) { try { PV.frame?.contentWindow.postMessage({ ssThemes: themes }, location.origin); } catch (e) { /* preview not ready yet */ } }
+function fitPreview(root) {
+  const box = $("#stp-frame", root), f = box && $("iframe", box);
+  if (!f) return;
+  const s = box.clientWidth / 1600;
+  f.style.transform = `scale(${s})`;
+  box.style.height = Math.round(940 * s) + "px";
+}
+
+function drawThemes(root) {
+  const themes = { ...(SHELL.settings.themes || {}) };
+  const box = $("#th-rows", root);
+  if (!root.__pvResize) { root.__pvResize = true; new ResizeObserver(() => fitPreview(root)).observe($("#st-preview", root)); }
+  box.innerHTML = themeSections().map((m) => {
+    const c = themes[m.id] || {};
+    const cur = c.custom ? "custom" : c.preset || "default";
+    const v = varsFor(m.id, c) || MODE_DEFAULTS[m.id] || MODE_DEFAULTS.shell;
+    return `<div class="th-row ${PV.section === m.id && PV.frame ? "on" : ""}" data-m="${m.id}"><button class="th-name" data-pv="${m.id}" title="Preview this section">${m.icon} ${esc(m.name)}</button>${swatch(v)}
+      <select data-th="${m.id}"><option value="default" ${cur === "default" ? "selected" : ""}>Default (${esc((MODE_DEFAULTS[m.id] || MODE_DEFAULTS.shell).name)})</option>
+        ${PRESETS.map((p) => `<option value="${p.id}" ${cur === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}
+        <option value="custom" ${cur === "custom" ? "selected" : ""}>Custom colours</option></select>
+      <button class="ghost mini" data-thc="${m.id}">🎨 Customise…</button></div>`;
+  }).join("");
+  $$("[data-pv]", box).forEach((b) => b.onclick = () => previewSection(root, b.dataset.pv, themes));
+  $$("[data-th]", box).forEach((sel) => sel.onchange = async () => {
+    const m = sel.dataset.th;
+    if (sel.value === "custom") return customTheme(root, m);
+    if (sel.value === "default") delete themes[m]; else themes[m] = { preset: sel.value };
+    await saveThemes(themes);
+    if (PV.section !== m || !PV.frame) previewSection(root, m, themes); else sendPreview(themes);
+    drawThemes(root);
+  });
+  $$("[data-thc]", box).forEach((b) => b.onclick = () => customTheme(root, b.dataset.thc));
+}
+
+function customTheme(root, m) {
+  const themes = { ...(SHELL.settings.themes || {}) };
+  const sec = themeSections().find((x) => x.id === m);
+  const start = varsFor(m, themes[m]) || MODE_DEFAULTS[m] || MODE_DEFAULTS.shell;
+  const cur = Object.fromEntries(EDITABLE.map(([k]) => [k, start[k]]));
+  const b = modal(`<h2>🎨 ${esc(sec.icon)} ${esc(sec.name)} - custom colours</h2>
+    <label class="th-start">Start from <select id="th-from"><option value="">- keep these colours -</option>
+      <option value="default">Default (${esc((MODE_DEFAULTS[m] || MODE_DEFAULTS.shell).name)})</option>${PRESETS.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select></label>
+    <div class="th-edit"><div class="th-picks">${EDITABLE.map(([k, l]) => `<label><input type="color" data-k="${k}" value="${cur[k]}"> ${esc(l)}</label>`).join("")}</div>
+      <div class="th-prev" id="th-prev"></div></div>
+    <div class="row end"><button class="ghost" id="th-x">Cancel</button><button class="primary" id="th-save">Use these colours</button></div>`, { wide: true });
+  const prev = () => {
+    const v = complete({ ...cur });
+    $("#th-prev", b).innerHTML = `<div class="th-demo" style="background:${v.bg};color:${v.text};border-color:${v.border}">
+      <div class="th-demo-card" style="background:${v.panel};border-color:${v.border}"><b>Alert #4812</b><span style="color:${v.muted}">Mass file renames on FS01</span>
+        <div class="th-demo-row" style="background:${v.hover}">Selected row</div>
+        <div><button style="background:${v.accent};color:${v.bg};border:0">Primary</button> <button style="background:transparent;color:${v.accent2};border:1px solid ${v.border}">Secondary</button></div>
+        <div><span style="color:${v.good}">✔ good</span> · <span style="color:${v.warn}">⚠ warning</span> · <span style="color:${v.bad}">✖ danger</span></div></div></div>`;
+  };
+  prev();
+  if (PV.section !== m || !PV.frame) previewSection(root, m, themes);
+  const live = () => sendPreview({ ...themes, [m]: { custom: { ...cur } } });
+  $$("[data-k]", b).forEach((i) => i.oninput = () => { cur[i.dataset.k] = i.value; prev(); live(); });
+  $("#th-from", b).onchange = (e) => {
+    const id = e.target.value;
+    if (!id) return;
+    const v = id === "default" ? (MODE_DEFAULTS[m] || MODE_DEFAULTS.shell) : PRESETS.find((p) => p.id === id).vars;
+    EDITABLE.forEach(([k]) => { cur[k] = v[k]; $(`[data-k=${k}]`, b).value = v[k]; });
+    prev();
+    live();
+  };
+  $("#th-x", b).onclick = () => { closeModal(); sendPreview(themes); drawThemes(root); };
+  $("#th-save", b).onclick = async () => {
+    themes[m] = { custom: { ...cur } };
+    closeModal();
+    await saveThemes(themes);
+    sendPreview(themes);
+    drawThemes(root);
+    toast("Theme saved", `${sec.name} now uses your colours.`, "good", 2500);
+  };
+}
+
 async function drawSettings(root) {
-  root.innerHTML = `<div class="pad settings"><h1>⚙️ Settings</h1>
-    <section><h2>AI Mentor</h2><p class="muted">Every mode has its own mentor persona and chat history. They all run on your PC through Ollama - nothing leaves this computer.</p>
-      <div id="ai-box">Checking Ollama…</div></section>
+  root.innerHTML = `<div class="pad settings-wrap"><div class="settings"><h1>⚙️ Settings</h1>
+    <section><h2>AI Mentor</h2><p class="muted">Every mode has its own mentor persona, chat history and notes library. Everything runs on this PC - nothing leaves this computer.</p>
+      <div id="ai-box">Checking…</div></section>
     <section><h2>Progress</h2><p class="muted">Each mode resets on its own. Its notes and files are kept, and no other mode is touched.</p>
       <div class="st-resets" id="st-resets">${SHELL.modes.filter((m) => m.ready).map((m) => `<div class="st-reset" data-m="${m.id}"><span class="st-rn">${m.icon} ${esc(m.name)}</span>
         <span class="st-rx"></span><button class="ghost danger" data-reset="${m.id}">Reset all ${esc(m.name)} progress</button></div>`).join("")}</div></section>
-    <section><h2>About</h2><p>Security Simulator - local, offline training. Saves live in the <code>save</code> folder next to the app, one folder per mode.</p></section></div>`;
+    <section><h2>Themes</h2><p class="muted">Every section has its own look. Pick a theme for each one, or make your own colours. Changes apply straight away.</p>
+      <div class="th-rows" id="th-rows"></div></section>
+    <section><h2>About</h2><p>Security Simulator - local, offline training. Saves live in the <code>save</code> folder next to the app, one folder per mode.</p></section></div>
+    <aside class="st-preview" id="st-preview"><div class="stp-head"><b id="stp-title">Theme preview</b><span class="muted small" id="stp-note">Click a section's name under Themes to see it here.</span></div>
+      <div class="stp-frame" id="stp-frame"></div></aside></div>`;
   $$("[data-reset]", root).forEach((b) => b.onclick = async () => {
     const m = SHELL.modes.find((x) => x.id === b.dataset.reset);
     if (!(await typedConfirm(`Reset ${m.name}?`, `All ${m.name} progress is wiped. Its notes and files stay, and no other mode is touched. This can't be undone.`, "RESET", "Reset"))) return;
@@ -192,22 +309,78 @@ async function drawSettings(root) {
     drawModeActions(root);
   });
   drawModeActions(root);
-  const st = await api("/api/ai/status");
+  PV.frame = null;
+  drawThemes(root);
+  previewSection(root, PV.section || "shell", { ...(SHELL.settings.themes || {}) });
+  drawAI(root);
+}
+
+// ---------------- AI Mentor settings: who answers (built-in model, Ollama, or the offline guide) and the built-in model's download
+const gb = (n) => `${(n / 1e9).toFixed(1)} GB`;
+async function drawAI(root) {
   const box = $("#ai-box", root);
-  if (!st.running) {
-    box.innerHTML = st.installed === false
-      ? `<p><span class="dot bad"></span> Ollama isn't installed. Everything except the AI chat works without it.</p><p><a href="/static/ollama-setup.html">Open the setup guide</a> - step-by-step install and which model to pick for your PC.</p>`
-      : `<p><span class="dot bad"></span> Ollama isn't running. Start the Ollama app, then come back here. Everything except the AI chat works without it.</p><p><a href="/static/ollama-setup.html">Setup guide</a></p>`;
-    return;
+  if (!box) return;
+  const st = await api("/api/ai/status");
+  const L = st.local, who = st.mentor.backend, dl = L.download;
+  const busy = ["downloading", "verifying", "installing"].includes(dl.state);
+  const srv = L.server;
+  const srvLine = !L.ready ? "" : srv.state === "ready" ? `<span class="dot ok"></span> Running: ${esc(L.sizes[L.size].label)}${srv.build === "cpu" ? " (on the processor)" : ""}.`
+    : srv.state === "starting" ? `<span class="dot"></span> ${esc(srv.msg || "Loading…")}`
+    : srv.state === "failed" ? `<span class="dot bad"></span> ${esc(srv.msg)}` : `<span class="dot"></span> Installed. It loads when the game starts, or when you press Load it now.`;
+  const sizeRow = (k) => {
+    const z = L.sizes[k], have = L.installed.models[k];
+    const btns = have ? (L.size === k ? `<span class="tag good">in use</span>` : `<button class="mini" data-use="${k}">Use this</button>`) + ` <button class="mini ghost danger" data-rm="${k}">Remove</button>`
+      : `<button class="mini ${k === L.suggested ? "primary" : ""}" data-dl="${k}" ${busy ? "disabled" : ""}>Download (${gb(z.gb * 1e9)})</button>`;
+    return `<div class="mt-size ${k === L.suggested ? "rec" : ""}"><div><b>${esc(z.label)}</b>${k === L.suggested ? ` <span class="tag">best for this PC</span>` : ""}
+      <div class="muted small">${esc(z.about)} Needs about ${z.ram_gb} GB of memory.</div></div><div class="mt-btns">${btns}</div></div>`;
+  };
+  const pct = dl.total ? Math.floor(100 * dl.got / dl.total) : 0;
+  box.innerHTML = `<div class="mt-who">
+      <label class="check"><input type="radio" name="mt-who" value="builtin" ${who === "builtin" ? "checked" : ""} ${L.ready ? "" : "disabled"}> <b>Built-in AI</b> - runs inside the game folder. No Ollama, no account, no internet.${L.ready ? "" : ` <span class="muted">(download it below first)</span>`}</label>
+      <label class="check"><input type="radio" name="mt-who" value="ollama" ${who === "ollama" ? "checked" : ""} ${st.running && st.model ? "" : "disabled"}> <b>Ollama</b> - use a model you've installed in Ollama.${st.running && st.model ? "" : ` <span class="muted">(${st.running ? "pick a model below" : "not running"})</span>`}</label>
+      <label class="check"><input type="radio" name="mt-who" value="offline" ${who === "offline" ? "checked" : ""}> <b>Offline guide only</b> - no AI model. Explains terms, walks you through tasks step by step, saves notes - but can't hold an open conversation.</label></div>
+    <div class="mt-card"><h3>Built-in AI</h3>
+      <p class="muted small">A small AI model (Qwen3, free and open) run by llama.cpp, downloaded once into <code>apps\\mentor</code> - about 1-2.5 GB. After that it works with the internet off.
+        It uses your graphics card if it can, and your processor if not. This PC has ${L.ram_gb || "?"} GB of memory.</p>
+      ${sizeRow("standard")}${sizeRow("light")}
+      ${busy || dl.state === "error" || (dl.state === "idle" && dl.msg) ? `<div class="mt-dl ${dl.state === "error" ? "bad" : ""}">
+        ${busy ? `<div class="mt-bar"><i style="width:${pct}%"></i></div><div class="small">${esc(dl.state === "downloading" ? `Downloading ${dl.what}: ${gb(dl.got)} of ${gb(dl.total)} (${pct}%)` : dl.msg)}
+          <button class="mini ghost" id="mt-pause">Pause</button></div>` : `<div class="small">${esc(dl.msg)}</div>`}</div>` : ""}
+      ${dl.state === "done" ? `<p class="small good">${esc(dl.msg)}</p>` : ""}
+      ${L.ready ? `<p class="small">${srvLine}</p><div class="row"><button id="mt-load">Load it now</button><button class="ghost" id="mt-stop">Unload (free memory)</button></div>` : ""}</div>
+    <details class="mt-card" ${who === "ollama" ? "open" : ""}><summary><h3 style="display:inline">Ollama</h3> <span class="muted small">${st.running ? `running, version ${esc(st.version)}` : st.installed ? "installed, not running" : "not installed"}</span></summary>
+      ${st.running ? `<label>Model <select id="ai-model"><option value="">- pick a model -</option>${st.models.map((m) => `<option value="${esc(m.name)}" ${m.name === st.model ? "selected" : ""}>${esc(m.name)} (${m.size_gb} GB)</option>`).join("")}</select></label>
+      <label class="check"><input type="checkbox" id="ai-think" ${st.think ? "checked" : ""}> Think harder (slower, more careful answers)</label>
+      <div class="row"><button id="ai-warm">Load it now</button><button class="ghost" id="ai-unload">Unload (free GPU memory)</button></div>`
+      : `<p class="small">${st.installed ? "Start the Ollama app to use it here." : "You don't need Ollama if you use the Built-in AI."} <a href="/static/ollama-setup.html">Ollama setup guide</a></p>`}</details>`;
+  $$("[name=mt-who]", box).forEach((r) => r.onchange = async () => {
+    await api("/api/mentor/backend", { backend: r.value });
+    toast("AI Mentor", { builtin: "The built-in AI answers from now on.", ollama: "Ollama answers from now on.", offline: "The offline guide answers from now on." }[r.value], "good");
+    drawAI(root);
+  });
+  $$("[data-dl]", box).forEach((b) => b.onclick = async () => {
+    const z = L.sizes[b.dataset.dl];
+    if (!(await confirmBox(`Download the built-in AI? This downloads ${z.label} (${gb(z.gb * 1e9)}) from Hugging Face and llama.cpp (about 60 MB) from GitHub - their official pages - into the game's apps\\mentor folder. Every file is checked against its published fingerprint before it's used. You can keep playing while it downloads, and pause or resume it any time.`, "Download"))) return;
+    try { await api("/api/mentor/download", { size: b.dataset.dl }); } catch (e) { toast("Download", e.message, "bad"); }
+    drawAI(root);
+  });
+  $$("[data-use]", box).forEach((b) => b.onclick = async () => { await api("/api/mentor/size", { size: b.dataset.use }); toast("AI Mentor", "Switching model…", "good"); drawAI(root); });
+  $$("[data-rm]", box).forEach((b) => b.onclick = async () => {
+    if (!(await confirmBox("Remove this model? It's deleted from the apps\\mentor folder. You can download it again later.", "Remove"))) return;
+    await api("/api/mentor/remove", { size: b.dataset.rm });
+    drawAI(root);
+  });
+  if ($("#mt-pause", box)) $("#mt-pause", box).onclick = () => api("/api/mentor/cancel_download").then(() => setTimeout(() => drawAI(root), 800));
+  if ($("#mt-load", box)) $("#mt-load", box).onclick = () => api("/api/ai/warm").then(() => { toast("AI Mentor", "Loading the built-in AI…"); setTimeout(() => drawAI(root), 600); });
+  if ($("#mt-stop", box)) $("#mt-stop", box).onclick = () => api("/api/ai/unload").then(() => { toast("AI Mentor", "Unloaded."); drawAI(root); });
+  if ($("#ai-model", box)) {
+    $("#ai-model", box).onchange = (e) => api("/api/core/settings", { set: { ai_model: e.target.value } }).then(() => { toast("AI Mentor", "Model saved.", "good"); drawAI(root); });
+    $("#ai-think", box).onchange = (e) => api("/api/core/settings", { set: { ai_think: e.target.checked } });
+    $("#ai-warm", box).onclick = () => api("/api/ai/warm").then(() => toast("AI Mentor", "Loading the model in the background…"));
+    $("#ai-unload", box).onclick = () => api("/api/ai/unload").then(() => toast("AI Mentor", "Model unloaded."));
   }
-  box.innerHTML = `<p><span class="dot ok"></span> Ollama ${esc(st.version)} is running.${st.models.length ? "" : ` No models installed yet - <a href="/static/ollama-setup.html">see step 4 of the setup guide</a> to pick one.`} <a href="/static/ollama-setup.html">Model guide</a></p>
-    <label>Model <select id="ai-model"><option value="">- pick a model -</option>${st.models.map((m) => `<option value="${esc(m.name)}" ${m.name === st.model ? "selected" : ""}>${esc(m.name)} (${m.size_gb} GB)</option>`).join("")}</select></label>
-    <label class="check"><input type="checkbox" id="ai-think" ${st.think ? "checked" : ""}> Think harder (slower, more careful answers)</label>
-    <div class="row"><button id="ai-warm">Load it now</button><button class="ghost" id="ai-unload">Unload (free GPU memory)</button></div>`;
-  $("#ai-model", root).onchange = (e) => api("/api/core/settings", { set: { ai_model: e.target.value } }).then(() => toast("AI Mentor", "Model saved.", "good"));
-  $("#ai-think", root).onchange = (e) => api("/api/core/settings", { set: { ai_think: e.target.checked } });
-  $("#ai-warm", root).onclick = () => api("/api/ai/warm").then(() => toast("AI Mentor", "Loading the model in the background…"));
-  $("#ai-unload", root).onclick = () => api("/api/ai/unload").then(() => toast("AI Mentor", "Model unloaded."));
+  clearTimeout(drawAI.t);
+  if (busy || srv.state === "starting") drawAI.t = setTimeout(() => { if (document.body.contains(box)) drawAI(root); }, 1000);
 }
 
 boot().catch((e) => { document.body.innerHTML = `<pre style="padding:20px">${esc(e.stack || e.message)}</pre>`; });

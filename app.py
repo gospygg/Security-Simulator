@@ -21,7 +21,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlparse
 
-from core import ai, store
+from core import ai, localai, mentor, store
 import modes
 
 HOST = "127.0.0.1"
@@ -170,30 +170,71 @@ def route(path, body):
         webbrowser.open(url)
         return {"ok": True}
     if path == "/api/ai/status":
-        return {**ai.status(), "installed": bool(ai._ollama_exes()), "model": store.settings().get("ai_model", ""), "think": bool(store.settings().get("ai_think"))}
+        st = store.settings()
+        return {**ai.status(), "installed": bool(ai._ollama_exes()), "model": st.get("ai_model", ""), "think": bool(st.get("ai_think")),
+                "mentor": mentor.status(), "backend_choice": st.get("ai_backend", ""), "local": localai.info()}
+    if path == "/api/mentor/backend":
+        b = str(body.get("backend", ""))
+        if b not in ("builtin", "ollama", "offline"):
+            raise UserError("Unknown mentor.")
+        store.set_settings({"ai_backend": b})
+        if b == "builtin" and localai.ready():
+            threading.Thread(target=localai.start, daemon=True).start()
+        elif b != "builtin":
+            threading.Thread(target=localai.stop, daemon=True).start()
+            if b == "ollama":
+                threading.Thread(target=ai.ensure_running, kwargs={"log": lambda m: None}, daemon=True).start()
+        return {"ok": True}
+    if path == "/api/mentor/local":
+        return localai.info()
+    if path == "/api/mentor/download":
+        size = str(body.get("size", ""))
+        if size not in localai.MODELS:
+            raise UserError("Pick Light or Standard.")
+        if os.name != "nt":
+            raise UserError("The built-in mentor download is for Windows.")
+        return {"download": localai.download(size)}
+    if path == "/api/mentor/cancel_download":
+        localai.cancel_download()
+        return {"ok": True}
+    if path == "/api/mentor/remove":
+        return localai.remove(str(body.get("size", "")))
+    if path == "/api/mentor/size":
+        size = str(body.get("size", ""))
+        if size not in localai.MODELS or not localai.installed()["models"].get(size):
+            raise UserError("That size isn't downloaded.")
+        store.set_settings({"mentor_size": size})
+        localai.stop()
+        threading.Thread(target=localai.start, daemon=True).start()
+        return {"ok": True}
     if path == "/api/ai/history":
         m, _ = _mode(body)
         return {"history": store.mentor_history(m)}
+    if path == "/api/mentor/save_chat":
+        m, _ = _mode(body)
+        hist = store.mentor_history(m)
+        if not hist:
+            raise UserError("There's nothing in this chat yet.")
+        title = str(body.get("title") or "") or "Chat " + time.strftime("%Y-%m-%d %H:%M")
+        from core import library
+        return {"key": library.save_chat(m, title, hist), "title": title}
     if path == "/api/ai/clear":
         m, _ = _mode(body)
         store.mentor_save(m, [])
         return {"ok": True}
     if path == "/api/ai/ask":
         m, mod = _mode(body)
-        model = store.settings().get("ai_model") or ""
-        if not model:
-            raise UserError("Pick an AI model first (Settings ▸ AI Mentor).")
         hist = store.mentor_history(m)
         q = str(body.get("question", "")).strip()[:4000]
         if not q:
             raise UserError("Type a question first.")
         hist.append({"role": "user", "content": q})
         store.mentor_save(m, hist)
-        jid = ai.start(model, mod.persona(), mod.mentor_context(body.get("context") or {}), hist,
-                       think=bool(store.settings().get("ai_think")))
+        st = store.settings()
+        jid = mentor.start(m, mod.persona(), mod.mentor_context(body.get("context") or {}), hist, think=bool(st.get("ai_think")))
         return {"job": jid}
     if path == "/api/ai/poll":
-        r = ai.poll(str(body.get("job", "")))
+        r = mentor.poll(str(body.get("job", "")))
         if r["done"] and r["text"] and body.get("mode") in modes.MODES and not body.get("saved"):
             m = body["mode"]
             hist = store.mentor_history(m)
@@ -202,15 +243,20 @@ def route(path, body):
                 store.mentor_save(m, hist)
         return r
     if path == "/api/ai/cancel":
-        ai.cancel(str(body.get("job", "")))
+        mentor.cancel(str(body.get("job", "")))
         return {"ok": True}
     if path == "/api/ai/warm":
         model = store.settings().get("ai_model") or ""
-        if model:
+        if mentor.backend() == "builtin":
+            threading.Thread(target=localai.start, daemon=True).start()
+        elif model:
             threading.Thread(target=ai.warm, args=(model,), daemon=True).start()
         return {"ok": True}
     if path == "/api/ai/unload":
         model = store.settings().get("ai_model") or ""
+        if mentor.backend() == "builtin":
+            localai.stop()
+            return {"ok": True}
         return {"ok": ai.unload(model) if model else True}
 
     # ---- everything else belongs to exactly one mode
@@ -282,8 +328,12 @@ def watchdog():
 
 def shutdown_all():
     try:
+        localai.stop()
+    except Exception:
+        pass
+    try:
         model = store.settings().get("ai_model", "")
-        if model:
+        if model and mentor.backend() == "ollama":
             ai.unload(model)
     except Exception:
         pass
@@ -355,6 +405,13 @@ def selftest():
         except Exception:
             traceback.print_exc()
             fails += 1
+    print("== Mentor")
+    try:
+        from core import mentortest
+        fails += mentortest.run()
+    except Exception:
+        traceback.print_exc()
+        fails += 1
     print("== Manual")
     try:
         from core import manualcheck
@@ -395,7 +452,14 @@ def main():
             if not already_running():
                 break
             time.sleep(0.25)
-    if not ai.status()["running"]:
+    choice = store.settings().get("ai_backend", "")
+    if choice == "builtin" or (not choice and localai.ready()):
+        # The built-in mentor: load it in the background. The game opens straight away; the first answer waits for it if needed.
+        if localai.ready():
+            threading.Thread(target=localai.start, daemon=True).start()
+    elif choice == "offline" or (not choice and not ai._ollama_exes()):
+        pass                                    # no AI model: the offline guide answers, nothing to start
+    elif not ai.status()["running"]:
         # Ollama isn't up: start it in the background and show a loading screen until it answers.
         BOOT.update(state="starting", msg="Starting the AI mentor (Ollama)...")
 

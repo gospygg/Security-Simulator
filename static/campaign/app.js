@@ -1,7 +1,7 @@
 // Campaign mode - BRACKISH TIDE. Its own screens for everything: the campaign map, briefings, the beat workspaces
 // (desk_hd.js, desk_soc.js), debriefs and the case file. It only ever talks to /api/campaign/* and owns nothing outside #root -
 // other modes' free play, sessions and saves are never touched from here (the self test checks this).
-import { $, $$, esc, toast, modal, closeModal, confirmBox, mentorPanel, notesPanel, modeApi } from "/static/core.js";
+import { $, $$, esc, toast, modal, closeModal, confirmBox, mentorPanel, notesPanel, modeApi, ctxProvider } from "/static/core.js";
 import { drawHelpdesk } from "/static/campaign/desk_hd.js";
 import { drawSoc } from "/static/campaign/desk_soc.js";
 import { drawPacket } from "/static/campaign/desk_pkt.js";
@@ -14,6 +14,24 @@ const cp = modeApi("campaign");
 const S = { root: null, page: "home", hub: null, view: null, deb: null, drawer: localStorage.getItem("cp.drawer") || "mentor",
   drawerOpen: localStorage.getItem("cp.drawerOpen") === "1", objOpen: localStorage.getItem("cp.objOpen") !== "0" };
 const NAV = [["home", "🗺️", "Campaign map"], ["beat", "🎯", "Current beat"], ["case", "🗂️", "Case file"]];
+
+// Right-click on the campaign's own screens
+ctxProvider((t) => {
+  if (!t.closest(".cp") || !S.root?.contains(t)) return null;
+  const beat = t.closest(".cp-beat");
+  if (beat) {
+    const id = beat.dataset.b, st = [...beat.classList].find((c) => c.startsWith("st-"))?.slice(3);
+    if (st === "locked") return [{ label: "🔒 Locked - finish the beats before it first", disabled: true, run: () => {} }];
+    const out = [{ label: st === "done" ? "↻ Replay for practice" : "▶ Play this beat", run: () => beat.click() }];
+    if (st === "done") out.push({ label: "📄 Read its debrief", run: async () => { try { S.deb = await cp("debrief", { beat: id }); go("debrief"); } catch (e) { toast("Hmm", e.message, "warn"); } } });
+    return out;
+  }
+  const out = [];
+  if (S.page !== "home") out.push({ label: "🗺️ Campaign map", run: () => go("home") });
+  if (S.page !== "case") out.push({ label: "🗂️ Case file", run: () => go("case") });
+  if (S.view?.session && S.page !== "beat") out.push({ label: "🎯 Back to the beat", run: () => go("beat") });
+  return out;
+});
 
 export async function mount(root) {
   if (!document.getElementById("css-campaign")) {

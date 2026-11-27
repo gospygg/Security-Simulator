@@ -13,7 +13,11 @@ The file of learned knowledge that an AI program uses to write answers. Bigger m
 
 ### AI mentor
 aliases: mentor, mentors
-The coaching character in each mode, powered by an [[AI model]] on your PC. It sees what's on your screen and helps you reason through it without handing out answers. See [The AI mentor](#gs-mentor).
+The coaching character in each mode, answered by the [[Built-in AI]], by [[Ollama]] or by the [[Offline guide]] - all on your PC. It sees what's on your screen and teaches you the process step by step instead of handing out answers. See [The AI mentor](#gs-mentor).
+
+### Built-in AI
+aliases: built-in mentor, built in AI
+A small [[AI model]] the game downloads once into its own folder and runs with [[llama.cpp]], with no Ollama and no internet afterwards. See [The built-in AI](#gs-builtin-ai).
 
 ### Autopsy
 A free digital forensics program for examining disk images. The Digital Forensics mode imitates its layout and can open its evidence in the real Autopsy.
@@ -1093,3 +1097,21 @@ A short, factual statement issued early in an incident, before the full facts ar
 ### Out-of-band communication
 aliases: out-of-band
 Talking through channels separate from the systems under attack - phones, an outside messaging group - so the attacker can't read the response.
+
+### GGUF
+case: yes
+The file format of the AI models that [[llama.cpp]] and Ollama run. The built-in AI's model is one `.gguf` file in `apps\mentor\models`.
+
+### llama.cpp
+A free, open-source program that runs AI models on an ordinary PC, using the graphics card if it can and the processor if not. The [[Built-in AI]] uses its `llama-server`.
+
+### Mentor library
+aliases: library, shelves, shelf
+The mentor's shelves in each mode's notes: Notes, Saved chats, Scripts, Formulas & queries, and Processes & checklists. See [Saving to your notes](#gs-mentor-library).
+
+### Offline guide
+The mentor that answers when no AI model is installed: built-in rules plus the game's manual, glossary and lessons. It walks you through tasks step by step and runs the library commands, but can't hold an open conversation. See [Who answers](#gs-mentor-brains).
+
+### Qwen3
+case: yes
+A family of free, open AI models (Apache 2.0 licence). The built-in AI uses Qwen3 4B (Standard) or Qwen3 1.7B (Light).

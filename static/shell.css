@@ -113,6 +113,8 @@ blockquote { margin: 8px 0; padding: 6px 12px; border-left: 3px solid var(--acce
 /* ---------- shared: mentor + notes panels ---------- */
 .mentor { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .mentor-bar { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+.mentor-bar .mn-model { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mentor-bar .mini { white-space: nowrap; }
 .mentor-log { flex: 1; overflow: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
 .msg { padding: 8px 11px; border-radius: 10px; max-width: 95%; font-size: 13.5px; }
 .msg p:last-child { margin: 0; }
@@ -146,3 +148,42 @@ blockquote { margin: 8px 0; padding: 6px 12px; border-left: 3px solid var(--acce
 .st-reset { display: grid; grid-template-columns: 190px 1fr auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); }
 .st-reset:last-child { border-bottom: 0; }
 .st-rx { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+/* themes */
+.th-rows { display: flex; flex-direction: column; gap: 4px; }
+.th-row { display: grid; grid-template-columns: 230px auto 1fr auto; gap: 12px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--border); }
+.th-row:last-child { border-bottom: 0; }
+.th-row select { min-width: 200px; }
+.th-sw { display: inline-flex; border-radius: 6px; overflow: hidden; border: 1px solid var(--border); }
+.th-sw i { width: 16px; height: 22px; display: block; }
+.th-edit { display: grid; grid-template-columns: 240px 1fr; gap: 18px; margin: 12px 0; }
+.th-picks { display: flex; flex-direction: column; gap: 6px; }
+.th-picks label { display: flex; gap: 10px; align-items: center; }
+.th-picks input[type=color] { width: 44px; height: 28px; padding: 0; border: 1px solid var(--border); border-radius: 6px; background: none; cursor: pointer; }
+.th-start { display: flex; gap: 10px; align-items: center; }
+.th-demo { border: 1px solid; border-radius: 12px; padding: 16px; height: 100%; }
+.th-demo-card { border: 1px solid; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.th-demo-row { padding: 6px 10px; border-radius: 6px; }
+.th-demo button { padding: 6px 12px; border-radius: 8px; font: inherit; }
+/* settings: the theme preview on the right */
+.settings-wrap { display: grid; grid-template-columns: minmax(0, 820px) minmax(320px, 1fr); gap: 20px; align-items: start; }
+.settings-wrap .settings section { max-width: none; }
+.st-preview { position: sticky; top: 16px; margin-top: 52px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+.stp-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
+.stp-frame { position: relative; width: 100%; overflow: hidden; border-radius: 8px; border: 1px solid var(--border); background: #000; }
+.stp-frame iframe { position: absolute; left: 0; top: 0; width: 1600px; height: 940px; border: 0; transform-origin: 0 0; pointer-events: none; }
+.stp-shield { position: absolute; inset: 0; }
+.th-name { background: none; border: 0; padding: 4px 6px; margin-left: -6px; text-align: left; color: inherit; font: inherit; cursor: pointer; border-radius: 6px; }
+.th-name:hover { background: var(--hover); color: var(--accent); }
+.th-row.on .th-name { color: var(--accent); font-weight: 600; }
+@media (max-width: 1250px) { .settings-wrap { grid-template-columns: 1fr; } .st-preview { position: static; margin-top: 0; } }
+/* inside the preview, the game is only for looking at */
+html.ss-preview, html.ss-preview body { overflow: hidden; }
+.mt-who { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.mt-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-top: 10px; background: var(--panel2); }
+.mt-card h3 { margin: 2px 0 6px; font-size: 15px; }
+.mt-size { display: flex; justify-content: space-between; gap: 14px; align-items: center; padding: 8px 0; border-top: 1px solid var(--border); }
+.mt-size.rec b { color: var(--accent); }
+.mt-btns { display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+.mt-dl { margin-top: 8px; } .mt-dl.bad { color: var(--bad); }
+.mt-bar { height: 8px; border-radius: 6px; background: var(--panel3); overflow: hidden; margin-bottom: 4px; }
+.mt-bar i { display: block; height: 100%; background: var(--accent); transition: width .4s; }
