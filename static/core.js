@@ -193,6 +193,54 @@ export function mentorPanel(root, mode, getContext, opts = {}) {
   return { ask, reload: load };
 }
 
+// ---------------- finished missions: clicking one offers "Review last run" or "Play again"
+const fmtWhen = (t) => new Date(t * 1000).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+export async function doneMission(mode, key, title, replay) {
+  let run = null;
+  try { run = (await api("/api/core/run", { mode, id: key })).run; } catch (e) { /* no review available */ }
+  const b = modal(`<div class="cf"><h2>✅ ${esc(title || "Mission complete")}</h2>
+    <p>${run ? `You finished this on ${esc(fmtWhen(run.t))}. Review how that run went, or play it again from the start.`
+      : "You've finished this one. Its run was finished before reviews were kept, so there's nothing to review yet - play it again and the next run is saved."}</p>
+    <div class="row end"><button class="ghost" id="dm-x">Cancel</button>${run ? `<button id="dm-rev">📄 Review last run</button>` : ""}<button class="primary" id="dm-play">↻ Play again</button></div></div>`);
+  $("#dm-x", b).onclick = closeModal;
+  $("#dm-play", b).onclick = () => { closeModal(); replay(); };
+  if (run) $("#dm-rev", b).onclick = () => showRun(run, title, replay);
+}
+
+export function showRun(run, title, replay) {
+  const r = run.result || {};
+  const score = r.score != null ? `${r.score}/100` : r.pct != null ? `${r.pct}%` : "";
+  const stars = r.stars ? "★".repeat(r.stars) + "☆".repeat(Math.max(0, 3 - r.stars)) : "";
+  const rev = (r.review || []).map((q) => `<div class="rr-q ${q.ok ? "ok" : "no"}"><div><b>${q.ok ? "✅" : "❌"} ${esc(q.q)}</b></div>
+      ${q.given != null && q.given !== "" ? `<div class="small">Your answer: <span class="mono">${esc(Array.isArray(q.given) ? q.given.join(", ") : String(q.given))}</span></div>` : ""}
+      <div class="small">Answer: <span class="mono">${esc(String(q.answer ?? ""))}</span>${q.filter ? ` · filter <span class="mono">${esc(q.filter)}</span>` : ""}</div>
+      ${q.explain ? `<div class="muted small">${esc(q.explain)}</div>` : ""}</div>`).join("");
+  const b = modal(`<div class="rr"><div class="muted">Last run · ${esc(fmtWhen(run.t))}</div><h2>${esc(r.title || title || "Mission")}</h2>
+    <div class="rr-kpis">${stars ? `<span class="rr-stars">${stars}</span>` : ""}${score ? `<b>${esc(score)}</b>` : ""}${r.grade ? `<b>Grade ${esc(r.grade)}</b>` : ""}</div>
+    ${r.debrief ? `<div class="why">${md(String(r.debrief))}</div>` : ""}
+    ${rev ? `<h3>Questions</h3>${rev}` : ""}
+    ${r.aar ? `<h3>After-action report</h3><div class="md">${md(String(r.aar))}</div>` : ""}
+    ${(run.items || []).length ? `<h3>Objectives</h3><div class="md rr-items">${run.items.map((x) => md(x)).join("")}</div>` : ""}
+    <div class="row end"><button class="ghost" id="rr-x">Close</button>${replay ? `<button class="primary" id="rr-play">↻ Play again</button>` : ""}</div></div>`, { wide: true });
+  $("#rr-x", b).onclick = closeModal;
+  if (replay) $("#rr-play", b).onclick = () => { closeModal(); replay(); };
+}
+
+// ---------------- "Back to the mission": while a mission is running, reading pages (Learn, guides, library...) get a button that goes
+// straight back to the work. It floats at the bottom right of the page area, so it's there wherever you stop reading.
+export function missionBack(pageEl, label, run) {
+  const host = pageEl?.parentElement;
+  if (!host) return;
+  host.querySelectorAll(":scope > .mret").forEach((x) => x.remove());
+  if (!label) return;
+  host.classList.add("mret-host");
+  const d = document.createElement("div");
+  d.className = "mret";
+  d.innerHTML = `<button class="primary" title="Go back to what you were working on">↩ ${esc(label)}</button>`;
+  d.firstChild.onclick = run;
+  host.appendChild(d);
+}
+
 // ---------------- real tools: before anything that needs the real Wireshark or Autopsy, check it's there - and if it isn't, say so and
 // point at the manual's install steps. Resolves true when the tool was found (or the player chose to carry on anyway).
 const TOOL_INFO = {

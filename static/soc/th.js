@@ -1,6 +1,6 @@
 // SOC mode - Threat Intel & Hunting: ATT&CK mapping, IOC pivoting, hypothesis-driven hunts, detection rules and YARA.
 // Lives inside the SOC tab only. All calls go to the SOC API as th_<action>.
-import { $, $$, esc, toast, modal, closeModal, confirmBox, md } from "/static/core.js";
+import { $, $$, esc, toast, modal, closeModal, confirmBox, md, missionBack, doneMission } from "/static/core.js";
 import { S, soc, nav } from "./ctx.js";
 
 const th = (a, b = {}) => soc("th_" + a, b);
@@ -41,6 +41,8 @@ export async function draw(el, arg) {
     console.error(e);
     page.innerHTML = `<div class="pad"><p class="bad">${esc(e.message)}</p></div>`;
   }
+  const _s = T.view.session;
+  missionBack(page, _s && ["learn", "attack"].includes(T.tab) ? (_s.kind === "story" ? "Back to the mission" : "Back to work") : null, () => { T.tab = "work"; draw(el); });
 }
 
 // =================================================================== HOME
@@ -79,7 +81,7 @@ async function drawHome(el) {
           <div class="kpi"><b>${st.questions ? Math.round(100 * st.correct / st.questions) : 0}%</b><span>Answers right</span></div></div></div>
       </div></div></div>`;
   $("#th-resume", el)?.addEventListener("click", () => { T.tab = "work"; draw(T.el); });
-  $$(".mis", el).forEach((b) => b.onclick = () => start({ kind: "story", id: b.dataset.mid }));
+  $$(".mis", el).forEach((b) => b.onclick = () => b.classList.contains("done") ? doneMission("soc", "th:" + b.dataset.mid, b.querySelector("b, .mt, .t")?.textContent || b.textContent.trim().split("\n")[0], () => start({ kind: "story", id: b.dataset.mid })) : start({ kind: "story", id: b.dataset.mid }));
   $("#th-free", el).onclick = () => start({ kind: "free" });
   $$(".th-tier", el).forEach((b) => b.onclick = async () => {
     if (!(await confirmBox(`Start Challenge tier ${b.dataset.tier}? The clock starts straight away.`, "Start"))) return;

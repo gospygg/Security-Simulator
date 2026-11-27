@@ -132,6 +132,8 @@ def route(path, body):
         lock = getattr(mod, "_lock", None) or threading.RLock()
         with lock:
             store.reset(m)
+            from core import review
+            review.clear(m)                          # finished-mission reviews are progress too
             if hasattr(mod, "_data"):                # the mode keeps its save in memory - drop it, or the next save writes the old progress back
                 mod._data = None
         return {"ok": True}
@@ -163,6 +165,10 @@ def route(path, body):
     if path == "/api/ai/start":
         ok = ai.ensure_running(wait=25)
         return {**ai.status(), "installed": bool(ai._ollama_exes()), "started": ok}
+    if path == "/api/core/run":                     # the last run of a finished story mission, for "Review last run"
+        m, _ = _mode(body)
+        from core import review
+        return {"run": review.get(m, str(body.get("id", "")))}
     if path == "/api/core/realtools":
         from core import realtools
         return {"wireshark": realtools.wireshark(), "autopsy": realtools.autopsy(), "windows": os.name == "nt"}
@@ -401,6 +407,8 @@ def open_window(url, on_close=None):
 # ================================================================ self test
 def selftest():
     print("Security Simulator self test\n")
+    from core import review
+    review.DISABLED = True
     fails = 0
     for m, mod in modes.MODES.items():
         print(f"== {mod.META['name']}")

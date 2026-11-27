@@ -525,6 +525,20 @@ def finish(st, forced=False):
     return res
 
 
+# Keep each story run for "Review last run" (core/review.py) - wraps the finish above without changing it.
+_finish_raw = finish
+
+
+def finish(st, forced=False):
+    import copy
+    from core import review
+    s = copy.deepcopy(st.get("session"))
+    r = _finish_raw(st, forced)
+    if s and s.get("kind") == "story":
+        review.save("soc", "th:" + s["ref"], r, s)
+    return r
+
+
 def start(st, body):
     cur = st.get("session")
     if cur and cur["kind"] == "challenge" and not body.get("force"):

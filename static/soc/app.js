@@ -1,5 +1,5 @@
 // SOC Analyst mode - frame, navigation, home hub and the live tick. Mounted by the shell; owns nothing outside #root.
-import { $, $$, esc, toast, modal, closeModal, confirmBox } from "/static/core.js";
+import { $, $$, esc, toast, modal, closeModal, confirmBox, missionBack, doneMission } from "/static/core.js";
 import { S, soc, refreshSession } from "./ctx.js";
 import * as siem from "./siem.js";
 import * as learn from "./learn.js";
@@ -80,6 +80,10 @@ export async function go(page, arg = null) {
     console.error(e);
     el.innerHTML = `<div class="pad"><h2>Something went wrong</h2><p class="bad">${esc(e.message)}</p></div>`;
   }
+  const LEARN_PAGES = new Set(["learn", "playbooks", "decoder", "detections"]);
+  if (!LEARN_PAGES.has(page) && page !== "home") S.lastWork = page;
+  const _s = S.sess?.session;
+  missionBack(el, _s && LEARN_PAGES.has(page) ? (_s.kind === "story" ? "Back to the mission" : "Back to work") : null, () => go(S.lastWork || "incidents"));
 }
 
 export function drawCtx() {
@@ -214,7 +218,7 @@ async function drawHome(el) {
       </div></div></div>`;
   const resume = $("#sh-resume", el);
   if (resume) resume.onclick = () => go(s.kind === "story" ? "incidents" : "incidents");
-  $$(".mis", el).forEach((b) => b.onclick = () => startMission(b.dataset.mid));
+  $$(".mis", el).forEach((b) => b.onclick = () => b.classList.contains("done") ? doneMission("soc", b.dataset.mid, b.querySelector("b, .mt, .t")?.textContent || b.textContent.trim().split("\n")[0], () => startMission(b.dataset.mid)) : startMission(b.dataset.mid));
   $("#sh-free", el).onclick = async () => {
     if (s?.kind === "free") return go("incidents");
     if (s && !(await confirmBox(`Leave "${s.title}" and start a Free Roam shift?`, "Start shift"))) return;

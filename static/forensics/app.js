@@ -1,6 +1,6 @@
 // Digital Forensics mode - an Autopsy-style workspace, cases (story / free roam / challenge), learning, drills and the
 // bridge to the real Autopsy. Owns nothing outside #root.
-import { $, $$, esc, toast, modal, closeModal, confirmBox, md, mentorPanel, notesPanel, modeApi, api, needTool } from "/static/core.js";
+import { $, $$, esc, toast, modal, closeModal, confirmBox, md, mentorPanel, notesPanel, modeApi, api, needTool, missionBack, doneMission } from "/static/core.js";
 
 const fx = modeApi("forensics");
 const S = { page: "home", view: null, drawer: localStorage.getItem("fx.drawer") || "qs", drawerOpen: localStorage.getItem("fx.drawerOpen") !== "0",
@@ -52,6 +52,10 @@ async function go(page, arg) {
   el.innerHTML = `<div class="loading">Loading…</div>`;
   try { await ({ home: drawHome, case: drawCase, learn: drawLearn, drills: drawDrills, tools: drawTools })[page](el, arg); }
   catch (e) { console.error(e); el.innerHTML = `<div class="pad"><p class="bad">${esc(e.message)}</p></div>`; }
+  const LEARN_PAGES = new Set(["learn", "drills"]);
+  if (!LEARN_PAGES.has(page) && page !== "home") S.lastWork = page;
+  const _s = S.view?.session;
+  missionBack(el, _s && LEARN_PAGES.has(page) ? (_s.kind === "story" ? "Back to the mission" : "Back to work") : null, () => go("case"));
 }
 
 // =================================================================== context bar + drawer
@@ -149,7 +153,7 @@ async function drawHome(el) {
           <input type="file" id="fh-file" accept=".dd,.img,.raw,.001,.bin"></div>
       </div></div></div>`;
   $("#fh-resume", el)?.addEventListener("click", () => go("case"));
-  $$(".mis", el).forEach((b) => b.onclick = () => start({ kind: "story", id: b.dataset.mid, real: $("#fh-real", el).checked }));
+  $$(".mis", el).forEach((b) => b.onclick = () => b.classList.contains("done") ? doneMission("forensics", b.dataset.mid, b.querySelector("b, .mt, .t")?.textContent || b.textContent.trim().split("\n")[0], () => start({ kind: "story", id: b.dataset.mid, real: $("#fh-real", el).checked })) : start({ kind: "story", id: b.dataset.mid, real: $("#fh-real", el).checked }));
   $("#fh-free", el).onclick = () => start({ kind: "free", real: $("#fh-freereal", el).checked });
   $$(".tier", el).forEach((b) => b.onclick = async () => { if (await confirmBox(`Start Challenge tier ${b.dataset.tier}? The clock starts now.`, "Start")) start({ kind: "challenge", tier: +b.dataset.tier }); });
   $("#fh-file", el).onchange = (e) => upload(e.target.files[0]);

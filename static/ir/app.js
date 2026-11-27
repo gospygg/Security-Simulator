@@ -1,6 +1,6 @@
 // Incident Response mode - tabletop exercises: a war room with injects, one-shot decisions, incident metrics, a systems board,
 // the incident log and an after-action report at the end. Owns nothing outside #root.
-import { $, $$, esc, toast, modal, closeModal, confirmBox, md, mentorPanel, notesPanel, modeApi } from "/static/core.js";
+import { $, $$, esc, toast, modal, closeModal, confirmBox, md, mentorPanel, notesPanel, modeApi, missionBack, doneMission } from "/static/core.js";
 
 const ir = modeApi("ir");
 const S = { page: "home", view: null, root: null, drawer: localStorage.getItem("ir.drawer") || "mentor", drawerOpen: localStorage.getItem("ir.drawerOpen") !== "0",
@@ -55,6 +55,10 @@ async function go(page) {
     el.innerHTML = `<div class="pad"><p class="bad">${esc(e.message)}</p></div>`;
   }
   drawCtx();
+  const LEARN_PAGES = new Set(["learn", "drills"]);
+  if (!LEARN_PAGES.has(page) && page !== "home") S.lastWork = page;
+  const _s = S.view?.session;
+  missionBack(el, _s && LEARN_PAGES.has(page) ? (_s.kind === "story" ? "Back to the mission" : "Back to work") : null, () => go("room"));
 }
 
 function drawCtx() {
@@ -124,7 +128,7 @@ async function drawHome(el) {
           <div class="kpi"><b>${st.hints}</b><span>Tips used</span></div><div class="kpi"><b>${st.timeouts}</b><span>Timed out</span></div></div></div>
       </div></div></div>`;
   $("#ih-resume", el)?.addEventListener("click", () => go("room"));
-  $$(".ex", el).forEach((b) => b.onclick = () => start({ kind: "story", id: b.dataset.mid }));
+  $$(".ex", el).forEach((b) => b.onclick = () => b.classList.contains("done") ? doneMission("ir", b.dataset.mid, b.querySelector("b, .mt, .t")?.textContent || b.textContent.trim().split("\n")[0], () => start({ kind: "story", id: b.dataset.mid })) : start({ kind: "story", id: b.dataset.mid }));
   $("#ih-free", el).onclick = () => start({ kind: "free" });
   $$(".ir-tier", el).forEach((b) => b.onclick = async () => {
     if (!(await confirmBox(`Start Challenge tier ${b.dataset.tier}? Both clocks start as soon as you read the first briefing.`, "Start"))) return;

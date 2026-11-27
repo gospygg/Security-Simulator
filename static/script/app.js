@@ -1,5 +1,5 @@
 // Script Lab mode - frame, navigation, home hub, drawer (mentor + notes) and settings. Owns nothing outside #root.
-import { $, $$, esc, toast, modal, closeModal, confirmBox, mentorPanel, notesPanel } from "/static/core.js";
+import { $, $$, esc, toast, modal, closeModal, confirmBox, mentorPanel, notesPanel, missionBack, doneMission } from "/static/core.js";
 import { S, lab, LANGS, refreshSession, stars, nav } from "./ctx.js";
 import * as work from "./work.js";
 import * as lrn from "./learn.js";
@@ -68,6 +68,10 @@ export async function go(page, arg = null) {
     console.error(e);
     el.innerHTML = `<div class="pad"><h2>Something went wrong</h2><p class="bad">${esc(e.message)}</p></div>`;
   }
+  const LEARN_PAGES = new Set(["course", "guides", "cheats"]);
+  if (!LEARN_PAGES.has(page) && page !== "home") S.lastWork = page;
+  const _s = S.sess?.session;
+  missionBack(el, _s && LEARN_PAGES.has(page) ? (_s.kind === "story" ? "Back to the mission" : "Back to work") : null, () => go("work"));
 }
 
 // ------------------------------------------------------------------ top context bar
@@ -211,7 +215,7 @@ async function drawHome(el) {
   $("#lh-set", el)?.addEventListener("click", (e) => { e.preventDefault(); go("settings"); });
   $("#lh-resume", el)?.addEventListener("click", () => go("work"));
   $$("[data-lang]", el).forEach((b) => b.onclick = async () => { await lab("tools_set", { lang: b.dataset.lang }); drawHome(el); });
-  $$(".mis", el).forEach((b) => b.onclick = () => startMission(b.dataset.mid));
+  $$(".mis", el).forEach((b) => b.onclick = () => b.classList.contains("done") ? doneMission("script", b.dataset.mid, b.querySelector("b, .mt, .t")?.textContent || b.textContent.trim().split("\n")[0], () => startMission(b.dataset.mid)) : startMission(b.dataset.mid));
   $("#lh-free", el).onclick = async () => {
     if (s?.kind === "free") return go("work");
     if (s && !(await confirmBox(`Leave "${s.title}" and start Free Roam?`, "Start"))) return;

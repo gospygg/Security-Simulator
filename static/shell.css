@@ -208,3 +208,13 @@ html.ss-preview, html.ss-preview body { overflow: hidden; }
 .mt-oll { margin-left: 10px; }
 .mt-card > summary { cursor: pointer; padding: 2px 0; }
 details.mt-card[open] > summary { margin-bottom: 6px; }
+.mret-host { position: relative; }
+.mret { position: absolute; right: 22px; bottom: 18px; z-index: 6; }
+.mret button { box-shadow: 0 6px 18px rgba(0, 0, 0, .45); }
+.rr { max-height: 80vh; overflow: auto; padding-right: 6px; }
+.rr h3 { margin: 16px 0 6px; }
+.rr-kpis { display: flex; gap: 14px; align-items: center; margin: 4px 0 10px; font-size: 18px; }
+.rr-stars { color: var(--warn); letter-spacing: 2px; }
+.rr-q { border-left: 3px solid var(--border); padding: 6px 10px; margin: 6px 0; background: var(--panel2); border-radius: 0 6px 6px 0; }
+.rr-q.ok { border-left-color: var(--good); } .rr-q.no { border-left-color: var(--bad); }
+.rr-items h3 { font-size: 14px; margin-top: 14px; }

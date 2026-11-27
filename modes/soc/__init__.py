@@ -181,6 +181,19 @@ def story_finish():
     return {"score": sm["score"], "stars": stars, "xp": xp, "first": first, "debrief": m["debrief"], "next": nxt, "title": m["title"]}
 
 
+# Keep this run for "Review last run" (core/review.py) - wraps the finish above without changing it.
+_story_finish_raw = story_finish
+
+
+def story_finish():
+    import copy
+    from core import review
+    s = copy.deepcopy(_sess())
+    r = _story_finish_raw()
+    review.save("soc", s["ref"], r, s)
+    return r
+
+
 # ============================================================================== triage hook (all session kinds)
 def do_triage(body):
     d = _load()

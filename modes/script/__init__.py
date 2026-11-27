@@ -381,6 +381,19 @@ def story_finish():
             "next": ids[i + 1] if i + 1 < len(ids) else None, "chapter_done": (i + 1 == len(ids) or story.MISSIONS[i + 1]["chapter"] != m["chapter"])}
 
 
+# Keep this run for "Review last run" (core/review.py) - wraps the finish above without changing it.
+_story_finish_raw = story_finish
+
+
+def story_finish():
+    import copy
+    from core import review
+    s = copy.deepcopy(_sess())
+    r = _story_finish_raw()
+    review.save("script", s["ref"], r, s)
+    return r
+
+
 # ---------------------------------------------------------------- Free Roam
 def _free_job(d, langs):
     r = d["free"]["rating"]

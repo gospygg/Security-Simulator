@@ -1,6 +1,6 @@
 // SOC mode - Packet Lab: a Wireshark-style analyzer, its story / free roam / challenge, learning, drills,
 // and the bridge to the real Wireshark (open a capture, live loopback capture). Lives inside the SOC tab only.
-import { $, $$, esc, toast, modal, closeModal, confirmBox, md, debounce, api, needTool } from "/static/core.js";
+import { $, $$, esc, toast, modal, closeModal, confirmBox, md, debounce, api, needTool, missionBack, doneMission } from "/static/core.js";
 import { S, soc } from "./ctx.js";
 
 const pk = (a, b = {}) => soc("pk_" + a, b);
@@ -48,6 +48,8 @@ export async function draw(el, arg) {
     console.error(e);
     page.innerHTML = `<div class="pad"><p class="bad">${esc(e.message)}</p></div>`;
   }
+  const _s = P.view.session;
+  missionBack(page, _s && ["learn"].includes(P.tab) ? (_s.kind === "story" ? "Back to the mission" : "Back to work") : null, () => { P.tab = "work"; draw(el); });
 }
 
 function fillDatalist() {
@@ -92,7 +94,7 @@ async function drawHome(el) {
           <div class="muted small mono">${esc(h.tools.wireshark)}</div><button class="ghost mini" id="pk-totools">Real tools settings</button></div>
       </div></div></div>`;
   $("#pk-resume", el)?.addEventListener("click", () => { P.tab = "work"; draw(P.el); });
-  $$(".mis", el).forEach((b) => b.onclick = () => start({ kind: "story", id: b.dataset.mid, real: $("#pk-realstart", el).checked }));
+  $$(".mis", el).forEach((b) => b.onclick = () => b.classList.contains("done") ? doneMission("soc", "pk:" + b.dataset.mid, b.querySelector("b, .mt, .t")?.textContent || b.textContent.trim().split("\n")[0], () => start({ kind: "story", id: b.dataset.mid, real: $("#pk-realstart", el).checked })) : start({ kind: "story", id: b.dataset.mid, real: $("#pk-realstart", el).checked }));
   $("#pk-free", el).onclick = () => start({ kind: "free", real: $("#pk-freereal", el).checked });
   $$(".tier", el).forEach((b) => b.onclick = async () => {
     if (!(await confirmBox(`Start Challenge tier ${b.dataset.tier}? The clock starts straight away.`, "Start"))) return;

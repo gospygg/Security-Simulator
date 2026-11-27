@@ -214,6 +214,13 @@ Each mode has its own layout, but they share the same building blocks. Once you 
 
 **Story** is a series of missions that goes from complete beginner to expert. Missions are grouped into chapters and unlock in order: finish one to open the next. Each mission starts with a briefing from a character, teaches what you need, and ends with a debrief. Most modes score missions with **stars** (one to three), and you can replay a finished mission to improve your score.
 
+Clicking a mission you've already finished asks what you want to do:
+
+- **📄 Review last run** shows how your last run went without playing it again: the score and stars, the debrief, and every objective or question with how you did, the right answer and why (plus your answers, the ticket reviews or the after-action report, where the mode keeps them). Only the latest run of each mission is kept, and resetting the mode clears them.
+- **↻ Play again** starts the mission from the beginning.
+
+While a mission is running, the reading pages - Learn, the library, guides, cheat sheets and drills - show a **↩ Back to the mission** button at the bottom right. It takes you straight back to where you were working, so you can stop to read a lesson the briefing recommends and carry on.
+
 ### Free Roam
 
 **Free Roam** gives you endless randomly generated work: new alerts, tickets, cases or exercises every time. It has no timer. It keeps a **rating** that goes up when you do well and down when you struggle, and it picks harder work as your rating rises.

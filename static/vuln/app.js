@@ -1,5 +1,5 @@
 // Vuln Management mode - frame, navigation, home hub, drawer (tasks / mentor / notes). Owns nothing outside #root.
-import { $, $$, esc, toast, modal, closeModal, confirmBox, mentorPanel, notesPanel } from "/static/core.js";
+import { $, $$, esc, toast, modal, closeModal, confirmBox, mentorPanel, notesPanel, missionBack, doneMission } from "/static/core.js";
 import { S, vm, refreshSession, stars, mmss } from "./ctx.js";
 import * as tasks from "./tasks.js";
 import * as P from "./program.js";
@@ -58,6 +58,10 @@ export async function go(page, arg = null) {
   el.innerHTML = `<div class="loading">Loading…</div>`;
   try { await PAGES[page](el, arg); }
   catch (e) { console.error(e); el.innerHTML = `<div class="pad"><h2>Something went wrong</h2><p class="bad">${esc(e.message)}</p></div>`; }
+  const LEARN_PAGES = new Set(["library", "guides", "vulndb", "drills"]);
+  if (!LEARN_PAGES.has(page) && page !== "home") S.lastWork = page;
+  const _s = S.sess?.session;
+  missionBack(el, _s && LEARN_PAGES.has(page) ? (_s.kind === "story" ? "Back to the mission" : "Back to work") : null, () => go(S.lastWork || "tasks"));
 }
 
 export function drawCtx() {
@@ -195,7 +199,7 @@ async function drawHome(el) {
           <div class="row wrap"><button id="vh-lib">Library</button><button id="vh-drills">Drills & calculator</button><button id="vh-ref">Vuln reference</button></div></div>
       </div></div></div>`;
   $("#vh-resume", el)?.addEventListener("click", () => go("tasks"));
-  $$(".mis", el).forEach((b) => b.onclick = () => startMission(b.dataset.mid));
+  $$(".mis", el).forEach((b) => b.onclick = () => b.classList.contains("done") ? doneMission("vuln", b.dataset.mid, b.querySelector("b, .mt, .t")?.textContent || b.textContent.trim().split("\n")[0], () => startMission(b.dataset.mid)) : startMission(b.dataset.mid));
   const switchTo = async (msg) => !s || await confirmBox(`Leave "${s.title}" ${msg}?`, "Yes");
   $("#vh-free", el).onclick = async () => {
     if (s?.kind === "free") return go("tasks");
