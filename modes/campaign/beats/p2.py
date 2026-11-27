@@ -14,7 +14,7 @@ REPORT = [F_text("ip", "Attacker's source IP", "x.x.x.x"),
           F_checks("did", "What did the attacker do in Rosa's account? (Select all that apply)", P.DID),
           F_text("rule", "Name of the inbox rule", "exactly as it appears"), F_text("fwd", "Where the rule forwards mail", "address"),
           F_checks("targeted", "Which other users did the attacker push MFA prompts to? (Select all that apply)",
-                   [(u, f"{u} - {n}, {dp}") for u, n, dp in P.USERS if u != "rdelgado"], cols=2),
+                   [(u, f"{u} - {n}") for u, n, _dp in P.USERS if u != "rdelgado"], cols=2),
           F_select("actor", "Who is behind it?", P.ACTORS), F_select("disp", "Disposition", P.DISPOSITIONS), F_select("sev", "Severity", P.SEVERITIES),
           F_select("tech", "MITRE ATT&CK technique for this alert", P.TECHNIQUES),
           F_area("summary", "Case summary - for Nadia, in a few sentences", "What happened, what the attacker did, who's behind it, what you did.")]

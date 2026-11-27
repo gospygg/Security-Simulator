@@ -7,6 +7,8 @@ import { drawSoc } from "/static/campaign/desk_soc.js";
 import { drawPacket } from "/static/campaign/desk_pkt.js";
 import { drawScript } from "/static/campaign/desk_script.js";
 import { drawForm } from "/static/campaign/desk_form.js";
+import { drawTabs } from "/static/campaign/desk_tabs.js";
+import { drawTabletop } from "/static/campaign/desk_tt.js";
 
 const cp = modeApi("campaign");
 const S = { root: null, page: "home", hub: null, view: null, deb: null, drawer: localStorage.getItem("cp.drawer") || "mentor",
@@ -62,7 +64,7 @@ function drawCtx() {
   if (!el) return;
   const s = S.view?.session;
   el.innerHTML = s ? `<span class="cp-act">${esc(s.meta.act)}</span><b>${s.meta.n}. ${esc(s.meta.title)}</b><span class="muted small">${esc(s.meta.where)} · ${esc(s.meta.clock)}</span>
-      ${s.replay ? `<span class="cp-tag">REPLAY - practice only</span>` : ""}<span class="grow"></span>
+      ${s.replay ? `<span class="cp-tag">REPLAY - practice only</span>` : s.meta.branches ? `<span class="cp-tag warn" title="What you do in this beat changes later beats">🌊 CHANGES THE STORY</span>` : ""}<span class="grow"></span>
       ${S.page !== "beat" ? `<button class="primary mini" id="cx-back">Back to the beat</button>` : ""}
       ${S.page === "beat" && s.seen_brief ? `<button class="ghost mini" id="cx-obj">${S.objOpen ? "Hide" : "Show"} objectives</button>` : ""}
       <button class="ghost mini" id="cx-dr">${S.drawerOpen ? "Hide" : "Show"} Nadia & notes</button>`
@@ -98,7 +100,7 @@ async function drawHome(el) {
       <p class="muted">A financially motivated group is working its way along the Gulf Coast's freight companies. Kestrel is next. Follow them from the first
       buzzing phone to the final report - on the service desk, in the SOC, and beyond. What you do in one beat changes what happens in the next.</p></div>
       <div class="cp-hero-side"><div class="cp-prog"><b>${h.done}</b> / ${h.total} beats<span class="muted small">${h.xp} XP</span></div>
-        ${cur ? `<button class="primary" id="hm-cont">▶ Continue: ${esc(cur.title)}</button>` : h.next ? `<button class="primary" id="hm-next">▶ ${h.done ? "Next beat" : "Start the campaign"}</button>` : ""}
+        ${cur ? `<button class="primary" id="hm-cont">▶ Continue: ${esc(cur.title)}</button>` : h.next ? `<button class="primary" id="hm-next">▶ ${h.done ? "Next beat" : "Start the campaign"}</button>` : h.done === h.total ? `<span class="cp-tag ok" id="hm-done">🏁 CAMPAIGN COMPLETE</span>` : ""}
         <button class="ghost" id="hm-case">🗂️ Case file <span class="cp-pill">${h.case.pins}</span></button></div></div>
     <div class="cp-acts">${h.acts.map((a) => `<div class="cp-actc ${a.soon ? "soon" : ""}">
       <div class="cp-acth"><span class="cp-actn">${esc(a.title)}</span><b>${esc(a.name)}</b>${a.soon ? `<span class="cp-tag">Coming soon</span>` : ""}</div>
@@ -153,7 +155,8 @@ async function drawBeat(el) {
       <div class="cp-meta"><span>📍 ${esc(m.where)}</span><span>🕖 ${esc(m.clock)}</span><span>👤 ${esc(m.role)}</span><span>✉️ ${esc(m.from)}</span></div>
       <p class="cp-story">${esc(m.brief)}</p>
       <div class="label">Your objectives</div><ol class="cp-objl">${m.objectives.map((o) => `<li>${esc(o)}</li>`).join("")}</ol>
-      ${s.replay ? `<p class="muted small">This is a replay: it's practice. The story keeps the choices you made the first time.</p>` : `<p class="muted small">Your choices here carry forward into later beats.</p>`}
+      ${s.replay ? `<p class="muted small">This is a replay: it's practice. The story keeps the choices you made the first time.</p>`
+        : m.branches ? `<div class="cp-branch"><b>🌊 Choices in this beat change the story.</b> What you do here decides what later beats find. You'll see exactly what changed in the debrief.</div>` : ""}
       <div class="row"><button class="primary" id="br-go">Begin</button><button class="ghost" id="br-back">Back to the map</button></div></div>`;
     $("#br-go", el).onclick = async () => { S.view = await cp("act", { op: "seen_brief" }); go("beat"); };
     $("#br-back", el).onclick = () => go("home");
@@ -168,7 +171,7 @@ async function drawBeat(el) {
   };
   const ctx = { cp, view: S.view, refresh: async () => { S.view = await cp("view"); return S.view; }, finish: finishBeat, pin };
   const work = $("#cp-work", el);
-  ({ helpdesk: drawHelpdesk, soc: drawSoc, packet: drawPacket, script: drawScript, form: drawForm }[m.desk] || drawSoc)(work, ctx);
+  ({ helpdesk: drawHelpdesk, soc: drawSoc, packet: drawPacket, script: drawScript, form: drawForm, tabs: drawTabs, tabletop: drawTabletop }[m.desk] || drawSoc)(work, ctx);
 }
 
 async function pin(text) {
@@ -193,6 +196,7 @@ function drawDebrief(el) {
   el.innerHTML = `<div class="pad cp-deb"><div class="cp-kicker">Debrief${d.first ? "" : " · replay (practice)"}</div>
     <div class="cp-debtop"><div class="cp-debh"><h1>${esc(d.title)}</h1><div class="cp-big t-${tone}">${d.pct}%</div><div class="muted">${+(+d.got).toFixed(1)} / ${d.of} points${d.xp ? ` · +${d.xp} XP` : ""}</div>
       ${d.gate ? `<span class="cp-tag ${d.passed ? "ok" : "warn"}">${d.passed ? `PASSED (${d.gate}% needed)` : `NOT YET - ${d.gate}% needed`}</span>` : ""}</div>
+    ${d.story?.length ? `<div class="card cp-story-ch"><h2>🌊 This changed the story</h2>${d.story.map((c) => `<p class="sc-${c.kind}">${c.kind === "warn" ? "⚠" : "✔"} ${esc(c.text)}</p>`).join("")}</div>` : ""}
     ${d.consequences?.length ? `<div class="card cp-cons"><h2>🌊 What happens next</h2>${d.consequences.map((c) => `<p>${esc(c)}</p>`).join("")}</div>` : ""}</div>
     ${d.extra?.iocs ? `<div class="card cp-cons"><h2>📌 Indicators added to the case</h2><p class="mono small">${d.extra.iocs.map(esc).join(" · ")}</p></div>` : ""}
     <div class="label">How you did</div>

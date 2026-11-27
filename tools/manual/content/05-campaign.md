@@ -8,10 +8,10 @@ The campaign is split into acts, and each act into **beats**. A beat is one piec
 |---|---|---|
 | Prologue: Slack Water | Monday 5 October: a dispatcher's phone won't stop buzzing | Ready (2 beats) |
 | Act 1: Low Tide | Tuesday to Friday: the phishing wave, the vishing call, the loader and the VPN | Ready (8 beats, ending in Checkpoint 1) |
-| Act 2: Undertow | Persistence and spread across the domain | Coming soon |
-| Act 3: Riptide | The insider selling manifests | Coming soon |
-| Act 4: Storm Surge | Ransomware in hurricane season | Coming soon |
-| Epilogue: Clear Water | The report, the board and the final certification | Coming soon |
+| Act 2: Undertow | Monday to Saturday: the hunt, the sweep, the clean-up, the portal and the eviction | Ready (9 beats, ending in Checkpoint 2) |
+| Act 3: Riptide | Monday to Saturday: manifests for sale, an insider, an interview and a buyer with plans | Ready (9 beats, ending in Checkpoint 3) |
+| Act 4: Storm Surge | Monday to Saturday: a hurricane, ransomware in its shadow, recovery and the board | Ready (9 beats, ending in Checkpoint 4) |
+| Epilogue: Clear Water | The whole story written up, the board's last session and the final certification | Ready (3 beats) |
 
 > [!note] **The campaign is a mode of its own.** Its beats happen on the campaign's own screens: its own service desk, its own SOC console and so on, with its own data and its own save file (`save\campaign`). It never opens, changes or saves anything that belongs to another mode. If you're halfway through a mission in SOC Analyst or an exercise in Incident Response, it's exactly where you left it, whatever you do in the campaign. The game's self-test checks this every time.
 
@@ -27,7 +27,7 @@ caption: The campaign map, with the prologue's first beat finished.
 1 | .cp-hero-side | Your progress, and the button to carry on
 2 | .cp-beat.st-done >> nth=0 | A finished beat, with your score
 3 | .cp-beat.st-open >> nth=0 | The next beat to play
-4 | .cp-actc.soon >> nth=0 | An act that isn't built yet
+4 | .cp-beat.st-locked >> nth=0 | A locked beat
 :::
 
 | Beat button | Meaning |
@@ -64,8 +64,20 @@ The first time you play a beat, what you do becomes part of the story. Later bea
 
 For example, what you do on the service desk in beat 1 decides how much access the attacker still has when the SOC picks up the case in beat 2. The logs in beat 2 show the results of your choices, good or bad. So does what you need to do there.
 
+- **Beats whose choices change the story say so.** Their briefing has a **🌊 Choices in this beat change the story** box, and the bar at the top shows **🌊 CHANGES THE STORY** while you play. It doesn't say which choices - that's for you to judge.
+- **The debrief tells you what changed.** After a story-changing beat, **🌊 This changed the story** lists each effect: ⚠ for something that will make later beats harder, ✔ for something that will help. The same lines are added to the [case file](#campaign-case)'s log.
 - **Replays are practice.** Replaying a finished beat records your best score, but the story keeps the choices from your first run. Replays don't earn XP.
-- **To change the story**, restart the campaign from the map.
+- **To change the story**, restart the act you're in (below), or restart the whole campaign from the map.
+
+### Restarting an act {#campaign-restart-act}
+
+**⚙️ Settings ▸ Progress** has a **Restart Act …** button in the campaign's row, named for the act it will restart. It takes the campaign back to the moment before that act's first beat:
+
+- every beat in that act, and any after it, is unplayed again;
+- your story choices, XP, stats, pinned evidence and log go back to how they were when the act began;
+- earlier acts, and every other mode, are untouched.
+
+The act it restarts is the one you're playing. Between acts - when you've finished one and haven't started the next - it's the act you just finished. You type `RESET` to confirm, and it can't be undone.
 
 ## Prologue: Slack Water {#campaign-prologue}
 
@@ -190,9 +202,248 @@ How fast you move here decides what the SOC finds in beat 9.
 
 **Friday.** Twelve exam-style questions on CySA+ domain 1. You need 75% to unlock Act 2. See [Checkpoints](#campaign-checkpoints).
 
+## Act 2: Undertow {#campaign-act2}
+
+Monday 12 to Saturday 17 October. The loader is gone from the first laptop, but BRACKISH TIDE got further than that. Act 2 is about finding everything they left behind, throwing them out in one go, and proving it worked. It adds two new desks, the [tabbed workspace](#campaign-desk-tabs) and the [tabletop](#campaign-desk-tabletop), and ends with the second checkpoint.
+
+| # | Beat | Desk | What it's about |
+|---|---|---|---|
+| 11 | Roasting | SOC | A hypothesis-driven threat hunt |
+| 12 | Sweep | [Script desk](#campaign-desk-script) | Checking every host for persistence |
+| 13 | Directory Cleanup | [Tabbed workspace](#campaign-desk-tabs) | Active Directory, after an attacker |
+| 14 | Track and Trace | [Tabbed workspace](#campaign-desk-tabs) | Testing the customer portal's API |
+| 15 | Legacy | [Form](#campaign-desk-form) | Prioritising a vulnerability scan |
+| 16 | First Contact | [Tabbed workspace](#campaign-desk-tabs) | A forensic timeline of the first laptop |
+| 17 | Watch or Evict | [Tabletop](#campaign-desk-tabletop) | Planning the eviction |
+| 18 | All Clear? | SOC | Checking the eviction worked |
+| 19 | Checkpoint 2: Vulnerability Management | [Checkpoint](#campaign-checkpoints) | CySA+ domain 2 |
+
+What Act 1 left behind follows you in: a VPN account that was never cut off, a web shell nobody rebuilt, a manager's account in someone else's hands. Each one turns up somewhere in this act.
+
+### Beat 11: Roasting {#campaign-beat-b1}
+
+**SOC, Monday 12 October 09:00.** No alert this time. The ISAC says TideSync's operators [[Kerberoasting|Kerberoast]] service accounts, crack the weak ones and plant [[scheduled tasks]]. Nadia's hypothesis is that they did it here. Prove it or rule it out.
+
+The log sources are `index=wineventlog` (Windows Security events) and `index=sysmon` (network connections), over the **last 10 days**. The alert panel lists the event codes you'll need.
+
+> [!tip] Any domain user can ask for a ticket to any [[SPN]]. A service ticket's encryption type is in every 4769 event. Most of Kestrel's are AES. Look for the ones that aren't, and then for who asked for several at once.
+
+Not every odd-looking ticket is an attack. Some old devices need old encryption.
+
+### Beat 12: Sweep {#campaign-beat-b2}
+
+**Automation, Monday 14:00.** The hunt only sees hosts that send their logs to the SIEM. EDR has exported every host's [[autoruns]] to a CSV file. Write a Python script that lists every host with BRACKISH TIDE's persistence on it, in the format the task describes. As in [beat 6](#campaign-beat-a4), it's marked on a hidden export too, so it has to cope with input it hasn't seen.
+
+Two questions follow, including what a PowerShell one-liner does. You don't run PowerShell here - you read it, as the exam asks you to.
+
+Which hosts your script finds decides which hosts get cleaned in beat 17.
+
+### Beat 13: Directory Cleanup {#campaign-beat-b3}
+
+**Identity, Tuesday 09:30.** The hunt found an account the attacker created and a service account they cracked. Clean up Active Directory:
+- deal with the attacker's account without destroying evidence;
+- find how a backup account was able to create users at all;
+- make the roasted accounts uncrackable (long random passwords, AES only, or a [[gMSA]]);
+- fix anything Act 1 left behind.
+
+The **🗂️ Directory** tab lists the accounts, groups and OUs. Click one for its details and the actions you can take on it. The **📜 Audit log** shows who changed what. Read Kestrel's account policy in **📘 Reference** before you act. Some actions do more harm than good.
+
+### Beat 14: Track and Trace {#campaign-beat-b4}
+
+**AppSec, Tuesday 13:00.** A customer says someone phoned their consignees with details only Kestrel should have. Test the customer portal's API with a test account: log in, see what you can reach, and check whether you can reach what isn't yours. Then check the access log for signs that someone already did.
+
+The **🧪 Request editor** sends raw HTTP requests to a simulated portal. Nothing leaves the game. See [The tabbed workspace](#campaign-desk-tabs).
+
+### Beat 15: Legacy {#campaign-beat-b5}
+
+**Vulnerability management, Wednesday 10:00.** The first full [[credentialed scan]] since the breach. Using the scan summary, a credentialed check's output and Kestrel's policy:
+- pick the three findings to fix first;
+- decide what to do about a finding that might not be real;
+- write a [[risk exception]] for a device that can't be patched;
+- choose what leadership should see each month.
+
+> [!tip] [[CVSS]] tells you how bad a vulnerability could be. [[EPSS]], [[KEV]], exposure and the asset's importance tell you how likely it is to hurt you.
+
+### Beat 16: First Contact {#campaign-beat-b6}
+
+**Digital forensics, Wednesday 14:00.** Ironbark, Kestrel's incident response retainer, imaged the first infected laptop and built a [[super-timeline]] from it. Check the image can be trusted, then read the timeline to answer how the ISO arrived, what ran first, how the attacker stayed, how the service tickets were requested and whether any data was staged to leave.
+
+The **🕒 Timeline** mixes the file system, the registry, event logs, [[prefetch]] and browser history. It's in UTC. Houston is five hours behind. Type in the filter box to narrow it down, and click a row to see all of it.
+
+### Beat 17: Watch or Evict {#campaign-beat-b7}
+
+**Incident response, Thursday 09:00.** The planning meeting for the [[eviction]]. Messages arrive one at a time from IT, Ironbark, Legal and Finance, and each needs a decision - including what to do about [[krbtgt]], the account whose key a [[golden ticket]] is forged with. Decisions are one-shot. When the last is made, write a short summary of the plan.
+
+What comes up in the meeting depends on what's happened so far. See [The tabletop](#campaign-desk-tabletop).
+
+### Beat 18: All Clear? {#campaign-beat-b8}
+
+**SOC, Friday 16 October 09:00.** The eviction ran last night and finished at 23:40. Before Dana tells the board it's over, check everything since then: anything still calling home, any new [[C2]], the attacker's accounts, the VPN appliance. Fix what's left, and tell Dana whether she can say "all clear".
+
+The log sources are `index=proxy`, `index=wineventlog`, `index=vpn` and `index=sgweb`, over the last 24 hours. The **run sheet** in the alert panel says what the eviction did.
+
+> [!tip] Some activity after an eviction is the eviction itself. Check who did it and whether there's a change record.
+
+What's left here depends on every choice you made in Acts 1 and 2. Anything you don't fix stays with BRACKISH TIDE.
+
+### Beat 19: Checkpoint 2: Vulnerability Management {#campaign-beat-b9}
+
+**Saturday.** Twelve exam-style questions on CySA+ domain 2. You need 75% to unlock Act 3. See [Checkpoints](#campaign-checkpoints).
+
+## Act 3: Riptide {#campaign-act3}
+
+Monday 19 to Saturday 24 October. BRACKISH TIDE is out, but Kestrel's manifests are still for sale. This time the data is leaving through someone with every right to see it. Act 3 is an insider case from the first tip-off to the after-action review, and it ends with the third checkpoint. It uses the desks you already know.
+
+| # | Beat | Desk | What it's about |
+|---|---|---|---|
+| 20 | Leak | [Tabbed workspace](#campaign-desk-tabs) | Working out where leaked data came from |
+| 21 | Who Exported? | SOC | Finding the insider - quietly |
+| 22 | Need to Know | [Tabletop](#campaign-desk-tabletop) | Running an insider case properly |
+| 23 | Off Hours | [Script desk](#campaign-desk-script) | Totalling USB copies in Python |
+| 24 | Desk Drawer | [Tabbed workspace](#campaign-desk-tabs) | Forensics on the insider's PC |
+| 25 | The Meeting | SOC | Removing every bit of access at once |
+| 26 | After Action | [Form](#campaign-desk-form) | The after-action review |
+| 27 | The Buyer | [Form](#campaign-desk-form) | Who was buying, and what they want next |
+| 28 | Checkpoint 3: Incident Response | [Checkpoint](#campaign-checkpoints) | CySA+ domain 3 |
+
+An [[insider threat]] case is different from an outside attack. The person may be innocent, the evidence has to stand up, and tipping them off can destroy it. How quietly you work in beats 21 and 22 decides what's left to find in beats 24 and 25.
+
+### Beat 20: Leak {#campaign-beat-c1}
+
+**Threat intelligence, Monday 19 October 09:00.** A customer has found Kestrel's manifests for sale in a paid channel. Compare the leaked sample with what each Kestrel system holds, check the dates against what you already know, and decide where the data most likely came from - and who needs to know.
+
+> [!tip] The fields in a leak are a fingerprint. Find the one system that holds every field in the sample.
+
+### Beat 21: Who Exported? {#campaign-beat-c2}
+
+**SOC, Monday 13:00.** Twelve people can run the export the leak came from. Search `index=routemaster` (RouteMaster's audit log), `index=dlp` (endpoint [[DLP]]) and `index=proxy` over the last 7 days to find who is taking the data and how it leaves. Then preserve the evidence.
+
+Some response actions here would warn the person before the evidence is safe. A [[legal hold]] and a forensic image don't.
+
+### Beat 22: Need to Know {#campaign-beat-c3}
+
+**Incident response, Tuesday 09:00.** The case meeting: the CISO, Legal, HR and the insider's own manager. Decide on what authority monitoring continues (the [[acceptable use policy]]), who is told, how the interview day runs, and whether law enforcement gets involved. See [The tabletop](#campaign-desk-tabletop).
+
+### Beat 23: Off Hours {#campaign-beat-c4}
+
+**Automation, Tuesday 14:00.** DLP logged every copy to a USB stick in Dispatch for a month. Write a Python script that totals what each person copied outside office hours and lists the big ones, in the format the task describes. As always, it's marked on a hidden log too, with times right on the edges.
+
+Two questions follow: reading a Bash pipeline, and what "off hours" really means for people who work nights. That's what a [[UEBA]] baseline is for.
+
+### Beat 24: Desk Drawer {#campaign-beat-c5}
+
+**Digital forensics, Wednesday 09:00.** The timeline of the insider's PC. Decide which of two collections the case can rely on, prove the USB stick was used and since when (the [[USBSTOR]] key and [[LNK file]]s), check for [[anti-forensics]], and read what the buyer asked for besides manifests.
+
+### Beat 25: The Meeting {#campaign-beat-c6}
+
+**SOC, Thursday 09:50.** HR's interview starts at 10:00, and every bit of access goes when it does. Not everything goes through Active Directory: find anything he can use that [[SSO]] doesn't control, and anything he set up to keep running without him. The log sources are `index=routemaster`, `index=mail`, `index=mdm` (Intune), `index=vpn` and `index=o365`.
+
+> [!tip] His phone is his own ([[BYOD]]). Kestrel can remove its own apps and data from it with a [[selective wipe]] - nothing more.
+
+### Beat 26: After Action {#campaign-beat-c7}
+
+**Incident management, Friday 10:00.** The after-action review: [[dwell time]] and time to contain, which phase of the NIST incident response lifecycle each piece of work belongs to, the root causes, the fixes and their owners, and who decides about notifying customers.
+
+### Beat 27: The Buyer {#campaign-beat-c8}
+
+**Threat intelligence, Friday 14:00.** Who was buying, and how sure can Kestrel be? Weigh the ISAC's reporting, Ironbark's blockchain analysis and what the buyer asked for, choose a confidence level, decide what to harden before it's needed, and decide what to share.
+
+What you harden here matters in Act 4.
+
+### Beat 28: Checkpoint 3: Incident Response {#campaign-beat-c9}
+
+**Saturday.** Twelve exam-style questions on CySA+ domain 3, incident response and management. You need 75% to unlock Act 4. See [Checkpoints](#campaign-checkpoints).
+
+## Act 4: Storm Surge {#campaign-act4}
+
+Monday 2 to Monday 9 November. Hurricane Odette is heading for Galveston, and BRACKISH TIDE has been waiting for a night like this. Act 4 is ransomware during a natural disaster: preparing for the storm, the attack, the extortion, communication, recovery, reporting to the board, and the lessons. It ends with the fourth checkpoint.
+
+| # | Beat | Desk | What it's about |
+|---|---|---|---|
+| 29 | Before the Storm | [Form](#campaign-desk-form) | Business continuity before a hurricane |
+| 30 | Landfall | SOC | Ransomware, in the middle of the night |
+| 31 | The Note | [Tabbed workspace](#campaign-desk-tabs) | The ransom demand - and the facts behind it |
+| 32 | Who Hears What | [Form](#campaign-desk-form) | Communicating during an incident |
+| 33 | Restore Points | [Script desk](#campaign-desk-script) | Choosing safe restore points in Python |
+| 34 | Clean Room | [Form](#campaign-desk-form) | Rebuilding without restoring the attacker |
+| 35 | Board Room | [Form](#campaign-desk-form) | Metrics and the board report |
+| 36 | Calm After | [Tabletop](#campaign-desk-tabletop) | The lessons-learned meeting |
+| 37 | Checkpoint 4: Reporting and Communication | [Checkpoint](#campaign-checkpoints) | CySA+ domain 4 |
+
+This is where the whole campaign comes due. How the attackers get in depends on what was left after the October eviction (beat 18), on Greg Hollis's account, and on how you set up a contractor account in beat 29. Whether Kestrel's backups survive depends on beat 27, and how much data comes back depends on beats 27 and 29.
+
+### Beat 29: Before the Storm {#campaign-beat-d1}
+
+**Business continuity, Monday 2 November 09:00.** A Category 3 hurricane is expected on Wednesday night. Activate the right plans (the [[BCP]] and the [[DRP]]), read the business impact analysis ([[RTO]], [[RPO]] and maximum tolerable downtime), set up communications that survive the storm, and answer IT's two requests: an extra offline backup, and an account for a storm contractor.
+
+### Beat 30: Landfall {#campaign-beat-d2}
+
+**SOC, Thursday 5 November 01:30.** Ransomware started encrypting servers as the hurricane came ashore. Find how they got in, what's encrypted and since when, and what happened to the backups - then contain it. The log sources are `index=edr`, `index=backup` (the backup system's audit log), `index=vpn`, `index=sgweb` and `index=wineventlog`, over the last 24 hours.
+
+> [!tip] Contain without destroying evidence. Isolating a host keeps its memory; powering it off doesn't.
+
+### Beat 31: The Note {#campaign-beat-d3}
+
+**Incident response, Thursday 09:00.** The ransom note and the post on the group's leak site. Check what they claim they took against the firewall's egress log, and lay out what the executives must decide and who decides it: the insurer, a sanctions check ([[OFAC]]), law enforcement, and whether Kestrel can recover without paying. This is [[double extortion]].
+
+### Beat 32: Who Hears What {#campaign-beat-d4}
+
+**Incident communication, Thursday 13:00.** Staff, customers, drivers, the media, regulators: each audience hears from a different messenger. Choose a channel the attackers can't read ([[out-of-band communication]]), the [[holding statement]], what must never be said, and how often updates go out.
+
+### Beat 33: Restore Points {#campaign-beat-d5}
+
+**Recovery automation, Thursday 16:00.** Write a Python script that picks each server's newest restore point taken before the attackers arrived, and lists the servers with none, in the format the task describes. It's marked on a hidden catalogue too. What's in the catalogue depends on earlier choices - an [[immutable backup]], a tape in Dallas, or neither.
+
+### Beat 34: Clean Room {#campaign-beat-d6}
+
+**Disaster recovery, Friday 08:00.** The order systems come back in, the checks each must pass before it's reconnected, and what to do about the stolen domain database. Restoring an image that still carries the attacker's foothold puts them straight back in.
+
+### Beat 35: Board Room {#campaign-beat-d7}
+
+**Reporting, Friday 16:00.** Work out the incident's numbers from the timeline (time to detect, time to contain, downtime), sort metrics into [[KPI]]s and [[KRI]]s, choose what goes in the board report, and write an executive summary for directors, not analysts.
+
+### Beat 36: Calm After {#campaign-beat-d8}
+
+**Lessons learned, Monday 9 November.** The post-incident review, with messages from the CFO, the insurer, a customer and IT. Keep it about causes, not culprits, and spend on the root causes first. See [The tabletop](#campaign-desk-tabletop).
+
+### Beat 37: Checkpoint 4: Reporting and Communication {#campaign-beat-d9}
+
+**Saturday.** Twelve exam-style questions on CySA+ domain 4. You need 75% to unlock the epilogue. See [Checkpoints](#campaign-checkpoints).
+
+## Epilogue: Clear Water {#campaign-epilogue}
+
+Monday 16 to Friday 20 November. The story is over; what's left is to tell it, to decide what Kestrel becomes, and to prove what you've learned.
+
+| # | Beat | Desk | What it's about |
+|---|---|---|---|
+| 38 | The Whole Story | [Form](#campaign-desk-form) | The final report, internal and external |
+| 39 | Clear Water | [Tabletop](#campaign-desk-tabletop) | The board's last session - and the ending |
+| 40 | Final Certification | [Checkpoint](#campaign-checkpoints) | All four CySA+ domains, with labs |
+
+### Beat 38: The Whole Story {#campaign-beat-e1}
+
+**Reporting, Monday 16 November.** Write up the whole campaign as one report: map each stage of BRACKISH TIDE's attack to its [[MITRE ATT&CK]] tactic, decide what goes in the version customers and regulators read, and settle how the evidence is kept and the indicators shared.
+
+### Beat 39: Clear Water {#campaign-beat-e2}
+
+**The board, Thursday 19 November.** The directors want to talk about next year: priorities, the insurance renewal, testing, third parties - and they have an offer for you.
+
+The debrief tells the story's ending. It's built from everything you did across the campaign: what made the difference, and what it cost. There are three endings: **Clear Water**, **Calm, mostly** and **Choppy water**.
+
+### Beat 40: Final Certification {#campaign-beat-e3}
+
+**Friday 20 November.** The campaign's own mock exam:
+
+- **Three labs**, worth 16 points: match five log patterns to the attack each shows, put an eviction's steps in order, and pick the three findings to fix first;
+- **48 multiple-choice questions**, one point each, in the CySA+ exam's domain balance: 16 on security operations, 14 on vulnerability management, 10 on incident response and 8 on reporting and communication.
+
+You need 75% to pass, and every try draws a fresh exam. Pass it and the map shows **🏁 CAMPAIGN COMPLETE**.
+
+> [!note] The questions come from the campaign's four checkpoint pools - Exam Prep's question bank is never used, and your Exam Prep progress isn't affected. For the full-length mock exam with timed labs, use [Exam Prep](#examprep).
+
 ## The desks {#campaign-desks}
 
-Each beat happens at a desk built for that kind of work. The service desk and the SOC console are described with the prologue's beats. Act 1 adds three more.
+Each beat happens at a desk built for that kind of work. The service desk and the SOC console are described with the prologue's beats. Acts 1 and 2 add five more.
 
 ### The packet analyser {#campaign-desk-packet}
 
@@ -242,6 +493,68 @@ caption: A form beat: the documents on the left, the questions on the right.
 
 Intelligence reports, change requests and checkpoints are forms. The documents on the left are everything you need: advisories, inventories, policies and the case's findings. Read them carefully, because the details in them decide the answers. The form saves as you go, and the button at the bottom submits it.
 
+### The tabbed workspace {#campaign-desk-tabs}
+
+Beats that need several tools at once use tabs along the top. Which tabs you get depends on the beat. The last tab is always **📝 Report**.
+
+::: figure campaign-tabs
+shot: campaign-tabs
+caption: The directory in beat 13, with one account's details open.
+1 | .tb > .sc-tabs | The beat's tabs
+2 | .tb-list | The objects
+3 | .tb-detail | The selected object's details and actions
+:::
+
+- **Directory** (🗂️). Every account, group and OU in the beat. Click one to see its details on the right, and the actions you can take on it. Each action asks you to confirm first, and can't be undone.
+- **Log and timeline tabs** (📜, 🕒). A table of entries. Type in the box at the top to show only rows that contain that text, and click a row to see all of it on the right. **📌** pins a row to the [case file](#campaign-case).
+- **Reference** (📘) and **Acquisition** (🧾). Policies, findings and records to read.
+- **📝 Report.** Your answers. They save as you go, and the button at the bottom submits them and ends the beat.
+
+#### The request editor {#campaign-desk-tabs-repeater}
+
+::: figure campaign-repeater
+shot: campaign-repeater
+caption: The request editor after logging in to the portal's API.
+1 | .rp-top | Start from a template
+2 | #rp-raw | The raw request - edit anything
+3 | .rp-resp | The raw response
+4 | .rp-hist | Everything you've sent
+:::
+
+The request editor works like [[Burp Suite]]'s Repeater, against a simulated copy of the portal. Requests never leave the game.
+
+- **Start from** fills the request with a template: logging in, your shipments, one shipment.
+- Edit the request as text. The first line is the method, path and `HTTP/1.1`. Then come the headers, one per line. A blank line separates the headers from the body.
+- **Send ▶** sends it. The response shows its [[HTTP status code]] and the raw headers and body.
+- **History** lists everything you've sent. Click one to load it and its response again.
+
+> [!tip] Copy the token from the login response into an `Authorization: Bearer <token>` header. The templates show where it goes.
+
+::: figure campaign-timeline
+shot: campaign-timeline
+caption: The forensic timeline in beat 16, filtered to browser history.
+1 | #tb-q | Filter: shows rows containing this text
+2 | .tb-list | The timeline
+3 | .tb-detail | The selected row
+:::
+
+### The tabletop {#campaign-desk-tabletop}
+
+::: figure campaign-tabletop
+shot: campaign-tabletop
+caption: The tabletop in beat 17, with the first decision open.
+1 | .tt-intro | The situation
+2 | .tt-inj.open | The message that needs a decision now
+3 | .tt-side | How it works, and the wrap-up at the end
+:::
+
+A [[tabletop exercise]] in a meeting room. Messages (injects) arrive one at a time, each from a person in the room or on the phone.
+
+- Read the message and pick a response. You're asked to confirm, and then the decision is final.
+- You see straight away what your decision led to, marked **✅ Best practice**, **⚠ Acceptable** or **❌ Harmful**. The next message then arrives.
+- The options are in a different order from the way they're scored, so the first one isn't always right.
+- When every decision is made, a short wrap-up appears on the right. Submitting it ends the beat.
+
 ### Checkpoints {#campaign-checkpoints}
 
 Each act ends with a certification checkpoint: twelve multiple-choice questions on that act's CySA+ domain, set in the campaign's world and written like the exam's.
@@ -249,7 +562,7 @@ Each act ends with a certification checkpoint: twelve multiple-choice questions 
 - You need **75%** to pass and unlock the next act.
 - If you don't pass, the debrief explains every question and offers **↻ Try again**. Every try draws a fresh set of twelve from a larger pool, with the options shuffled.
 - The map shows the checkpoint's pass mark and your best score so far.
-- Nadia will explain concepts during a checkpoint, but she won't tell you which option is right.
+- Your mentor will explain concepts during a checkpoint, but won't tell you which option is right.
 
 The questions are the campaign's own. Exam Prep's question bank is never used here, so your Exam Prep progress isn't affected either way.
 
@@ -277,6 +590,10 @@ The case file follows you through the whole campaign.
 - **🌊 The story so far:** the choices you've made that later beats will remember, in plain words.
 - **📜 Campaign log:** each beat you've finished, and each case opened, with the date.
 
-## What's coming {#campaign-next}
+## After the campaign {#campaign-next}
 
-Act 2, Undertow, follows BRACKISH TIDE as it tries to stay inside and spread: hunting for persistence, sweeping hosts with PowerShell, cleaning up Active Directory, an AppSec finding on the customer portal, and the first forensic image. What Act 1 left behind - a VPN account, a web shell, a manager's account - decides where the hunt begins. Acts 3 and 4 and the epilogue follow, each ending with its checkpoint, and the campaign finishes with the full mock exam, labs included.
+When the final certification is passed, the campaign is complete. Everything stays playable:
+
+- **Replay any beat** from the map, for practice. Replays don't change the story.
+- **Restart an act** from ⚙️ Settings to play it again with different choices - see [Restarting an act](#campaign-restart-act). Later acts will follow the new choices.
+- **Restart the campaign** from the map to play the whole story again from the first buzzing phone.

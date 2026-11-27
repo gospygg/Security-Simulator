@@ -114,11 +114,14 @@ def ev_cached(F):
 INTEL = {W.VPN_WIN_IP: ("BRACKISH TIDE", "TLP:AMBER", f"{W.ISAC}, bulletin GCML-2026-121", "Part of a residential-proxy range used for VPN password spraying."),
          f"{W.VPN_SPRAY_NET}0/24": ("BRACKISH TIDE", "TLP:AMBER", f"{W.ISAC}, bulletin GCML-2026-121", "Whole range used for VPN password spraying in October."),
          PROBE_IP: ("BRACKISH TIDE", "TLP:AMBER", f"{W.ISAC}, bulletin GCML-2026-121", f"Scanner exploiting {'CVE-2026-41188'} (SecureGate) since 6 October.")}
-OPTS_OK = ["dwashington", "mtorres", "admin", "None of them - every spray attempt failed"]
-WHYS = ["Those accounts are in the Fleet-Legacy VPN profile, which accepts a password alone", "The attacker approved the MFA prompt themselves",
-        "MFA was switched off for the whole VPN during the change", "The spray used stolen session cookies, which skip MFA"]
-PROBE = ["No - nobody touched it", "Yes - early Wednesday they read the appliance's configuration and user files (HTTP 200) before the hole was closed",
-         "Yes - but every attempt was refused (HTTP 404)", "Yes - they read the configuration, then planted a web shell that's still being used"]
+OPTS_OK = ["dwashington - Darius Washington, Fleet", "mtorres - Miguel Torres, Dispatch", "admin - the appliance's local admin",
+           "None of them - every attempt failed"]
+WHYS = ["Their VPN profile, Fleet-Legacy, accepts a password alone - no MFA", "The users approved the attacker's MFA push prompts at 2 a.m.",
+        "MFA was switched off for the whole VPN during Wednesday's change", "The spray replayed stolen session cookies, which skip the MFA step"]
+PROBE = ["No - nothing in the web log touches the vulnerable portal path at all",
+         "Yes - they read its configuration and user files (HTTP 200) before the hole was closed",
+         "Yes - but every attempt was refused (HTTP 404) because the portal was already off",
+         "Yes - they read the configuration, then planted a web shell that's still being used"]
 ACTIONS = [
     ("kill", "Kill dwashington's VPN sessions, reset his password and revoke his sessions", "Logs him out of the VPN and everything else, and forces a new password."),
     ("legacy", "Move every Fleet-Legacy account to the MFA profile", "Ends password-only VPN logins for dwashington, hkhan and pcole."),

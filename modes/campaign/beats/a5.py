@@ -12,7 +12,8 @@ META = {"id": "a5", "n": 7, "title": "Know Your Enemy", "desk": "form", "where":
 TECH = ["T1566.001 Phishing: Spearphishing Attachment", "T1566.002 Phishing: Spearphishing Link", "T1566.004 Phishing: Spearphishing Voice",
         "T1621 Multi-Factor Authentication Request Generation", "T1114.003 Email Collection: Email Forwarding Rule",
         "T1218.011 System Binary Proxy Execution: Rundll32", "T1071.001 Application Layer Protocol: Web Protocols",
-        "T1547.001 Boot or Logon Autostart Execution: Registry Run Keys", "T1110.003 Brute Force: Password Spraying", "T1486 Data Encrypted for Impact"]
+        "T1547.001 Boot or Logon Autostart Execution: Registry Run Keys", "T1110.003 Brute Force: Password Spraying", "T1486 Data Encrypted for Impact",
+        "T1556.006 Modify Authentication Process: Multi-Factor Authentication"]
 BEHAV = [("b1", "Fake 'missed delivery' e-mail linking to a look-alike login page", TECH[1]),
          ("b2", "Disk-image (ISO) attachment sent to Finance", TECH[0]),
          ("b3", "rundll32.exe loading tide.dll from the mounted image", TECH[5]),
@@ -25,13 +26,14 @@ DIAMOND = {"adversary": "BRACKISH TIDE (financially motivated, active since Augu
            "capability": "TideSync loader (tide.dll), credential phishing, MFA fatigue, vishing",
            "infrastructure": f"{W.PHISH_DOMAIN}, {W.HARVEST_DOMAIN}, {W.C2_DOMAIN} ({W.C2_IP}), {W.MFA_IP}",
            "victim": "Kestrel Logistics: Dispatch, Finance and Fleet staff, and their invoices"}
-D_OPTS = list(DIAMOND.values()) + ["Gulf Coast Maritime & Logistics ISAC", "Microsoft 365 and Entra ID"]
+D_OPTS = list(DIAMOND.values()) + ["Gulf Coast Maritime & Logistics ISAC and the other members it warned about the campaign",
+                                    "Kestrel's Microsoft 365 tenant, Entra ID, the SecureGate SSL VPN and the staff laptops"]
 SHARE = [("soc", "Kestrel's SOC team"), ("itops", "Kestrel IT Operations (they run the firewall and proxy)"), ("finance", "Kestrel Finance leadership (they're being targeted)"),
          ("client", "Calcasieu Freight - a Kestrel client the bulletin says was also targeted"), ("blog", "Kestrel's public blog"),
          ("linkedin", "A LinkedIn post warning the industry"), ("press", "A reporter from the Houston Chronicle who called asking about it")]
 SHARE_OK = {"soc", "itops", "finance", "client"}
-TLP = ["TLP:CLEAR - anyone, publicly", "TLP:GREEN - the wider community (all ISAC members and their peers), not publicly",
-       "TLP:AMBER - recipients' own organisations and clients, need-to-know", "TLP:RED - named recipients only, in the room"]
+TLP = ["TLP:CLEAR - anyone at all, including the public and the press", "TLP:GREEN - the wider community (ISAC members and peers), not publicly",
+       "TLP:AMBER - recipients' own organisations and clients, need-to-know", "TLP:RED - only the named recipients, in the room, nobody else"]
 FIELDS = ([F_head("1. Map each behaviour to MITRE ATT&CK")] + [F_select(bid, text, TECH) for bid, text, _t in BEHAV]
           + [F_head("2. The Diamond Model")] + [F_select("d_" + k, k.capitalize(), D_OPTS) for k in DIAMOND]
           + [F_head("3. Sharing"),

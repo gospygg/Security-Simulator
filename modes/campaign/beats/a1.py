@@ -134,11 +134,10 @@ REPORT = [
     F_checks("submitted", "Who typed their password into the fake page? (Select all that apply)", [(u, f"{u} - {_name(u)}") for u in sorted(LINK_TO)], cols=2),
     F_text("host", "Which host ran the attachment's payload?", "host name"),
     F_radio("technique", "What does the ISO attachment do, and why do attackers use it?", [
-        "It's an HTML file that rebuilds the malware inside the browser (HTML smuggling).",
-        "It's a disk image: opening it mounts a drive, and a shortcut (LNK) on it runs a DLL with rundll32. Files inside an ISO don't carry Mark-of-the-Web, so "
-        "Office and SmartScreen warnings don't fire.",
-        "It's a macro-enabled Office document that runs PowerShell when the user clicks Enable Content.",
-        "It exploits a browser vulnerability as soon as the e-mail is previewed."]),
+        "It's an HTML file that rebuilds the malware inside the browser from JavaScript, so the mail gateway only ever sees a web page (HTML smuggling).",
+        "It's a disk image: opening it mounts a drive, and a shortcut on it runs a DLL with rundll32. Files inside an ISO lose Mark-of-the-Web, so no warnings.",
+        "It's a macro-enabled Office document: when the user clicks Enable Content, a VBA macro runs PowerShell that downloads the payload.",
+        "It exploits a flaw in Outlook's preview pane, so the payload runs as soon as the e-mail is selected, without the user opening anything."]),
     F_area("summary", "Case summary - for Nadia", "Who sent it, who's affected, what the attachment did, what you contained."),
 ]
 KEYS = {f["id"] for f in REPORT}

@@ -43,6 +43,20 @@ export function confirmBox(text, yes = "Yes", no = "Cancel") {
   });
 }
 
+// Asks the player to type a word (e.g. RESET) before a destructive action. Resolves true only if they did.
+export function typedConfirm(title, text, word, yes = "Confirm") {
+  return new Promise((res) => {
+    const b = modal(`<div class="cf"><h2>${esc(title)}</h2><p>${esc(text)}</p><p>Type <b class="mono">${esc(word)}</b> to confirm.</p>
+      <input id="tc-t" class="mono" autocomplete="off" spellcheck="false"><div class="row end"><button class="ghost" id="tc-no">Cancel</button>
+      <button class="primary" id="tc-yes" disabled>${esc(yes)}</button></div></div>`, { sticky: true });
+    const t = $("#tc-t", b);
+    t.oninput = () => { $("#tc-yes", b).disabled = t.value !== word; };
+    t.focus();
+    $("#tc-yes", b).onclick = () => { closeModal(); res(true); };
+    $("#tc-no", b).onclick = () => { closeModal(); res(false); };
+  });
+}
+
 // ---------------- light markdown (headings, lists, code, quotes, details, bold/italic)
 export function md(text) {
   const inline = (t) => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<i>$2</i>");

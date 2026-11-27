@@ -286,10 +286,10 @@ P2_ACTIONS = [
     ("isolate", "Isolate rdelgado's laptop with EDR", "Cuts the laptop off the network except for the EDR console."),
     ("number_match", "Recommend number matching for all Authenticator pushes", "A tenant-wide change: the user must type the number shown at sign-in."),
 ]
-DISPOSITIONS = ["True positive - malicious", "Benign true positive", "False positive"]
+DISPOSITIONS = ["True positive - malicious", "Benign true positive - authorised", "False positive - not what it seemed"]
 SEVERITIES = ["Critical", "High", "Medium", "Low"]
-TECHNIQUES = ["T1621 Multi-Factor Authentication Request Generation", "T1110.003 Password Spraying", "T1566.002 Spearphishing Link",
-              "T1098.005 Device Registration"]
+TECHNIQUES = ["T1621 Multi-Factor Authentication Request Generation", "T1110.003 Brute Force: Password Spraying", "T1566.002 Phishing: Spearphishing Link",
+              "T1556.006 Modify Authentication Process: Multi-Factor Authentication"]
 DID = [("rule", "Created an inbox rule that forwards payment mail outside the company"), ("download", "Downloaded files from Dispatch's SharePoint"),
        ("search", "Searched SharePoint for wire instructions"), ("send", "Sent phishing e-mail to other Kestrel staff"),
        ("mfa_add", "Registered a new MFA device on the account"), ("payroll", "Changed Rosa's payroll direct-deposit details")]

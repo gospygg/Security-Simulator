@@ -122,7 +122,8 @@ def reference(files):
     return sorted(out)
 
 
-Q1 = ["The IP address 203.0.113.88", f"The domain {W.C2_DOMAIN}", "The ISO-to-LNK-to-rundll32 delivery technique", "The SHA-256 hash of tide.dll"]
+Q1 = ["The C2 server's IP address, 203.0.113.88", f"The C2 domain name, {W.C2_DOMAIN}", "The ISO-to-LNK-to-rundll32 delivery technique",
+      "The SHA-256 hash of the tide.dll payload"]
 Q2 = ["Post them on the company blog so customers can protect themselves", "STIX objects shared over TAXII with the ISAC",
       "A screenshot of the script's output in an e-mail", "Nothing - indicators are only useful inside Kestrel"]
 

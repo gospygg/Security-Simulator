@@ -20,11 +20,14 @@ Save: save/campaign/progress.json
   case    the case file: pinned evidence and the campaign log
   session the beat in progress
 """
+import copy
+import random
 import threading
 import time
 
 from core import store
 from .beats import ACTS, ORDER, BY_ID
+from . import branches
 
 META = {"id": "campaign", "name": "Campaign", "icon": "🌊"}
 _lock = threading.RLock()
@@ -45,6 +48,7 @@ def _defaults(d):
     d.setdefault("case", {"pins": [], "log": []})
     d.setdefault("session", None)
     d.setdefault("stats", {"beats": 0, "searches": 0, "pins": 0, "replays": 0})
+    d.setdefault("act_start", {})        # act id -> everything as it was just before the act's first beat was first started
     return d
 
 
@@ -121,11 +125,88 @@ def start(body):
     if d.get("session") and d["session"]["beat"] != bid and not body.get("force"):
         raise ModeError(f"'{BY_ID[d['session']['beat']].META['title']}' is in progress. Finish or abandon it first.")
     s = {"beat": bid, "replay": st == "done", "started": time.time(), "state": {}}
+    act = _act_of(bid)
+    if st == "open" and bid == act["beats"][0] and act["id"] not in d["act_start"]:
+        d["act_start"][act["id"]] = _snapshot(d)
     mod = BY_ID[bid]
     if hasattr(mod, "init"):
         mod.init(s["state"], d["flags"], d)
     d["session"] = s
     return view()
+
+
+def _act_of(bid):
+    return next(a for a in ACTS if bid in a["beats"])
+
+
+def _snapshot(d):
+    return {"flags": copy.deepcopy(d["flags"]), "xp": d["xp"], "stats": dict(d["stats"]), "pins": len(d["case"]["pins"]), "log": len(d["case"]["log"]),
+            "t": time.time()}
+
+
+def _current_act():
+    """The act 'Reset this act' applies to: the one you're playing in; or, between acts, the one you last finished. None before you've started."""
+    d = _load()
+    if d.get("session"):
+        return _act_of(d["session"]["beat"])
+    playable = [a for a in ACTS if a["beats"]]
+    nxt = next((b for b in ORDER if not _done(b)), None)
+    if nxt:
+        a = _act_of(nxt)
+        if any(_done(b) for b in a["beats"]) or d["beats"].get(a["beats"][0]):
+            return a
+        i = playable.index(a)
+        return playable[i - 1] if i > 0 else None
+    return playable[-1]
+
+
+def reset_act(body):
+    """Put the campaign back to the start of the current act: its beats, and any later ones, unplayed; the story's choices, XP, stats, case
+    pins and log as they were before the act began. Earlier acts are untouched."""
+    d = _load()
+    a = _current_act()
+    if a is None:
+        raise ModeError("There's nothing to reset yet - you haven't started the campaign.")
+    if body.get("confirm") != "RESET":
+        raise ModeError("Type RESET to confirm.")
+    snap = d["act_start"].get(a["id"]) or (_snapshot(_defaults({})) if a is ACTS[0] else None)
+    if snap is None:
+        raise ModeError(f"{a['title']} was started before this option existed, so there's no saved starting point for it. Restart the campaign instead.")
+    later = ORDER[ORDER.index(a["beats"][0]):]
+    for b in later:
+        d["beats"].pop(b, None)
+    for x in ACTS[ACTS.index(a) + 1:]:
+        d["act_start"].pop(x["id"], None)
+    d["flags"] = copy.deepcopy(snap["flags"])
+    d["xp"] = snap["xp"]
+    d["stats"] = dict(snap["stats"])
+    d["case"]["pins"] = d["case"]["pins"][:snap["pins"]]
+    d["case"]["log"] = d["case"]["log"][:snap["log"]]
+    d["session"] = None
+    _log(f"{a['title']}: {a['name']} restarted from the beginning.")
+    return {"ok": True, "act": f"{a['title']}: {a['name']}"}
+
+
+def settings_actions():
+    """Extra buttons for this mode in the game's Settings page."""
+    with _lock:
+        a = _current_act()
+    if a is None:
+        return []
+    return [{"id": "reset_act", "label": f"Restart {a['title']}: {a['name']}",
+             "confirm": f"Restart {a['title']}: {a['name']} from its first beat? Every beat in it (and any later) is cleared, and your story choices, XP, "
+                        "pinned evidence and log go back to how they were before the act began. Earlier acts and other modes aren't touched.",
+             "typed": "RESET"}]
+
+
+def settings_action(action, body):
+    with _lock:
+        _load()
+        if action != "reset_act":
+            raise ModeError("Unknown action.")
+        r = reset_act(body)
+        _save()
+        return r
 
 
 def _sess():
@@ -138,7 +219,23 @@ def _sess():
 def _meta_public(m):
     act = next(a for a in ACTS if m["id"] in a["beats"])
     return {k: m[k] for k in ("id", "n", "title", "desk", "where", "clock", "from", "role", "brief", "objectives")} | {
-        "act": f"{act['title']}: {act['name']}", "gate": m.get("gate")}
+        "act": f"{act['title']}: {act['name']}", "gate": m.get("gate"), "branches": m["id"] in branches.BRANCHES}
+
+
+def _mix(node, beat):
+    """Shuffle every multiple-choice field's options, the same way every time for a given beat and field. Beats are written with the best answer
+    first (easy to read and grade by text); the player must never be able to learn 'it's always the first one'. keep_order: True opts out."""
+    if isinstance(node, dict):
+        if node.get("type") in ("radio", "select") and isinstance(node.get("options"), list) and node.get("id") and not node.get("keep_order"):
+            node = dict(node)
+            opts = list(node["options"])
+            random.Random(f"{beat}:{node['id']}").shuffle(opts)
+            node["options"] = opts
+            return node
+        return {k: _mix(v, beat) for k, v in node.items()}
+    if isinstance(node, list):
+        return [_mix(v, beat) for v in node]
+    return node
 
 
 def view():
@@ -148,7 +245,7 @@ def view():
         return {"session": None}
     mod = BY_ID[s["beat"]]
     st = s["state"]
-    desk = mod.view(st, d["flags"], d)
+    desk = _mix(mod.view(st, d["flags"], d), s["beat"])
     desk["pinned"] = [p["text"] for p in d["case"]["pins"]]
     return {"session": {"beat": s["beat"], "replay": s["replay"], "meta": _meta_public(mod.META), "seen_brief": st.get("seen_brief", False)}, "desk": desk}
 
@@ -173,6 +270,8 @@ def act(body):
         raise ModeError(str(e))
     if op == "search":
         d["stats"]["searches"] += 1
+    if isinstance(r, dict) and r.pop("with_view", False):
+        r["view"] = view()
     return view() if r is None else r
 
 
@@ -196,12 +295,16 @@ def finish():
     first = rec is None or not rec.get("passed", True)          # a failed checkpoint isn't "done" - the next try still counts
     xp = 0
     consequences = []
+    story = []
     if first and passed:
         d["flags"].update(flags)
         xp = pct * 3
         d["xp"] += xp
         d["stats"]["beats"] += 1
         consequences = mod.consequences(d["flags"]) if hasattr(mod, "consequences") else []
+        story = branches.changes(b, d["flags"])
+        for c in story:
+            _log(("⚠ " if c["kind"] == "warn" else "✔ ") + c["text"])
         _log(f"{mod.META['title']} finished - {pct}%.")
         for line in (mod.log_lines(d["flags"]) if hasattr(mod, "log_lines") else []):
             _log(line)
@@ -211,7 +314,7 @@ def finish():
     else:
         d["stats"]["replays"] += 1
     deb = {"beat": b, "title": mod.META["title"], "pct": pct, "got": got, "of": of, "xp": xp, "first": first, "gate": gate, "passed": passed,
-           "items": [{"label": i[0], "got": i[1], "of": i[2], "note": i[3]} for i in items], "consequences": consequences, "t": time.time(),
+           "items": [{"label": i[0], "got": i[1], "of": i[2], "note": i[3]} for i in items], "consequences": consequences, "story": story, "t": time.time(),
            "extra": mod.debrief_extra(st, d["flags"]) if hasattr(mod, "debrief_extra") else {}}
     if rec is None:
         rec = d["beats"][b] = {"pct": pct, "best": pct, "runs": 1, "t": time.time(), "debrief": deb}

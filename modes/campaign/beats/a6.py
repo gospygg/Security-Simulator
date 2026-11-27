@@ -16,16 +16,17 @@ APPL = [("hou", "SG-HOU-01 - Houston HQ, internet-facing, SecureGate 9.2.3, ~340
         ("lab", "SG-LAB-01 - IT test lab, not reachable from the internet, SecureGate 9.1.0")]
 WHY = [("kev", "It's on CISA's KEV list - it's being exploited in the wild"), ("epss", "EPSS 0.94: very likely to be exploited in the next 30 days"),
        ("cvss", "CVSS 9.8: network, no authentication, no user interaction"), ("exposed", "SG-HOU-01 is on the internet"),
-       ("actor", "The ISAC says BRACKISH TIDE scans for exposed VPNs"), ("vendor_opt", "The vendor marks the update as optional"),
-       ("users", "Only 340 people use the VPN")]
+       ("actor", "The ISAC says BRACKISH TIDE scans for exposed VPNs"), ("vendor_opt", "The vendor marks the 9.2.4 update as optional, not required"),
+       ("users", "Only 340 of Kestrel's staff use the VPN on a normal day")]
 WHY_OK = {"kev", "epss", "cvss", "exposed", "actor"}
-MITIG = ["Disable the Clientless Access web portal now (the vendor's workaround)", "Turn the VPN off until it's patched",
-         "Block TCP 443 to the appliance at the firewall", "Nothing - the patch is coming"]
+MITIG = ["Disable the Clientless Access web portal now (the vendor's workaround)", "Turn the whole VPN off for all 340 users until it's patched",
+         "Block TCP 443 to the appliance at the firewall, from everywhere", "Nothing yet - the patch is going in soon, so wait for it"]
 TYPES = ["Standard change (pre-approved)", "Normal change - next CAB on Thursday", "Emergency change - emergency CAB (ECAB)"]
-WINDOWS = ["Today 12:00-12:30 CDT, users told by 10:00 (the lunchtime dip in VPN use)", "Right now, without telling anyone",
-           "Thursday evening, after the normal CAB approves it", "By 27 October - CISA's due date"]
-APPROVERS = [("ciso", "Dana Okafor - CISO"), ("itops", "Mike Tran - IT Operations Manager"), ("owner", "Dale Kim - Director of Operations (business owner of remote access)"),
-             ("cfo", "Tom Weller - CFO"), ("hr", "Carla Mills - HR"), ("vendor", "Tessera Networks support")]
+WINDOWS = ["Today 12:00-12:30 CDT, at the lunchtime dip, users told by 10:00", "Right now, this minute, without telling the users first",
+           "Thursday evening 19:00-21:00, after the normal CAB approves it", "Any time before 27 October - CISA's due date for agencies"]
+APPROVERS = [("ciso", "Dana Okafor - CISO"), ("itops", "Mike Tran - IT Operations Manager"), ("owner", "Dale Kim - Director of Operations (owns remote access)"),
+             ("cfo", "Tom Weller - Chief Financial Officer (signs off budgets)"), ("hr", "Carla Mills - HR Director (staff communications)"),
+             ("vendor", "Tessera Networks support (the VPN vendor's helpdesk)")]
 APPR_OK = {"ciso", "itops", "owner"}
 AFTER = [("ver", "Confirm SG-HOU-01 reports version 9.2.5"), ("login", "Test a VPN login from outside the network"),
          ("scan", f"Re-scan SG-HOU-01 for {CVE}"), ("logs", "Check the VPN's logs for signs it was attacked before the patch"),

@@ -1,5 +1,5 @@
 // Security Simulator shell: mode tabs, home, stats, settings. It hosts the modes but holds none of their content.
-import { $, $$, api, esc, toast, modal, closeModal, confirmBox } from "/static/core.js";
+import { $, $$, api, esc, toast, modal, closeModal, confirmBox, typedConfirm } from "/static/core.js";
 
 const SHELL = { modes: [], settings: {}, current: null, mounted: null };
 
@@ -159,19 +159,39 @@ async function drawStats(root) {
 }
 
 // ---------------- settings
+async function drawModeActions(root) {      // extra per-mode buttons, e.g. the campaign's "Restart Act 2"
+  const r = await api("/api/core/mode_settings");
+  $$(".st-reset", root).forEach((row) => {
+    const acts = r.actions[row.dataset.m] || [];
+    $(".st-rx", row).innerHTML = acts.map((a) => `<button class="ghost danger" data-mact="${esc(a.id)}">${esc(a.label)}</button>`).join("");
+    $$("[data-mact]", row).forEach((b) => b.onclick = async () => {
+      const a = acts.find((x) => x.id === b.dataset.mact);
+      if (!(await typedConfirm(a.label + "?", a.confirm, a.typed || "RESET", "Restart"))) return;
+      try {
+        await api("/api/core/mode_action", { mode: row.dataset.m, action: a.id, confirm: a.typed || "RESET" });
+        toast("Done", `${a.label}: done.`, "good");
+      } catch (e) { toast("Couldn't do that", e.message, "warn"); }
+      drawModeActions(root);
+    });
+  });
+}
+
 async function drawSettings(root) {
   root.innerHTML = `<div class="pad settings"><h1>⚙️ Settings</h1>
     <section><h2>AI Mentor</h2><p class="muted">Every mode has its own mentor persona and chat history. They all run on your PC through Ollama - nothing leaves this computer.</p>
       <div id="ai-box">Checking Ollama…</div></section>
-    <section><h2>Progress</h2><p class="muted">Reset one mode's progress. Its notes and files are kept. Other modes are never touched.</p>
-      <div class="row wrap">${SHELL.modes.filter((m) => m.ready).map((m) => `<button class="ghost danger" data-reset="${m.id}">Reset ${m.icon} ${esc(m.name)}</button>`).join("")}</div></section>
+    <section><h2>Progress</h2><p class="muted">Each mode resets on its own. Its notes and files are kept, and no other mode is touched.</p>
+      <div class="st-resets" id="st-resets">${SHELL.modes.filter((m) => m.ready).map((m) => `<div class="st-reset" data-m="${m.id}"><span class="st-rn">${m.icon} ${esc(m.name)}</span>
+        <span class="st-rx"></span><button class="ghost danger" data-reset="${m.id}">Reset all ${esc(m.name)} progress</button></div>`).join("")}</div></section>
     <section><h2>About</h2><p>Security Simulator - local, offline training. Saves live in the <code>save</code> folder next to the app, one folder per mode.</p></section></div>`;
   $$("[data-reset]", root).forEach((b) => b.onclick = async () => {
     const m = SHELL.modes.find((x) => x.id === b.dataset.reset);
-    if (!(await confirmBox(`Reset ALL ${m.name} progress? (Notes and files stay.) This can't be undone.`, "Reset"))) return;
+    if (!(await typedConfirm(`Reset ${m.name}?`, `All ${m.name} progress is wiped. Its notes and files stay, and no other mode is touched. This can't be undone.`, "RESET", "Reset"))) return;
     await api("/api/core/reset", { mode: m.id });
     toast("Reset", `${m.name} progress was reset.`, "good");
+    drawModeActions(root);
   });
+  drawModeActions(root);
   const st = await api("/api/ai/status");
   const box = $("#ai-box", root);
   if (!st.running) {

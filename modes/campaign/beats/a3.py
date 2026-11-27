@@ -21,11 +21,12 @@ BENIGN = [("outlook.office.com", "198.51.100.171"), ("kestrel.sharepoint.example
           ("dispatchpro.example", "198.51.100.174"), ("weather.example", "198.51.100.180")]
 DATA_ANS = {"iso": "No - it only made small check-ins until the laptop was isolated", "blocked": "No - partway through, the connections stop getting any reply",
             "live": "Yes - one large upload of about 1.2 MB, after the server sent an 'upload' command"}
-WHAT = ["The infected host's name, the user name, a process ID and the loader version", "A list of files the attacker wants", "Kim Pham's password",
-        "An encryption key for ransomware"]
-NEXT = ["Collect evidence (memory and disk), then reimage it from a known-good image and reset Kim's credentials",
-        "Delete tide.dll and the Run key, then put it back on the network", "Run a full antivirus scan; if it comes back clean, reconnect it",
-        "Nothing more - the C2 is blocked, so it's harmless now"]
+WHAT = ["The host name, the user name, a process ID and the loader version", "A list of file paths on the laptop that the attacker wants copied",
+        "Kim Pham's Windows password and the Outlook session cookie", "An encryption key and a ransom note for the ransomware stage"]
+NEXT = ["Collect memory and disk evidence, reimage from a known-good image, reset Kim's credentials",
+        "Delete tide.dll and the TideSync Run key by hand, reboot, then put it back on the network",
+        "Run a full antivirus scan with the latest signatures; if it comes back clean, reconnect it",
+        "Nothing more - the C2 domain is blocked at the proxy, so the loader is harmless now"]
 
 
 def branch(F):

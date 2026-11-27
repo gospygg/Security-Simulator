@@ -261,8 +261,8 @@
    },
    {
     "n": 6,
-    "sel": "[data-reset]",
-    "label": "Reset one mode's progress"
+    "sel": ".st-reset[data-m=campaign]",
+    "label": "One mode's reset options"
    }
   ],
   "where": "00-getting-started.md \u203a Settings"
@@ -312,8 +312,8 @@
    },
    {
     "n": 4,
-    "sel": ".cp-actc.soon >> nth=0",
-    "label": "An act that isn't built yet"
+    "sel": ".cp-beat.st-locked >> nth=0",
+    "label": "A locked beat"
    }
   ],
   "where": "05-campaign.md \u203a Campaign map"
@@ -439,6 +439,103 @@
     "n": 2,
     "sel": ".fd-form",
     "label": "The form"
+   }
+  ],
+  "where": "05-campaign.md \u203a The desks"
+ },
+ "campaign-tabs": {
+  "id": "campaign-tabs",
+  "shot": "campaign-tabs",
+  "caption": "The directory in beat 13, with one account's details open.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".tb > .sc-tabs",
+    "label": "The beat's tabs"
+   },
+   {
+    "n": 2,
+    "sel": ".tb-list",
+    "label": "The objects"
+   },
+   {
+    "n": 3,
+    "sel": ".tb-detail",
+    "label": "The selected object's details and actions"
+   }
+  ],
+  "where": "05-campaign.md \u203a The desks"
+ },
+ "campaign-repeater": {
+  "id": "campaign-repeater",
+  "shot": "campaign-repeater",
+  "caption": "The request editor after logging in to the portal's API.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".rp-top",
+    "label": "Start from a template"
+   },
+   {
+    "n": 2,
+    "sel": "#rp-raw",
+    "label": "The raw request - edit anything"
+   },
+   {
+    "n": 3,
+    "sel": ".rp-resp",
+    "label": "The raw response"
+   },
+   {
+    "n": 4,
+    "sel": ".rp-hist",
+    "label": "Everything you've sent"
+   }
+  ],
+  "where": "05-campaign.md \u203a The desks"
+ },
+ "campaign-timeline": {
+  "id": "campaign-timeline",
+  "shot": "campaign-timeline",
+  "caption": "The forensic timeline in beat 16, filtered to browser history.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#tb-q",
+    "label": "Filter: shows rows containing this text"
+   },
+   {
+    "n": 2,
+    "sel": ".tb-list",
+    "label": "The timeline"
+   },
+   {
+    "n": 3,
+    "sel": ".tb-detail",
+    "label": "The selected row"
+   }
+  ],
+  "where": "05-campaign.md \u203a The desks"
+ },
+ "campaign-tabletop": {
+  "id": "campaign-tabletop",
+  "shot": "campaign-tabletop",
+  "caption": "The tabletop in beat 17, with the first decision open.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".tt-intro",
+    "label": "The situation"
+   },
+   {
+    "n": 2,
+    "sel": ".tt-inj.open",
+    "label": "The message that needs a decision now"
+   },
+   {
+    "n": 3,
+    "sel": ".tt-side",
+    "label": "How it works, and the wrap-up at the end"
    }
   ],
   "where": "05-campaign.md \u203a The desks"

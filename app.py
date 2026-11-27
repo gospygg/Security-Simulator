@@ -128,9 +128,24 @@ def route(path, body):
         threading.Timer(0.6, shutdown_all).start()
         return {"ok": True, "closing": BROWSER["proc"] is not None}
     if path == "/api/core/reset":
-        m, _ = _mode(body)
-        store.reset(m)
+        m, mod = _mode(body)
+        lock = getattr(mod, "_lock", None) or threading.RLock()
+        with lock:
+            store.reset(m)
+            if hasattr(mod, "_data"):                # the mode keeps its save in memory - drop it, or the next save writes the old progress back
+                mod._data = None
         return {"ok": True}
+    if path == "/api/core/mode_settings":           # extra per-mode buttons for the Settings page (e.g. the campaign's "restart this act")
+        out = {}
+        for m, mod in modes.MODES.items():
+            if hasattr(mod, "settings_actions"):
+                out[m] = mod.settings_actions()
+        return {"actions": out}
+    if path == "/api/core/mode_action":
+        m, mod = _mode(body)
+        if not hasattr(mod, "settings_action"):
+            raise UserError("That mode has no settings actions.")
+        return mod.settings_action(str(body.get("action", "")), body)
 
     # ---- notes: always inside one mode's own folder
     if path == "/api/notes/list":

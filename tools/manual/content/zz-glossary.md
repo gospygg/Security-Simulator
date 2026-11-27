@@ -548,7 +548,7 @@ The number at the start of a web response: 200 OK, 302 redirect, 403 forbidden, 
 
 ### IDOR
 case: yes
-aliases: insecure direct object reference
+aliases: insecure direct object reference, BOLA, broken object level authorization
 Insecure direct object reference: changing an ID in a request (like `?id=12` to `?id=13`) shows someone else's data because the server never checks it's yours.
 
 ### JWT
@@ -975,3 +975,121 @@ Trusted Automated Exchange of Intelligence Information: the protocol for sharing
 case: yes
 aliases: emergency CAB
 Emergency Change Advisory Board: the small group (usually security, IT operations and the business owner) that can approve an urgent change at any time.
+
+### SPN
+case: yes
+aliases: service principal name, service principal names
+Service principal name: the name a service registers in Active Directory (like `MSSQLSvc/sql01:1433`) so Kerberos knows which account runs it. Any domain user can ask for a ticket to any SPN - which is what Kerberoasting abuses.
+
+### gMSA
+case: yes
+aliases: group managed service account, group managed service accounts
+Group managed service account: a service account whose long, random password Active Directory creates and rotates by itself. Nothing to guess, nothing to crack.
+
+### krbtgt
+case: yes
+The hidden Active Directory account whose key signs every Kerberos ticket. Reset it twice, some hours apart, to invalidate forged (golden) tickets.
+
+### Golden ticket
+aliases: golden tickets
+A forged Kerberos ticket made with the krbtgt account's key. It works for any account, for as long as that key stays the same.
+
+### Scheduled task
+aliases: scheduled tasks
+A Windows job that runs a program on a timer or at logon. Attackers name theirs to look like Windows maintenance, as a way to keep running after a reboot.
+
+### Autoruns
+Everything set to start automatically on a Windows computer: Run keys, scheduled tasks, services and more. Sweeping every host's autoruns finds persistence the logs missed.
+
+### Prefetch
+Windows files that record when a program first and last ran, and what it loaded. A forensic analyst uses them to prove something executed.
+
+### Super-timeline
+aliases: super timeline
+One time-ordered list built from many sources on a disk image - file system, registry, event logs, prefetch, browser history - so you can read what happened minute by minute.
+
+### Eviction
+Removing an attacker from the network everywhere at once, in one planned window, after scoping everything they control. Removing things one at a time tips them off.
+
+### Request editor
+aliases: repeater
+A tool (like Burp Suite's Repeater) for writing a raw HTTP request, sending it and reading the raw response, then changing one thing and sending it again.
+
+
+### Insider threat
+aliases: insider, insiders, recruited insider
+Someone with legitimate access - an employee, contractor or partner - who misuses it, on purpose or by accident. A recruited insider is one an outside group approaches and pays.
+
+### Acceptable use policy
+aliases: AUP
+The rules staff agree to for using company systems, usually including that those systems may be monitored. It's what makes monitoring an employee's work accounts lawful and fair.
+
+### UEBA
+case: yes
+aliases: user and entity behaviour analytics, user behavior analytics
+User and entity behaviour analytics: learning each person's or system's normal activity and alerting when it changes - a night-shift worker's 23:00 is normal, a day worker's isn't.
+
+### USBSTOR
+case: yes
+The Windows registry key that records every USB storage device ever connected, with its make, model and serial number.
+
+### LNK file
+aliases: LNK files, shortcut file
+A Windows shortcut file. Windows makes one when a file is opened, recording the file's path and the drive's volume serial - even after the drive is unplugged.
+
+### Anti-forensics
+aliases: anti-forensic
+Destroying or hiding evidence: wiping browser history, emptying the Recycle Bin, running a "privacy cleaner". It often leaves traces of its own, such as in the $UsnJrnl.
+
+### SSO
+case: yes
+aliases: single sign-on
+Single sign-on: one identity (such as Entra ID) logs you in to many apps. Disable that identity and every SSO app goes with it; an app's own local accounts don't.
+
+### BYOD
+case: yes
+aliases: bring your own device
+Bring your own device: staff use their personal phones or laptops for work, with company apps managed but the device itself still theirs.
+
+### Selective wipe
+aliases: selective wipes
+Removing only the company's managed apps and data from a device, leaving the owner's own photos, apps and files alone. The right tool for a personal (BYOD) phone.
+
+### BCP
+case: yes
+aliases: business continuity plan
+Business continuity plan: how the business keeps its critical work going during a disruption - alternate sites, manual workarounds, staff safety.
+
+### DRP
+case: yes
+aliases: disaster recovery plan
+Disaster recovery plan: how IT systems and data are restored after they're lost - backups, rebuild order, recovery sites.
+
+### Immutable backup
+aliases: immutable backups, immutable copy
+A backup copy that can't be changed or deleted until its retention period ends - not even by an administrator. Ransomware crews delete backups first; this is the copy they can't.
+
+### Double extortion
+Encrypting a victim's data and also stealing it, then threatening to publish it unless the ransom is paid.
+
+### OFAC
+case: yes
+The US Treasury's Office of Foreign Assets Control. Paying a ransom to a sanctioned person or group can break US law, so a sanctions check comes before any payment.
+
+### KPI
+case: yes
+aliases: KPIs, key performance indicator
+Key performance indicator: a measure of how well a process works - like time to detect or patches applied within the SLA.
+
+### KRI
+case: yes
+aliases: KRIs, key risk indicator
+Key risk indicator: a measure of how much risk you carry - like accounts with remote access but no MFA.
+
+### Holding statement
+aliases: holding statements
+A short, factual statement issued early in an incident, before the full facts are known: something is happening, it's being handled, more will follow.
+
+### Out-of-band communication
+aliases: out-of-band
+Talking through channels separate from the systems under attack - phones, an outside messaging group - so the attacker can't read the response.

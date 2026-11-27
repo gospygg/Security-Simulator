@@ -482,7 +482,10 @@ def _stats(rows, spec):
                 v = sorted(set(map(_s, vals)))[:100]
             elif fn == "list":
                 v = list(map(_s, vals))[:100]
-            elif fn in ("earliest", "first"):
+            elif fn in ("earliest", "latest"):     # by event time, whatever order the rows are in
+                tv = [(i.get("_time", 0), get(i, fld)) for i in items if get(i, fld) is not None]
+                v = (min(tv, key=lambda x: x[0]) if fn == "earliest" else max(tv, key=lambda x: x[0]))[1] if tv else None
+            elif fn == "first":                    # first and last are in result order (newest first, as Splunk returns events)
                 v = vals[0] if vals else None
             else:
                 v = vals[-1] if vals else None

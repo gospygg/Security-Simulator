@@ -36,8 +36,10 @@ def F_area(id, label, placeholder="", rows=5):
     return {"id": id, "type": "textarea", "label": label, "placeholder": placeholder, "rows": rows}
 
 
-def F_select(id, label, options):
-    return {"id": id, "type": "select", "label": label, "options": list(options)}
+def F_select(id, label, options, keep_order=False):
+    """keep_order: the options are a sequence (times, sizes) - don't shuffle them for display."""
+    f = {"id": id, "type": "select", "label": label, "options": list(options)}
+    return f | ({"keep_order": True} if keep_order else {})
 
 
 def F_checks(id, label, options, cols=1):

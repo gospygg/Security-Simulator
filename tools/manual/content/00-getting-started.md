@@ -307,7 +307,7 @@ caption: The Settings page with Ollama running.
 3 | #ai-think | Think harder
 4 | #ai-warm | Load the model now
 5 | #ai-unload | Unload the model
-6 | [data-reset] | Reset one mode's progress
+6 | .st-reset[data-m=campaign] | One mode's reset options
 :::
 
 ### AI Mentor
@@ -322,7 +322,9 @@ caption: The Settings page with Ollama running.
 
 ### Progress
 
-One **Reset** button per mode. Resetting erases that mode's progress - missions, XP, ratings, challenge grades and history. It **keeps** that mode's notes and files, and never touches any other mode. You'll be asked to confirm, and it can't be undone.
+One row per mode, each with its own **Reset all … progress** button. There's no button that resets everything at once. Resetting erases that mode's progress - missions, XP, ratings, challenge grades and history. It **keeps** that mode's notes and files, and never touches any other mode. You type `RESET` to confirm, and it can't be undone.
+
+Some modes have extra options in their row. The campaign has **Restart Act …**, which takes the campaign back to the start of the act you're in - see [Restarting an act](#campaign-restart-act).
 
 ### About
 

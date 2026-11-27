@@ -52,3 +52,69 @@ VISH_PHONE = "(409) 555-0173"
 VPN_SPRAY_NET = "203.0.113."                # password spray sources .100-.140
 VPN_WIN_IP = "203.0.113.122"
 ISAC = "Gulf Coast Maritime & Logistics ISAC"
+
+# ---- Act 2 (Mon 12 - Fri 16 Oct)
+MON2, TUE2, WED2, THU2, FRI2, SAT1 = day(2026, 10, 12), day(2026, 10, 13), day(2026, 10, 14), day(2026, 10, 15), day(2026, 10, 16), day(2026, 10, 10)
+DC = ("DC01", "10.10.1.5")
+FS = ("FS01", "10.10.1.20")
+BKP = ("BKP01", "10.10.1.30")
+FIN022 = ("KST-FIN-022", "10.10.30.22")
+FLT031 = ("KST-FLT-031", "10.10.60.31")
+C2B_DOMAIN = "telemetry-cdn.example"        # the loader's second C2, used by the scheduled tasks
+C2B_IP = "203.0.113.91"
+ROGUE = "svc_print2"
+ROASTED = ["svc_routemaster", "svc_backup", "svc_sqlrpt"]
+PORTAL = "track.kestrel.example"
+SCRAPER_IP = "203.0.113.140"
+SCRAPER_ACCT = "freightdeals-llc"
+GHOLLIS_IP = "203.0.113.129"
+
+# ---- Act 3 (Mon 19 - Sat 24 Oct): the insider
+MON3, TUE3, WED3, THU3, FRI3, SAT3 = day(2026, 10, 19), day(2026, 10, 20), day(2026, 10, 21), day(2026, 10, 22), day(2026, 10, 23), day(2026, 10, 24)
+INSIDER = "tkeller"                           # not in PEOPLE on purpose: Act 1's generated logs draw on PEOPLE
+INSIDER_NAME = "Travis Keller"
+INSIDER_TITLE = "Dispatch Lead (night shift)"
+INSIDER_HOST = ("KST-DSP-101", "10.10.20.1")
+INSIDER_MGR = "Carla Ruiz, Dispatch Manager"
+INSIDER_APP_ACCT = "rm_tkeller"               # RouteMaster's own login - not tied to Active Directory
+INSIDER_EXT_MAIL = "loadboard.tk@mailbox.example"
+USB_SERIAL = "4C530001230915112553"            # SanDisk Ultra USB 3.0
+FILEDROP = "filedrop.example"
+FILEDROP_IP = "203.0.113.170"
+TMS = "routemaster.kestrel.example"           # Kestrel's transport management system
+BUYER = "brine_broker"                        # the handle buying the manifests
+CHANNEL = "Gulf Freight Leads"                # the paid channel selling them
+WALLET = "bc1q8tide0x4brackish7salt9m2k3"      # made-up wallet address
+
+# ---- Act 4 (Mon 2 - Sat 7 Nov): ransomware in hurricane season
+MON4, TUE4, WED4, THU4, FRI4, SAT4 = day(2026, 11, 2), day(2026, 11, 3), day(2026, 11, 4), day(2026, 11, 5), day(2026, 11, 6), day(2026, 11, 7)
+STORM = "Hurricane Odette"
+FAMILY = "TideLock"                          # BRACKISH TIDE's ransomware
+NOTE = "TIDELOCK_README.txt"
+EXT = ".tidelock"
+LEAKSITE = "tidelock-blog.example"          # the group's leak site (a made-up name, as everything here)
+CONTRACTOR = "ctr_bayline"                  # an IT contractor account added for the storm, no MFA
+CONTRACTOR_IP = "203.0.113.205"
+ADMIN = "adm_mtran"                         # Mike Tran's admin account
+
+
+def cst(day_epoch, hhmm, sec=0):
+    """UTC epoch for a Houston clock time after 1 November (CST = UTC-6)."""
+    h, m = map(int, hhmm.split(":"))
+    return day_epoch + (h + 6) * 3600 + m * 60 + sec
+
+
+def entry(F):
+    """How the ransomware crew gets in, from everything the player did before. Returns (kind, host_or_account, text)."""
+    from .beats.b8 import residuals
+    R = residuals(F)
+    if R["beaconing"]:
+        h = R["beaconing"][0]
+        return "residual", h, f"{h} - left with BRACKISH TIDE's loader after the October eviction"
+    if R["webshell"]:
+        return "webshell", "SG-HOU-01", "the VPN appliance SG-HOU-01 - its web shell from October was never rebuilt away"
+    if R["rogue"]:
+        return "rogue", ROGUE, f"{ROGUE} - the attacker's own account from October, never disabled"
+    if R["ghollis"]:
+        return "ghollis", "ghollis", "Greg Hollis's account - still with the attacker's Authenticator from October"
+    return "contractor", CONTRACTOR, f"{CONTRACTOR} - a storm-cover IT contractor account, created without MFA, phished on Sunday"

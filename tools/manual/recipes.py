@@ -1069,6 +1069,7 @@ def _cp_ff(pg, upto):
     if sys_path not in sys.path:
         sys.path.insert(0, sys_path)
     from modes.campaign import solve as SV
+    from modes.campaign.beats import BY_ID
 
     class Cx:
         def api(self, a, b=None):
@@ -1083,6 +1084,20 @@ def _cp_ff(pg, upto):
             SV.play_a2(Cx(), {})
         elif bid == "a4":
             api(pg, "campaign", "act", {"op": "run", "code": SV.MODEL_A4})
+        elif bid == "b2":
+            api(pg, "campaign", "act", {"op": "run", "code": SV.MODEL_B2})
+        elif bid in ("a8", "b9"):              # checkpoints gate the next act: answer them from the pool
+            pool = (SV.a8 if bid == "a8" else SV.b9).POOL
+            fields = api(pg, "campaign", "view")["desk"]["report"]["fields"]
+            api(pg, "campaign", "act", {"op": "answers", "values": {f["id"]: next(q for q in pool if f["label"].split(". ", 1)[1].startswith(q[1][:40]))[2][0]
+                                                                     for f in fields}})
+        elif BY_ID[bid].META["desk"] == "tabletop":     # every decision needs making before the beat can finish
+            while True:
+                tt_ = api(pg, "campaign", "view")["desk"]["tt"]
+                open_ = [j for j in tt_["injects"] if j["chosen"] is None]
+                if not open_:
+                    break
+                api(pg, "campaign", "act", {"op": "choose", "id": open_[0]["id"], "opt": 0})
         elif bid in ("p2", "a1", "a7"):
             for a in {"p2": ["ca_block", "rule", "warn"], "a1": SV.a1.REQUIRED}.get(bid, []):
                 api(pg, "campaign", "act", {"op": "respond", "action": a})
@@ -1113,7 +1128,40 @@ def _cp_script(page):
     page.wait_for_selector(".sd-st")
 
 
+@recipe("campaign-tabs")
+def _cp_tabs(page):
+    cp_page(page, lambda pg: _cp_ff(pg, "b3"))
+    page.wait_for_selector(".tb-obj")
+    page.click(".tb-obj tr[data-i]:has-text('Administrator')")
+    page.wait_for_timeout(300)
+
+
+@recipe("campaign-repeater")
+def _cp_repeater(page):
+    cp_page(page, lambda pg: _cp_ff(pg, "b4"))
+    page.wait_for_selector("#rp-raw")
+    page.click("#rp-send")
+    page.wait_for_selector(".rp-resp:has-text('token')")
+
+
+@recipe("campaign-timeline")
+def _cp_timeline(page):
+    cp_page(page, lambda pg: _cp_ff(pg, "b6"))
+    page.wait_for_selector(".tb-rec")
+    page.fill("#tb-q", "Browser")
+    page.wait_for_timeout(600)
+    page.click(".tb-t tr[data-i] >> nth=0")
+    page.wait_for_timeout(300)
+
+
+@recipe("campaign-tabletop")
+def _cp_tabletop(page):
+    cp_page(page, lambda pg: _cp_ff(pg, "b7"))
+    page.wait_for_selector(".tt-inj.open")
+
+
 @recipe("campaign-form")
 def _cp_form(page):
     cp_page(page, lambda pg: _cp_ff(pg, "a6"))
     page.wait_for_selector(".fd-form")
+

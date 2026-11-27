@@ -142,3 +142,7 @@ blockquote { margin: 8px 0; padding: 6px 12px; border-left: 3px solid var(--acce
 @media (max-width: 1850px) { .top-right .tbl { display: none; } #tb-help .tbl { display: inline; } .topbtn { padding: 6px 9px; } }
 @media (max-width: 1650px) { .brand-name { display: none; } }
 @media (max-width: 1450px) { #tb-help .tbl { display: none; } }
+.st-resets { display: flex; flex-direction: column; gap: 6px; }
+.st-reset { display: grid; grid-template-columns: 190px 1fr auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.st-reset:last-child { border-bottom: 0; }
+.st-rx { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
