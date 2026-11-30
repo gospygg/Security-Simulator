@@ -10,4 +10,5 @@ This program has a built-in mentor for guidance when needed, and the option to d
 
 This simulator also uses real programs like Wireshark and Autopsy, both free downloads. The scripting sections run your code in the real Python, Bash and PowerShell on your PC.
 
-A full illustrated manual is built in, and a self test (selftest.bat) checks every section.
+A full illustrated manual is built in.
+
