@@ -144,7 +144,7 @@ Microsoft's command shell and scripting language for Windows. Script Lab runs Po
 
 ### Python
 case: yes
-The programming language Security Simulator is written in. You need Python 3.9 or newer to run the game, and Script Lab teaches you to write it.
+The programming language Security Simulator is written in. You need Python 3.9 or newer to run the game. [Python Academy](#academy) teaches it from zero, and Script Lab puts it to work.
 
 ### Rank
 aliases: ranks
@@ -1135,3 +1135,15 @@ A remote support tool built into Windows: a helper can see and control another p
 aliases: ticketing system, service desk software
 case: yes
 IT service management software, where every request and incident is logged as a ticket, worked and closed. ServiceNow and Jira Service Management are common examples. The Help Desk mode's Tickets page works like one.
+
+### Socket
+aliases: sockets
+One end of a network connection that a program opens to send and receive data. Python's socket module is how scripts talk to network services. Taught in [Python Academy](#academy) Unit 13.
+
+### Port scan
+aliases: port scanner, port scanning, port scans
+Checking a host's ports one by one to see which accept a connection, and so which services it runs. Nmap is the usual tool; Python Academy has you write a simple one against its practice network.
+
+### Banner grabbing
+aliases: banner grab
+Connecting to a service and reading the first text it sends back, which often names the software and its version.

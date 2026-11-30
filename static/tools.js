@@ -179,6 +179,12 @@ export const TOOLS = {
     job: "The scripting language analysts reach for first: parsing logs, pulling IOCs, calling APIs.",
     real: "This is the real thing (the same Python that runs the game). Free from python.org.",
   },
+  academy: {
+    name: "Python 3", maker: "Python Software Foundation", kind: "real", icon: "🐍",
+    what: "Your code really runs in Python 3 on your PC - the same Python that runs this game - in a fresh folder holding only the exercise's files.",
+    job: "The scripting language analysts reach for first: parsing logs, pulling out IOCs, calling APIs, automating reports.",
+    real: "This is the real thing. Free from python.org. The editor here is a small code editor, like a mini VS Code.",
+  },
   terminal: {
     name: "Analyst workstation terminal (whois, nslookup, dig, ping, nmap)", maker: "", kind: "sim", icon: "🖥️",
     what: "A command line with the recon tools CySA+ asks about. nmap scans hosts and ports; whois, nslookup and dig look up domain and DNS information.",

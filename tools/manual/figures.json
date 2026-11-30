@@ -1587,6 +1587,202 @@
   ],
   "where": "20-script.md \u203a Lab settings"
  },
+ "academy-home": {
+  "id": "academy-home",
+  "shot": "academy-home",
+  "caption": "Python Academy Home.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".ac-rankbox",
+    "label": "Rank, XP and how many exercises you've passed"
+   },
+   {
+    "n": 2,
+    "sel": ".ac-resume.nx",
+    "label": "Next up: one click takes you to the next lesson or project"
+   },
+   {
+    "n": 3,
+    "sel": ".ac-unit >> nth=0",
+    "label": "A unit: its lessons, its project and the test-out button"
+   },
+   {
+    "n": 4,
+    "sel": ".ac-ctx .ac-prog",
+    "label": "Your progress through the whole course"
+   },
+   {
+    "n": 5,
+    "sel": ".ac-nav",
+    "label": "The pages of the Academy"
+   }
+  ],
+  "where": "25-academy.md \u203a Home"
+ },
+ "academy-lesson": {
+  "id": "academy-lesson",
+  "shot": "academy-lesson",
+  "caption": "A lesson: the reading with runnable examples on the left, the exercises on the right.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".ac-read h1",
+    "label": "The lesson"
+   },
+   {
+    "n": 2,
+    "sel": ".ac-ex-run >> nth=0",
+    "label": "A runnable example"
+   },
+   {
+    "n": 3,
+    "sel": ".ac-extabs",
+    "label": "The lesson's exercises (\u2705 = passed)"
+   },
+   {
+    "n": 4,
+    "sel": ".ac-exbox .ac-exh",
+    "label": "The exercise you're on"
+   },
+   {
+    "n": 5,
+    "sel": ".toolstrip",
+    "label": "Your code runs in the real Python 3"
+   }
+  ],
+  "where": "25-academy.md \u203a Lessons"
+ },
+ "academy-check": {
+  "id": "academy-check",
+  "shot": "academy-check",
+  "caption": "A Write it exercise after a check that didn't pass.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": "#x-given",
+    "label": "Already set for you: these lines run before your code (the line numbers carry on into your editor)"
+   },
+   {
+    "n": 2,
+    "sel": "#x-ed",
+    "label": "Your code"
+   },
+   {
+    "n": 3,
+    "sel": ".ac-bar",
+    "label": "Run, Check, Hint, New data, Reset code, Show answer, Drill this"
+   },
+   {
+    "n": 4,
+    "sel": ".ac-diff",
+    "label": "The first line where your output differs from what's expected"
+   },
+   {
+    "n": 5,
+    "sel": ".ac-hints",
+    "label": "Hints you've opened"
+   }
+  ],
+  "where": "25-academy.md \u203a Lessons"
+ },
+ "academy-project": {
+  "id": "academy-project",
+  "shot": "academy-project",
+  "caption": "A unit project.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".ac-prompt",
+    "label": "The task, with the exact output to produce"
+   },
+   {
+    "n": 2,
+    "sel": ".ac-steps",
+    "label": "Steps to work through"
+   },
+   {
+    "n": 3,
+    "sel": "#x-given",
+    "label": "The data for this run (hidden checks use other data too)"
+   },
+   {
+    "n": 4,
+    "sel": "#x-ed",
+    "label": "Your code - the buttons stay at the bottom of the screen as you scroll"
+   }
+  ],
+  "where": "25-academy.md \u203a Projects"
+ },
+ "academy-drill": {
+  "id": "academy-drill",
+  "shot": "academy-drill",
+  "caption": "A Drill rep.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".ac-dlv .steps",
+    "label": "Your drill level for this exercise, 0 to 5"
+   },
+   {
+    "n": 2,
+    "sel": ".ac-dlv .kpis",
+    "label": "Level name, clean reps in a row (2 moves you up), total reps"
+   },
+   {
+    "n": 3,
+    "sel": ".ac-fmt",
+    "label": "This rep's format"
+   },
+   {
+    "n": 4,
+    "sel": "#dr-bar",
+    "label": "Run, Check, Hint, Show answer, Skip this rep (Next rep once you pass)"
+   }
+  ],
+  "where": "25-academy.md \u203a Drills"
+ },
+ "academy-quiz": {
+  "id": "academy-quiz",
+  "shot": "academy-quiz",
+  "caption": "A test-out question.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".ac-quiz .muted.small",
+    "label": "Question number, right so far, and how many you need"
+   },
+   {
+    "n": 2,
+    "sel": "#qz-code",
+    "label": "The code to read"
+   },
+   {
+    "n": 3,
+    "sel": "#qz-ans",
+    "label": "Type exactly what it prints"
+   }
+  ],
+  "where": "25-academy.md \u203a Test-outs"
+ },
+ "academy-reference": {
+  "id": "academy-reference",
+  "shot": "academy-reference",
+  "caption": "The cheat sheet.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".ac-ref .card >> nth=0",
+    "label": "One unit's key points"
+   },
+   {
+    "n": 2,
+    "sel": ".ac-refl a >> nth=0",
+    "label": "Click a lesson to open it"
+   }
+  ],
+  "where": "25-academy.md \u203a Cheat sheet"
+ },
  "appsec-home": {
   "id": "appsec-home",
   "shot": "appsec-home",

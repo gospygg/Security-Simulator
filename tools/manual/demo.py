@@ -122,6 +122,31 @@ def forensics():
         "session": None, "last_seen": now})
 
 
+def academy():
+    from modes.academy import UNITS, XP
+    now = time.time()
+    ex, xp, n = {}, 0, 0
+    lessons = [l for u in UNITS[:5] for l in u.lessons] + list(UNITS[5].lessons[:2])     # Units 1-5 done, Unit 6 under way
+    for l in lessons:
+        for x in l.exercises:
+            ex[x.id] = {"done": True, "attempts": 1 + n % 3, "hints": n % 4 == 0, "revealed": False, "first_try": n % 3 == 0, "t": now - 3600 * (len(ex) + 1)}
+            xp += XP[x.kind]
+            n += 1
+    for u in UNITS[:5]:
+        if u.n != 4:
+            ex[u.project.id] = {"done": True, "attempts": 3, "hints": 1, "revealed": False, "first_try": False, "t": now - 7200}
+            xp += XP["project"]
+    l3 = UNITS[5].lessons[2]
+    ex[l3.exercises[0].id] = {"done": True, "attempts": 2, "hints": 0, "revealed": False, "first_try": False, "t": now - 600}
+    first = [x.id for x in UNITS[1].lessons[3].exercises if x.kind == "write"][:2]
+    drill = {i: {"level": 3 - k, "streak": 1, "reps": 9 - 3 * k, "clean": 6 - 2 * k, "best": 3 - k, "last": now - 5000} for k, i in enumerate(first)}
+    _write("academy", {
+        "xp": xp + 40 + 30, "minutes": 410.0, "last_seen": now, "ex": ex, "seeds": {}, "drafts": {},
+        "units": {"u4": {"tested_out": True, "quiz_best": 6}}, "drill": drill, "session": None,
+        "last": {"page": "lesson", "id": l3.id},
+        "stats": {"checks": 212, "passes": 151, "first_try": 58, "runs": 486, "hints": 37, "reveals": 4, "examples": 120}})
+
+
 def ir():
     now = time.time()
     done = {"1": {"pct": 92, "stars": 3, "t": now - 172800}, "2": {"pct": 81, "stars": 2, "t": now - 86400}, "3": {"pct": 74, "stars": 2, "t": now - 43200}}
@@ -180,6 +205,7 @@ def main():
         return 1
     soc()
     script()
+    academy()
     appsec()
     helpdesk()
     vuln()

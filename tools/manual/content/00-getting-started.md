@@ -12,6 +12,7 @@ Every job is a separate **mode** with its own tab. Modes never share progress, f
 |---|---|
 | 🛡️ SOC Analyst | Triage alerts and investigate them in a Splunk-style SIEM, plus the Packet Lab (Wireshark-style) and Intel & Hunting add-ons |
 | ⌨️ Script Lab | Write Python, Bash and PowerShell that is actually run against real log, CSV and JSON files |
+| 🐍 Python Academy | Learn Python from zero, aimed at security scripting: lessons, exercises your code really runs, projects and endless drills |
 | 🔐 AppSec | Test a deliberately vulnerable web application through an intercepting proxy |
 | 🎧 Help Desk | Work tickets, Active Directory, Microsoft 365 and remote support for a healthcare client |
 | 🩹 Vuln Management | Run a vulnerability management program: assets, scans, findings, remediation and reports |
@@ -268,7 +269,7 @@ caption: The tool strip above AppSec's Proxy.
 | Label | Meaning |
 |---|---|
 | **SIMULATED** | A training copy built into the game: the same ideas, layout and names as the real tool, with nothing to install. |
-| **REAL** | The real program running on your PC (Script Lab's languages, the campaign's Python, and Wireshark or Autopsy in [Real tool mode](#gs-realtools)). |
+| **REAL** | The real program running on your PC (Script Lab's languages, Python Academy's Python, the campaign's Python, and Wireshark or Autopsy in [Real tool mode](#gs-realtools)). |
 | **NO TOOL** | Work that isn't done in a software tool, like a tabletop exercise or a written report. |
 
 **ⓘ About this tool** explains what the tool does, how it's used on the job, and how to get the real one, often for free. It also lists each part of the tool and marks the one you're in.
@@ -281,6 +282,7 @@ caption: The tool strip above AppSec's Proxy.
 | SOC Analyst | Intel & Hunting ▸ Workbench / ATT&CK | Threat hunting workbench (SIEM + ATT&CK + YARA) / MITRE ATT&CK |
 | SOC Analyst | Incident Drills | An EDR console, like Microsoft Defender for Endpoint or CrowdStrike Falcon |
 | Script Lab | Workbench, Playground | Python 3, Git Bash and Windows PowerShell (real) |
+| Python Academy | Lessons, Projects, Drills | Python 3 (real) |
 | AppSec | Proxy | Burp Suite: Browser, Proxy (HTTP history, Intercept), Repeater, Intruder, Decoder, Scanner, Exploit server |
 | Help Desk | Tickets | IT service desk ticketing (an ITSM tool), like ServiceNow or Jira Service Management |
 | Help Desk | Directory (AD) | Active Directory Users and Computers (ADUC) |

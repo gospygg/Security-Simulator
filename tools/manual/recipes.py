@@ -900,6 +900,79 @@ def _ir_room(page):
     page.wait_for_timeout(800)
 
 
+# ------------------------------------------------------------------------------------------------ Python Academy
+def ac_page(page, name, arg_js="null", setup=None):
+    shell(page, "localStorage.setItem('ac.drawerOpen','0');localStorage.setItem('ac.font','14');")
+    try:
+        api(page, "academy", "leave")
+    except Exception:
+        pass
+    if setup:
+        setup()
+    to_mode(page, "academy")
+    page.wait_for_selector(".ac-home")
+    page.evaluate(f"import('/static/academy/app.js').then((a) => a.go('{name}', {arg_js}))")
+    page.wait_for_timeout(1600)
+
+
+@recipe("academy-home")
+def _ac_home(page):
+    ac_page(page, "home")
+    page.wait_for_selector(".ac-unit")
+
+
+@recipe("academy-lesson")
+def _ac_lesson(page):
+    ac_page(page, "lesson", "'6.3'")
+    page.wait_for_selector(".ac-exbox .ac-exh")
+    page.evaluate("document.querySelector('.ac-ex-run')?.scrollIntoView({block: 'center'})")
+    page.click(".ac-ex-run .ex-run")
+    page.wait_for_timeout(1200)
+
+
+@recipe("academy-check")
+def _ac_check(page):
+    ac_page(page, "lesson", "'6.3'", setup=lambda: api(page, "academy", "reset_code", {"ex": "6.3b"}))
+    page.wait_for_selector("#x-ed .CodeMirror")
+    page.evaluate("""() => document.querySelector('#x-ed .CodeMirror').CodeMirror.setValue(
+        'total = 0\\nfor user in fails:\\n    total += fails[user]\\nprint(total)\\nprint(max(fails))')""")
+    page.click("#x-hint")
+    page.wait_for_timeout(700)
+    page.click("#x-check")
+    page.wait_for_selector(".ac-diff", timeout=20000)
+    page.evaluate("document.querySelector('#x-given')?.scrollIntoView({block: 'start'})")
+    page.wait_for_timeout(500)
+
+
+@recipe("academy-project")
+def _ac_project(page):
+    ac_page(page, "project", "'u4'")
+    page.wait_for_selector(".ac-steps")
+
+
+@recipe("academy-drill")
+def _ac_drill(page):
+    ac_page(page, "drill", setup=lambda: api(page, "academy", "drill_start", {"ex": "2.4a"}))
+    page.wait_for_selector(".ac-dlv")
+
+
+@recipe("academy-quiz")
+def _ac_quiz(page):
+    def setup():
+        api(page, "academy", "quiz_start", {"unit": "u6"})
+        for _ in range(2):                           # the two Read & explain questions come first; answer them to reach a code one
+            if (api(page, "academy", "quiz_view").get("quiz") or {}).get("item", {}).get("type") == "mcq":
+                api(page, "academy", "quiz_answer", {"answer": 1})
+    ac_page(page, "quiz", setup=setup)
+    page.wait_for_selector("#qz-code .CodeMirror")
+
+
+@recipe("academy-reference")
+def _ac_ref(page):
+    ac_page(page, "reference")
+    page.wait_for_selector(".ac-ref .card")
+
+
 # ------------------------------------------------------------------------------------------------ Exam Prep
 def ep_page(page, nav=None, session=None):
     """Open Exam Prep (coach drawer closed). session: a function that starts something through the API before the mode opens."""

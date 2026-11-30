@@ -17,7 +17,7 @@ from .beats import ORDER, a1, a2, a3, a4, a5, a6, a7, a8, b1, b2, b3, b4, b5, b6
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.dirname(os.path.dirname(HERE))
-OTHER = ["soc", "script", "appsec", "helpdesk", "vuln", "forensics", "ir", "examprep", "pentest"]
+OTHER = ["soc", "script", "academy", "appsec", "helpdesk", "vuln", "forensics", "ir", "examprep", "pentest"]
 MODEL_A4 = r'''import re
 text = open("headers.txt", encoding="utf-8").read() + "\n" + open("proxy.log", encoding="utf-8").read()
 out = set()

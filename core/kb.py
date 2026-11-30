@@ -12,7 +12,7 @@ import threading
 
 APP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(APP_DIR, "tools", "manual", "content")
-FILE_MODE = {"00": "general", "05": "campaign", "10": "soc", "20": "script", "30": "appsec", "40": "helpdesk", "50": "vuln",
+FILE_MODE = {"00": "general", "05": "campaign", "10": "soc", "20": "script", "25": "academy", "30": "appsec", "40": "helpdesk", "50": "vuln",
              "60": "forensics", "70": "ir", "80": "examprep", "zz": "general"}
 LEARN = {"soc": ["modes.soc.learn", "modes.soc.pk.learn"], "script": ["modes.script.learn"], "appsec": ["modes.appsec.learn"],
          "helpdesk": ["modes.helpdesk.learn"], "vuln": ["modes.vuln.learn"], "forensics": ["modes.forensics.learn"], "ir": ["modes.ir.learn"]}
