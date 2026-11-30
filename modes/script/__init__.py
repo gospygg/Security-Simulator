@@ -17,7 +17,7 @@ import threading
 import time
 
 from core import coachkey as K, store
-from . import runner, story, learn
+from . import runner, story, learn, academy_links
 from . import tasks_core as T
 from . import tasks_basic, tasks_mid, tasks_adv  # noqa: F401  (they register the task library)
 
@@ -179,8 +179,16 @@ def job_view(key):
             and not (s["kind"] in ("free", "drill") and pref not in s.get("langs", [pref])) and s["kind"] != "challenge":
         j["lang"] = pref                # untouched task: follow the language you're using now
     out = job_public(j, s)
-    if j["type"] == "quiz":
+    if j["type"] == "quiz":         # a quick question: point at the lessons behind the mission's tasks
+        m = story.BY_ID.get(s.get("ref")) if s["kind"] == "story" else None
+        seen, acad = set(), []
+        for o in (m["objectives"] if m else []):
+            for les in academy_links.lessons(o.get("tid")):
+                if les["id"] not in seen:
+                    seen.add(les["id"]); acad.append(les)
+        out["academy"] = acad[:4]
         return out
+    out["academy"] = academy_links.lessons(j["tid"])
     c = T.case(j["tid"], j["params"], j["seed"])
     lang = j["lang"]
     steps = _hint_steps(j, lang)
@@ -1082,7 +1090,10 @@ def selftest():
             if l not in [x["id"] for x in learn.LESSONS]:
                 print(f"  FAIL mission {m['id']}: unknown lesson {l}")
                 fails += 1
-    print(f"  Story: {len(story.MISSIONS)} missions ok")
+    for p in academy_links.check():
+        print("  FAIL", p)
+        fails += 1
+    print(f"  Story: {len(story.MISSIONS)} missions ok · Python Academy links: {len(academy_links.LINKS)} tasks")
     df = 0
     for m in story.MISSIONS:
         for tid in _drill_tids(m["id"]):

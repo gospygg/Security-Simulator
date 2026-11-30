@@ -99,6 +99,10 @@ caption: A lesson: the reading with runnable examples on the left, the exercises
 
 **◀ Hide lesson** (top right of the reading) folds the reading away, so the exercise gets the whole width. **📖 Show lesson ▶**, the narrow strip on the left, brings it back. Collapse the side bar (**«**) and hide the mentor (**🧑‍🏫**) too for the biggest editor. The game remembers each choice.
 
+### Lesson previews {#academy-preview}
+
+Script Lab's **🐍 Learn this in Python Academy** button ([Learn it in Python Academy](#script-academy)) can open a lesson you haven't reached yet. It opens as a **👀 Preview**: you can read it and run its examples, but its exercises show 🔒 until you get there in order, and nothing about your Academy progress changes. While you're visiting from Script Lab, the top bar shows **↩ Back to Script Lab · Mission N**, which returns you to the task you came from.
+
 ### Runnable examples {#academy-examples}
 
 Every example in a lesson that has a **▶ Run** button is a small editor: change the code and run it again as often as you like. **↺ Reset** puts the original back. Nothing is graded and nothing can break - it's your sandbox. Examples that read files or talk to the network (Units 8 and 13) are shown as plain code instead, because they need an exercise's files or practice network.
@@ -134,7 +138,7 @@ caption: A Write it exercise after a check that didn't pass.
 | **👁 Show answer** | Shows the model answer. You still need to pass the check yourself, for less XP |
 | **🔁 Drill this** | Starts a [Drill](#academy-drill) on this exercise |
 
-Your code is saved as you type, so you can leave and come back. After you pass, **Compare with the model answer** shows another way to write it.
+Your code is saved as you type, so you can leave and come back. **Tab** finishes a name that's already in your code or in the gray box ([Tab completion](#gs-complete)); anywhere else it indents. After you pass, **Compare with the model answer** shows another way to write it.
 
 ### How your code is checked {#academy-checking}
 

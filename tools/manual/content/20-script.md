@@ -177,6 +177,17 @@ caption: The first hint step revealed.
 3 | #wp-hint | Reveal the next step
 :::
 
+### Learn it in Python Academy {#script-academy}
+
+**🐍 Learn this in Python Academy**, under the task list, opens the [Python Academy](#academy) lesson that teaches the Python behind the task you've selected. When more than one lesson applies, you pick from a short list; the first is the main one. On a quick question, it lists the lessons behind the whole mission. Every task in Script Lab has at least one lesson.
+
+- **Your work here is kept.** Your code, hints and score stay exactly as they were, and the mission (or drill, Free Roam or practice task) keeps running.
+- **↩ Back to Script Lab**, at the top of the Academy, brings you straight back to the same task. It stays there while you move around the Academy; **✕** next to it hides it.
+- If you haven't reached that lesson in the Academy yet, it opens as a **preview** ([Lesson previews](#academy-preview)).
+- Working in Bash or PowerShell? The idea is the same; the lessons teach it in Python.
+
+Nothing else crosses between the two sections: each keeps its own progress, XP and saves. The button isn't shown during a Challenge.
+
 ### The editor {#script-editor}
 
 | Control | What it does |
@@ -187,7 +198,9 @@ caption: The first hint step revealed.
 | ✔ Submit (Ctrl+Shift+Enter) | Runs the sample **plus 3 hidden tests** with different data. Counts as an attempt. |
 | ⋯ More | Reset to the starting code; ask Devi to explain your code; **🏳 Show me the full answer** (not in Challenges); put the revealed answer in the editor; open this task's full guide. |
 
-Other editor keys: **Ctrl+/** comments or uncomments a line, **Ctrl+S** saves (in the Playground), Tab indents, and brackets and quotes close themselves. Indent size and font size are in [Lab settings](#script-settings).
+Other editor keys: **Ctrl+/** comments or uncomments a line, **Ctrl+S** saves (in the Playground), and brackets and quotes close themselves. Indent size and font size are in [Lab settings](#script-settings).
+
+**Tab completion** ([Tab completion](#gs-complete)): type the start of a name that's already in your code (a variable, a function, an import, a PowerShell `$variable`) and press **Tab** to finish it. Anywhere else, Tab indents.
 
 ### Output and checking {#script-output}
 

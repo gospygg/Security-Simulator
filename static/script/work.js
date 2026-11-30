@@ -1,5 +1,5 @@
 // Script Lab - the Workbench: the task, its files, hints, the code editor and the output checker.
-import { $, $$, esc, toast, modal, closeModal, md, debounce, confirmBox } from "/static/core.js";
+import { $, $$, esc, toast, modal, closeModal, md, debounce, confirmBox, jump } from "/static/core.js";
 import { S, lab, LANGS, CM_MODE, stars, nav } from "./ctx.js";
 import { makeEditor } from "./editor.js";
 import { sessionChanged, mentorAsk, startMission, startDrill, drawCtx } from "./app.js";
@@ -72,6 +72,7 @@ function drawSide() {
     foot = `<button class="${cur.done ? "primary" : ""} wide" id="ws-next">${cur.done ? "Next task ▶" : "Skip this task ▶"}</button>`;
   }
   if (s.kind === "challenge") foot = `<button class="wide" id="ws-chfin">Finish the run</button>`;
+  else foot += `<button class="wide ghost" id="ws-academy" title="Open the Python Academy lesson that teaches this - a button there brings you straight back here">🐍 Learn this in Python Academy</button>`;
   box.innerHTML = head + list + `<div class="ws-foot">${foot}</div><div class="ws-panel" id="ws-panel"></div>`;
   $$(".ws-job", box).forEach((b) => b.onclick = () => openJob(b.dataset.k));
   $("#ws-finish", box)?.addEventListener("click", finishMission);
@@ -81,6 +82,27 @@ function drawSide() {
   $("#ws-practice", box)?.addEventListener("click", () => startDrill(s.ref));
   $$("[data-les]", box).forEach((a) => a.onclick = (e) => { e.preventDefault(); nav("course", { id: a.dataset.les }); });
   $("#ws-chfin", box)?.addEventListener("click", () => $("#ctx-leave", S.root)?.click());
+  $("#ws-academy", box)?.addEventListener("click", toAcademy);
+}
+
+// 🐍 the lesson(s) behind the selected task, in Python Academy. Only "which lesson" and "where to come back to" travel.
+function toAcademy() {
+  const les = S.job?.academy || [];
+  if (!les.length) { toast("No lesson for this one", "Pick a task in the list first.", "warn"); return; }
+  const s = S.sess.session;
+  const where = s.kind === "story" ? `Mission ${s.ref}` : s.kind === "drill" ? "your drill" : s.kind === "free" ? "Free Roam" : "the practice task";
+  const go = (id) => {
+    closeModal();
+    jump("academy", { lesson: id, back: { mode: "script", label: `↩ Back to Script Lab · ${where}`, handoff: { job: S.jobKey } } });
+  };
+  const task = S.job.type === "quiz" ? "this mission" : `“${S.job.title}”`;
+  const b = modal(`<div class="cf"><h2>🐍 Learn this in Python Academy</h2>
+    <p class="muted">The lessons that teach the Python behind ${esc(task)}. Your work here is kept: <b>↩ Back to Script Lab</b> at the top of the Academy brings you straight back.</p>
+    ${S.job.lang && S.job.lang !== "python" ? `<p class="small muted">You're working in ${esc(LANGS[S.job.lang] || S.job.lang)}. The idea is the same; the lessons teach it in Python.</p>` : ""}
+    <div class="acl">${les.map((l, i) => `<button class="${i === 0 ? "primary" : "ghost"} acl-it" data-l="${esc(l.id)}"><b>${esc(l.id)}</b> ${esc(l.title)}${i === 0 ? ` <span class="small">· main lesson</span>` : ""}</button>`).join("")}</div>
+    <div class="row end"><button class="ghost" id="acl-x">Cancel</button></div></div>`);
+  $$(".acl-it", b || document).forEach((x) => x.onclick = () => go(x.dataset.l));
+  $("#acl-x").onclick = closeModal;
 }
 
 async function openJob(key) {

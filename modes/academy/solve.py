@@ -93,6 +93,21 @@ def run():
                 bad(f"play-through: {x.id} didn't pass with its own answer")
         if A.api("hub", {})["units"][0]["lessons"][1]["status"] != "open":
             bad("finishing lesson 1 didn't open lesson 2")
+        # a link from Script Lab: a locked lesson opens as a preview, its exercises stay locked, progress untouched
+        last = dict(A._data.get("last") or {})
+        pv = A.api("lesson", {"id": "11.2", "preview": True})
+        if not pv.get("preview") or A._data.get("last") != last:
+            bad("preview: a locked lesson didn't open as a preview, or it moved 'last'")
+        try:
+            A.api("check", {"ex": pv["exercises"][0]["id"], "code": "print(1)"})
+            bad("preview: a locked lesson's exercise could be checked")
+        except ModeError:
+            pass
+        try:
+            A.api("lesson", {"id": "11.2"})
+            bad("preview: a locked lesson opened without preview")
+        except ModeError:
+            pass
         wx = next(x for x in UNITS[0].lessons[0].exercises if x.drill)
         dv = A.api("drill_start", {"ex": wx.id})["drill"]
         for _ in range(12):
@@ -114,7 +129,7 @@ def run():
             res = A.api("quiz_answer", {"answer": ans})
         if not res.get("passed") or not A.api("hub", {})["units"][1]["open"]:
             bad("test-out: a perfect test-out didn't open unit 2")
-        print("  Play-through: unlocking, drills and test-out" + (" ok" if not fails else ""))
+        print("  Play-through: unlocking, previews, drills and test-out" + (" ok" if not fails else ""))
     finally:
         store.SAVE_DIR, A._data = old_dir, old_data
         review.DISABLED = False

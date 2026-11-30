@@ -1,5 +1,6 @@
 // Script Lab - CodeMirror 5 (bundled offline) loader and a small editor factory.
 import { S } from "./ctx.js";
+import { tabComplete, listNames } from "/static/complete.js";
 
 let loading = null;
 export function loadCM() {
@@ -36,7 +37,8 @@ export async function makeEditor(el, opts = {}) {
   await loadCM();
   const size = S.prefs.tab || 4;
   const keys = {
-    Tab: (cm) => cm.somethingSelected() ? cm.indentSelection("add") : cm.replaceSelection(" ".repeat(size), "end", "+input"),
+    Tab: (cm) => tabComplete(cm, (c) => c.somethingSelected() ? c.indentSelection("add") : c.replaceSelection(" ".repeat(size), "end", "+input")),
+    "Ctrl-Space": (cm) => listNames(cm),
     "Shift-Tab": (cm) => cm.indentSelection("subtract"),
     Backspace: smartBackspace,
     "Ctrl-/": "toggleComment",

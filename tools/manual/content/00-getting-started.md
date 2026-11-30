@@ -296,6 +296,19 @@ caption: The tool strip above AppSec's Proxy.
 | Exam Prep | Lab PBQs | An analyst workstation terminal (whois, nslookup, dig, ping, nmap), or Autopsy |
 | Campaign | Each beat's desk | The tool of that desk: ticketing, Splunk, Wireshark, Python, Burp Suite Repeater, ADUC... |
 
+## Tab completion in the code editors {#gs-complete}
+
+The code editors in [Script Lab](#script) and [Python Academy](#academy) finish names for you, the way a terminal does.
+
+| Key | What it does |
+|---|---|
+| **Tab** after the start of a name | One match: the name is filled in. Several: the part they share is filled in, and **Tab** again lists them |
+| **↑ / ↓**, then **Tab** or **Enter** | Pick a name from the list. **Esc** closes it |
+| **Ctrl+Space** | List the matching names at any time (every name, if you haven't typed anything) |
+| **Tab** anywhere else | Indents, as before |
+
+It only offers names **already in your code**: your variables, functions, the modules you imported and the names you've already used, plus the names in the Academy's gray box. PowerShell `$variables` complete too, and in PowerShell the case doesn't have to match. It never suggests keywords, library functions you haven't used, or anything from the answer.
+
 ## The AI mentor {#gs-mentor}
 
 Every mode has a mentor: a character who coaches you through what's on your screen. The SOC has a senior analyst, Incident Response has Marcus Bell from the outside response firm, Exam Prep has an exam coach, and so on. Each time you ask, the mentor is told which page you're on, which mission or task is open, what it asks for and what you've done so far - so you can ask about "this alert", "this question" or "the next step" without copying anything.

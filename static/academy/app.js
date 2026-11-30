@@ -1,8 +1,9 @@
 // Python Academy - Python from zero, aimed at security scripting. Units of lessons (read, run the examples, then exercises the game
 // checks by running your code), a project per unit, Drills for repetition, test-outs, and a cheat sheet that grows as you learn.
 // Owns nothing outside #root and talks only to /api/academy/.
-import { $, $$, esc, toast, modal, closeModal, confirmBox, md, mentorPanel, notesPanel, modeApi, doneMission, showRun, debounce } from "/static/core.js";
+import { $, $$, esc, toast, modal, closeModal, confirmBox, md, mentorPanel, notesPanel, modeApi, doneMission, showRun, debounce, jump, takeHandoff } from "/static/core.js";
 import { toolStrip } from "/static/tools.js";
+import { tabComplete, listNames } from "/static/complete.js";
 
 const ac = modeApi("academy");
 const S = {
@@ -41,7 +42,10 @@ export async function mount(root) {
   };
   S.hub = await ac("hub");
   drawDrawer();
-  go("home");
+  const h = takeHandoff("academy");                         // sent here from another section (Script Lab's 🐍 button)
+  S.back = h?.back || null;                               // a leftover "back" button never outlives the visit
+  if (h?.lesson) go("lesson", h.lesson);
+  else go("home");
 }
 
 // CodeMirror needs a nudge after its box changes size
@@ -97,10 +101,14 @@ function drawCtx() {
     ${s ? `<span class="ctx-kind">${s.kind === "drill" ? "DRILL" : "TEST-OUT"}</span><b class="small ctx-title" title="${esc(s.title)}">${esc(s.title)}</b>
       ${S.page !== s.kind ? `<button class="mini" id="ctx-back">↩ Back to the ${s.kind === "drill" ? "drill" : "test-out"}</button>` : ""}
       <button class="mini danger ghost" id="ctx-leave">${s.kind === "drill" ? "End drill" : "Leave test-out"}</button>` : ""}
+    ${S.back ? `<button class="mini primary" id="ctx-return" title="Your work there is kept exactly where you left it">${esc(S.back.label)}</button>
+      <button class="mini ghost" id="ctx-return-x" title="Stay in the Academy and hide this button">✕</button>` : ""}
     <span class="grow"></span>
     <button class="mini ghost" id="ctx-font" title="Code text size (${S.font}px) - click to change">Aa ${S.font}</button>
     <button class="mini ${S.drawerOpen ? "on" : ""}" id="ctx-drawer" title="Show or hide the mentor and notes">🧑‍🏫</button>`;
   $("#ctx-back", box)?.addEventListener("click", () => go(s.kind));
+  $("#ctx-return", box)?.addEventListener("click", () => { const b = S.back; S.back = null; saveDraftNow(); jump(b.mode, b.handoff); });
+  $("#ctx-return-x", box)?.addEventListener("click", () => { S.back = null; drawCtx(); });
   $("#ctx-leave", box)?.addEventListener("click", async () => {
     if (s.kind === "quiz" && !(await confirmBox("Leave the test-out? Your answers so far won't count.", "Leave"))) return;
     await ac("leave");
@@ -157,7 +165,8 @@ function loadCM() {
 async function editor(el, value, opts = {}) {
   await loadCM();
   const keys = {
-    Tab: (cm) => cm.somethingSelected() ? cm.indentSelection("add") : cm.replaceSelection("    ", "end", "+input"),
+    Tab: (cm) => tabComplete(cm, (c) => c.somethingSelected() ? c.indentSelection("add") : c.replaceSelection("    ", "end", "+input")),
+    "Ctrl-Space": (cm) => listNames(cm),
     "Shift-Tab": (cm) => cm.indentSelection("subtract"),
     "Ctrl-/": "toggleComment",
     Backspace: (cm) => {
@@ -175,6 +184,7 @@ async function editor(el, value, opts = {}) {
     viewportMargin: Infinity, firstLineNumber: opts.firstLine || 1, lineWrapping: !!opts.wrap,
   });
   cm.getWrapperElement().style.fontSize = S.font + "px";
+  cm.ssExtraNames = opts.extraNames || "";                 // the gray box's names complete too
   if (opts.onChange) cm.on("change", () => opts.onChange(cm.getValue()));
   setTimeout(() => cm.refresh(), 0);
   return cm;
@@ -282,15 +292,16 @@ function lessonBody(text) {
 }
 
 async function drawLesson(el, id) {
-  const L = await ac("lesson", { id });
+  const L = await ac("lesson", { id, preview: true });     // a lesson you haven't reached opens as a read-only preview
   S.lesson = L;
   S.lastPage = "lesson"; S.lastArg = L.id;
   const parts = lessonBody(L.body);
   const first = L.exercises.findIndex((x) => !x.done);
   S.exIdx = S.exPick?.[L.id] ?? (first === -1 ? 0 : first);
-  el.innerHTML = `<div class="ac-split ${S.readMin ? "read-min" : ""}">
+  el.innerHTML = `<div class="ac-split ${S.readMin && !L.preview ? "read-min" : ""}">
     <button class="ac-readopen" id="ac-readopen" title="Show the lesson">📖<span>Show lesson ▶</span></button>
-    <div class="ac-read"><div class="row ac-readhead"><div class="muted small grow">Unit ${L.unit.n} · ${esc(L.unit.title)}</div><button class="mini ghost" id="ac-readmin" title="Hide the lesson so the exercise gets the whole width">◀ Hide lesson</button></div><h1>${L.id} ${esc(L.title)}</h1>
+    <div class="ac-read"><div class="row ac-readhead"><div class="muted small grow">Unit ${L.unit.n} · ${esc(L.unit.title)}</div>${L.preview ? "" : `<button class="mini ghost" id="ac-readmin" title="Hide the lesson so the exercise gets the whole width">◀ Hide lesson</button>`}</div><h1>${L.id} ${esc(L.title)}</h1>
+      ${L.preview ? `<div class="ac-preview">👀 <b>Preview.</b> You haven't reached this lesson in the Academy yet. Read it and run the examples as much as you like; its exercises open when you get here in order. Nothing here changes your Academy progress.</div>` : ""}
       ${parts.map((p, i) => p.md !== undefined ? `<div class="md">${md(p.md)}</div>` : `<div class="ac-ex-run" data-i="${i}"><div class="ex-ed"></div>
         <div class="row"><button class="mini primary ex-run">▶ Run</button><button class="mini ghost ex-reset">↺ Reset</button><span class="muted small">Change it and run it again - try things.</span></div><div class="ex-out"></div></div>`).join("")}
       ${L.key.length ? `<div class="ac-key"><div class="label">🔑 Key points</div><ul>${L.key.map((k) => `<li>${esc(k)}</li>`).join("")}</ul></div>` : ""}
@@ -298,7 +309,7 @@ async function drawLesson(el, id) {
         ${L.next ? `<button class="${L.next_open ? "primary" : "ghost"}" id="ln-next" ${L.next_open ? "" : "disabled"} title="${L.next_open ? "" : "Pass every exercise in this lesson to open the next one"}">Lesson ${esc(L.next)} →</button>`
           : `<button class="${L.project_open ? "primary" : "ghost"}" id="ln-proj" ${L.project_open ? "" : "disabled"}>🛠️ Unit ${L.unit.n} project →</button>`}</div></div>
     <div class="ac-work"><div class="ac-extabs">${L.exercises.map((x, i) => `<button class="${i === S.exIdx ? "on" : ""} ${x.done ? "done" : ""}" data-x="${i}" title="${esc(KIND[x.kind][1])}">
-        ${x.done ? "✅" : KIND[x.kind][0]} ${i + 1}</button>`).join("")}<span class="grow"></span><span class="muted small">${L.exercises.filter((x) => x.done).length}/${L.exercises.length} passed</span></div>
+        ${x.done ? "✅" : L.preview ? "🔒" : KIND[x.kind][0]} ${i + 1}</button>`).join("")}<span class="grow"></span><span class="muted small">${L.exercises.filter((x) => x.done).length}/${L.exercises.length} passed</span></div>
       <div class="ac-exbox" id="ac-exbox"></div></div></div>`;
   const readTog = (min) => {
     S.readMin = min;
@@ -306,7 +317,7 @@ async function drawLesson(el, id) {
     $(".ac-split", el).classList.toggle("read-min", min);
     refreshEditors();
   };
-  $("#ac-readmin", el).onclick = () => readTog(true);
+  $("#ac-readmin", el)?.addEventListener("click", () => readTog(true));
   $("#ac-readopen", el).onclick = () => readTog(false);
   // runnable examples
   for (const box of $$(".ac-ex-run", el)) {
@@ -323,6 +334,13 @@ async function drawLesson(el, id) {
   $("#ln-next", el)?.addEventListener("click", () => go("lesson", L.next));
   $("#ln-proj", el)?.addEventListener("click", () => go("project", L.unit.id));
   $$("[data-x]", el).forEach((b) => b.onclick = () => { saveDraftNow(); S.exIdx = +b.dataset.x; (S.exPick ||= {})[L.id] = S.exIdx; drawExTabs(el); showEx($("#ac-exbox", el), S.lesson.exercises[S.exIdx]); });
+  if (L.preview) {
+    const lockMsg = () => { $("#ac-exbox", el).innerHTML = `<div class="ac-locked"><div class="big">🔒</div><p><b>These exercises open when you reach lesson ${esc(L.id)}.</b></p>
+      <p class="muted">Lessons open one after another, so each exercise only uses what came before it. Read the lesson and run its examples now; you'll do the exercises when you get here.</p></div>`; };
+    $$("[data-x]", el).forEach((b) => b.onclick = lockMsg);
+    lockMsg();
+    return;
+  }
   showEx($("#ac-exbox", el), L.exercises[S.exIdx]);
   drawNextBtn(el, L);
 }
@@ -452,7 +470,7 @@ async function showEx(box, x, opts = {}) {
   const givenLines = x.given ? x.given.split("\n").length - 1 : 0;
   if (x.given) await editor($("#x-given", box), x.given.replace(/\n$/, ""), { readOnly: true, wrap: true });
   const ed = await editor($("#x-ed", box), x.code, {
-    firstLine: givenLines + 1, onRun: () => run(), onCheck: () => check(),
+    firstLine: givenLines + 1, extraNames: x.given || "", onRun: () => run(), onCheck: () => check(),
     onChange: () => { clearTimeout(draftTimer); draftTimer = setTimeout(() => { draftTimer = null; ac("draft", { ex: x.id, code: ed.getValue() }).catch(() => {}); }, 800); },
   });
   S.ed = ed;
@@ -551,7 +569,7 @@ async function drawDrill(el) {
       ${d.solution ? `<details class="ac-sol" open><summary>👁 Model answer</summary><pre class="code">${esc(d.solution)}</pre></details>` : ""}`;
     if (d.given) await editor($("#dr-given", body), d.given.replace(/\n$/, ""), { readOnly: true, wrap: true });
     ed = await editor($("#dr-ed", body), d.code, {
-      firstLine: gl + 1, onRun: () => $("#dr-run", el).click(), onCheck: () => $("#dr-check", el).click(),
+      firstLine: gl + 1, extraNames: d.given || "", onRun: () => $("#dr-run", el).click(), onCheck: () => $("#dr-check", el).click(),
       onChange: () => { clearTimeout(draftTimer); draftTimer = setTimeout(() => { draftTimer = null; ac("drill_draft", { code: ed.getValue() }).catch(() => {}); }, 800); },
     });
     S.ed = ed;

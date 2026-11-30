@@ -1,5 +1,5 @@
 // Script Lab mode - frame, navigation, home hub, drawer (mentor + notes) and settings. Owns nothing outside #root.
-import { $, $$, esc, toast, modal, closeModal, confirmBox, mentorPanel, notesPanel, missionBack, doneMission } from "/static/core.js";
+import { $, $$, esc, toast, modal, closeModal, confirmBox, mentorPanel, notesPanel, missionBack, doneMission, takeHandoff } from "/static/core.js";
 import { toolStrip } from "/static/tools.js";
 import { S, lab, LANGS, refreshSession, stars, nav } from "./ctx.js";
 import * as work from "./work.js";
@@ -35,7 +35,9 @@ export async function mount(root) {
   await refreshSession();
   drawDrawer();
   drawCtx();
-  go(S.sess?.session ? "work" : (S.page === "work" ? "home" : S.page), S.arg);
+  const back = takeHandoff("script");                       // coming back from Python Academy: reopen the same task
+  if (back && S.sess?.session) go("work", back.job ? { key: back.job } : null);
+  else go(S.sess?.session ? "work" : (S.page === "work" ? "home" : S.page), S.arg);
   tickTimer = setInterval(tick, 15000);
   clockTimer = setInterval(clock, 1000);
 }

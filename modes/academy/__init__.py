@@ -282,20 +282,25 @@ def _next_step():
     return None
 
 
-def lesson_view(lid):
+def lesson_view(lid, preview=False):
+    """preview=True (a link from another section): a lesson you haven't reached opens to read and run its
+    examples; its exercises stay locked and nothing about your progress changes."""
     l = LESSON_BY.get(str(lid))
     if not l:
         raise ModeError("Unknown lesson.")
-    if not _lesson_open(l):
+    is_open = _lesson_open(l)
+    if not is_open and not preview:
         raise ModeError("Finish the lesson before this one first (or pass the unit's test-out).")
     d = _load()
-    d["last"] = {"page": "lesson", "id": l.id}
+    if is_open:
+        d["last"] = {"page": "lesson", "id": l.id}
     u = next(u for u in UNITS if l in u.lessons)
     i = u.lessons.index(l)
     nxt = u.lessons[i + 1].id if i + 1 < len(u.lessons) else None
     return {"id": l.id, "title": l.title, "body": l.body, "key": l.key, "unit": {"id": u.id, "n": u.n, "title": u.title},
             "exercises": [ex_view(x) for x in l.exercises], "prev": u.lessons[i - 1].id if i else None, "next": nxt,
-            "next_open": bool(nxt) and _lesson_open(LESSON_BY[nxt]), "project_open": _project_open(u), "done": _lesson_done(l)}
+            "next_open": bool(nxt) and _lesson_open(LESSON_BY[nxt]), "project_open": _project_open(u), "done": _lesson_done(l),
+            "preview": not is_open}
 
 
 def project_view(uid):
@@ -695,7 +700,7 @@ def _api(action, body):
     if action == "hub":
         return hub()
     if action == "lesson":
-        return lesson_view(body.get("id"))
+        return lesson_view(body.get("id"), bool(body.get("preview")))
     if action == "project":
         return project_view(body.get("id"))
     if action == "reference":

@@ -226,3 +226,7 @@ table.cheat pre { margin: 0; font: 12px/1.4 var(--mono); white-space: pre-wrap; 
 .drill-ex { margin: 8px 0; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
 .drill-ex summary { cursor: pointer; font-weight: 600; }
 .drill-ex .steps { margin: 6px 0 6px 18px; padding: 0; }
+
+/* 🐍 Learn this in Python Academy */
+.acl { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 14px; }
+.acl .acl-it { text-align: left; }

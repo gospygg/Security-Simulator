@@ -454,3 +454,17 @@ async function openCtx(e, doc) {
   };
   document.addEventListener("keydown", onKey, true);
 }
+
+// ---------------- jumping between sections: only "where to go" travels, never progress
+// jump("academy", {lesson: "6.2", back: {...}}) switches section; the target reads it once with takeHandoff()
+export function jump(mode, handoff = null) {
+  try { if (handoff) sessionStorage.setItem("ss.handoff." + mode, JSON.stringify(handoff)); } catch (e) { /* storage off */ }
+  window.dispatchEvent(new CustomEvent("ss-jump", { detail: { mode } }));
+}
+export function takeHandoff(mode) {
+  try {
+    const v = sessionStorage.getItem("ss.handoff." + mode);
+    sessionStorage.removeItem("ss.handoff." + mode);
+    return v ? JSON.parse(v) : null;
+  } catch (e) { return null; }
+}

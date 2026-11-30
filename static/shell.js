@@ -57,6 +57,8 @@ function drawTabs() {
   $$("#modetabs .mtab").forEach((b) => b.onclick = () => go(b.dataset.m));
 }
 
+window.addEventListener("ss-jump", (e) => go(e.detail.mode));   // a section sends the player to another one (core.jump)
+
 async function go(page) {
   if (SHELL.mounted?.unmount) { try { SHELL.mounted.unmount(); } catch (e) { console.error(e); } }
   SHELL.mounted = null;
