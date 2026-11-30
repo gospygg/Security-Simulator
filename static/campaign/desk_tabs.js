@@ -6,6 +6,7 @@
 //   report    the beat's form
 // All described by the beat on the server. Talks only to /api/campaign.
 import { $, $$, esc, toast, confirmBox, debounce } from "/static/core.js";
+import { toolStrip } from "/static/tools.js";
 import { formHtml, wireForm, blanks } from "/static/campaign/form.js";
 import { docHtml } from "/static/campaign/desk_form.js";
 
@@ -21,8 +22,10 @@ export function drawTabs(host, ctx) {
   function draw() {
     $$(".tb > .sc-tabs button", host).forEach((b) => b.classList.toggle("on", b.dataset.tab === L.tab));
     const el = $("#tb-body", host);
-    if (L.tab === "__report") return reportTab(el);
     const t = V.tabs.find((x) => x.id === L.tab);
+    const page = document.getElementById("cp-page");
+    if (L.tab === "__report") { toolStrip(page, "form"); return reportTab(el); }
+    toolStrip(page, { records: "logviewer", objects: "aduc", repeater: "burp", docs: "form" }[t.kind], t.kind === "repeater" ? "repeater" : null);
     ({ records: recordsTab, docs: docsTab, objects: objectsTab, repeater: repeaterTab }[t.kind])(el, t);
   }
 

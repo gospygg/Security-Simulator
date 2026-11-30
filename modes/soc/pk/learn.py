@@ -21,7 +21,7 @@ The **status bar** at the bottom shows *Packets* (total in the file) and *Displa
 - Layer 4 - TCP or UDP: ports. TCP also has flags, sequence numbers and streams.
 - Layer 7 - the application: DNS, HTTP, TLS, SMTP, FTP...
 
-**Colours** (View → Coloring Rules): light purple = TCP, light blue = UDP/DNS, light green = HTTP, grey = SYN/FIN, dark red = RST, pink = ICMP, yellow-ish = ARP.
+**Colors** (View → Coloring Rules): light purple = TCP, light blue = UDP/DNS, light green = HTTP, gray = SYN/FIN, dark red = RST, pink = ICMP, yellow-ish = ARP.
 
 **Time column:** by default seconds since the first packet. View → Time Display Format → *Seconds Since Previous Displayed Packet* is great for spotting regular beacons.
 """),
@@ -86,7 +86,7 @@ DNS turns names into addresses. Query from client (random high port) → server 
 
 **Security angles**
 - Many NXDOMAINs from one host → malware trying generated domains (DGA), or a typo.
-- Very long, random-looking names under one domain, lots of TXT queries → **DNS tunnelling** (data hidden in queries).
+- Very long, random-looking names under one domain, lots of TXT queries → **DNS tunneling** (data hidden in queries).
 - DNS to an outside server instead of your own resolver → a policy bypass, maybe malware.
 - A newly-seen domain that's queried, then contacted on a timer → possible C2.
 """),
@@ -133,15 +133,15 @@ ICMP carries ping and error messages. `icmp.type == 8` echo request, `0` echo re
 
 A **ping sweep** pings every address in a range to find live hosts (nmap -sn). Wireshark pairs requests and replies: requests with no answer show *(no response found!)* and match `icmp.no_resp`.
 
-**Large or odd ICMP payloads** can mean ICMP tunnelling. Normal Windows ping data is 32 bytes of `abcdefghijklmnopqrstuvwabcdefghi`.
+**Large or odd ICMP payloads** can mean ICMP tunneling. Normal Windows ping data is 32 bytes of `abcdefghijklmnopqrstuvwabcdefghi`.
 """),
     "triage": ("Context beats packets", """
 The same packets can be an attack or a scheduled job. Before you escalate:
 1. Who is the source? Check the asset inventory (a vulnerability scanner? a monitoring server?).
 2. Was it expected? Check the change calendar / maintenance window.
-3. Does it match the tool's normal behaviour (time, targets, rate)?
+3. Does it match the tool's normal behavior (time, targets, rate)?
 
-Write the reason down either way. "Benign true positive: authorised VULN01 scan, CHG ticket ..." is a perfectly good outcome.
+Write the reason down either way. "Benign true positive: authorized VULN01 scan, CHG ticket ..." is a perfectly good outcome.
 """),
     "cleartext": ("Clear-text protocols", """
 These send passwords readable to anyone who can capture the traffic:
@@ -208,7 +208,7 @@ SMTP (25, or 587 with STARTTLS) between mail servers is often unencrypted inside
 Checks: look-alike sender domains (kestre1 vs kestrel), From vs Reply-To mismatch, macro-enabled attachments (.docm .xlsm), archives, and the sending server's IP. **Export Objects → IMF** saves the whole message.
 """),
     "l2": ("Layer 2 and local attacks", """
-| Attack | What you see | Defence |
+| Attack | What you see | Defense |
 |---|---|---|
 | ARP spoofing / poisoning | Unrequested ARP replies; one IP claimed by two MACs | Dynamic ARP Inspection, static ARP for gateways |
 | Rogue DHCP | Two DHCP Offers for one Discover; odd router / DNS options | DHCP snooping |
@@ -218,7 +218,7 @@ Checks: look-alike sender domains (kestre1 vs kestrel), From vs Reply-To mismatc
 ARP: `arp.opcode == 1` request ("who has?"), `2` reply ("is at"). DHCP: `dhcp.option.dhcp` 1 Discover, 2 Offer, 3 Request, 5 ACK.
 """),
     "dos": ("Denial of service", """
-**SYN flood:** a flood of SYNs (often from spoofed, random sources with random TTLs) that never finish the handshake, filling the server's queue. Filter `tcp.flags == 0x002`, look at the I/O graph. Defences: SYN cookies, rate limits, upstream DDoS scrubbing.
+**SYN flood:** a flood of SYNs (often from spoofed, random sources with random TTLs) that never finish the handshake, filling the server's queue. Filter `tcp.flags == 0x002`, look at the I/O graph. Defenses: SYN cookies, rate limits, upstream DDoS scrubbing.
 
 Other shapes: UDP floods, ICMP floods, and **amplification** (small spoofed requests to DNS/NTP/memcached servers that send big answers to the victim).
 """),
@@ -236,7 +236,7 @@ Useful filters: `http.request.uri contains "UNION"`, `http.request.uri matches "
     "exfil": ("Exfiltration", """
 Data leaving shows as **lopsided conversations**: far more bytes out than in (Statistics → Conversations, compare Bytes A→B and B→A).
 
-Channels: HTTP(S) POST/PUT to file-sharing or paste sites, FTP STOR, cloud storage, email attachments, and covert ones - **DNS tunnelling** (long labels, TXT queries, one domain) and ICMP with fat payloads.
+Channels: HTTP(S) POST/PUT to file-sharing or paste sites, FTP STOR, cloud storage, email attachments, and covert ones - **DNS tunneling** (long labels, TXT queries, one domain) and ICMP with fat payloads.
 
 Encoding tricks you'll decode: Base64, Base32 (DNS-safe, A-Z 2-7), hex.
 """),

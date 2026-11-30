@@ -834,7 +834,7 @@ code for vulnerabilities (SAST), triage scanner findings (DAST) and write findin
 medium (a naive filter you can bypass) and high (fixed properly).
 Teach the concept and the WHY, point to the exact request, parameter or line, and give the next small step. For graded tasks guide them
 toward the answer rather than handing it over, unless they're clearly stuck - then walk through it step by step. Always also explain how
-to FIX the issue (secure coding). When relevant, remind them to only ever test systems they are authorised to test."""
+to FIX the issue (secure coding). When relevant, remind them to only ever test systems they are authorized to test."""
 
 
 def mentor_context(ctx):

@@ -16,7 +16,7 @@ export const SEV = ["low", "medium", "high", "critical"];
 export const DISP = {
   tp_escalate: "True positive - escalate to Incident Response",
   tp_tier1: "True positive - handled at Tier 1 (blocked / failed, no compromise)",
-  btp: "Benign true positive - real, but expected / authorised",
+  btp: "Benign true positive - real, but expected / authorized",
   fp: "False positive - the rule misfired (needs tuning)",
 };
 export const sevBadge = (s) => `<span class="sev sev-${s}">${s}</span>`;

@@ -1,6 +1,7 @@
 // SOC mode - Packet Lab: a Wireshark-style analyzer, its story / free roam / challenge, learning, drills,
 // and the bridge to the real Wireshark (open a capture, live loopback capture). Lives inside the SOC tab only.
 import { $, $$, esc, toast, modal, closeModal, confirmBox, md, debounce, api, needTool, missionBack, doneMission } from "/static/core.js";
+import { toolStrip } from "/static/tools.js";
 import { S, soc } from "./ctx.js";
 
 const pk = (a, b = {}) => soc("pk_" + a, b);
@@ -20,6 +21,7 @@ function css() {
 }
 
 export async function draw(el, arg) {
+  toolStrip(el, "wireshark");
   await css();
   P.el = el;
   clearInterval(P.clock);
@@ -142,6 +144,7 @@ async function drawWork(el) {
   const v = P.view;
   const s = v.session;
   const isLive = v.case.scen === "live";
+  toolStrip(P.el, "wireshark", null, false, !!s.real && !P.showLab);
   el.innerHTML = `<div class="pk-work ${s.real && !P.showLab ? "real" : ""}">
     <div class="pk-top">
       <span class="ctx-kind k-${s.kind === "file" ? "free" : s.kind}">${{ story: "STORY", free: "FREE ROAM", challenge: "CHALLENGE", file: "FILE" }[s.kind]}</span>
@@ -580,7 +583,7 @@ async function showStat(what, kind = "ipv4", useFilter = false) {
       body = `<svg viewBox="0 0 ${W} ${H + 24}" class="io-svg">${r.all.map((c, i) => `<rect x="${i * bw}" y="${H - H * c / max}" width="${Math.max(1, bw - 1)}" height="${H * c / max}" class="io-all"><title>${(i * r.step).toFixed(2)}s: ${c} packets</title></rect>`).join("")}
         ${r.match.map((c, i) => `<rect x="${i * bw}" y="${H - H * c / max}" width="${Math.max(1, bw - 1)}" height="${H * c / max}" class="io-m"><title>${c} matching</title></rect>`).join("")}
         <text x="0" y="${H + 18}" class="io-t">0 s</text><text x="${W - 80}" y="${H + 18}" class="io-t">${(r.all.length * r.step).toFixed(0)} s</text><text x="${W / 2 - 60}" y="${H + 18}" class="io-t">max ${max} packets per ${r.step}s</text></svg>
-        <p class="muted small">Grey = all packets per ${r.step}s. Green = packets matching your current filter${P.applied ? ` (<code>${esc(P.applied)}</code>)` : " (apply a filter to compare)"}.</p>`;
+        <p class="muted small">Gray = all packets per ${r.step}s. Green = packets matching your current filter${P.applied ? ` (<code>${esc(P.applied)}</code>)` : " (apply a filter to compare)"}.</p>`;
     } else {
       const cols = what === "conversations"
         ? [["a", "Address A"], ["b", "Address B"], ["packets", "Packets"], ["bytes", "Bytes"], ["ab_pk", "Pkts A→B"], ["ab_bytes", "Bytes A→B"], ["ba_pk", "Pkts B→A"], ["ba_bytes", "Bytes B→A"], ["start", "Rel start"], ["duration", "Duration"]]

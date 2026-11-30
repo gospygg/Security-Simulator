@@ -7,7 +7,7 @@ from . import hd
 META = {"id": "a2", "n": 4, "title": "The Regional Manager", "desk": "helpdesk", "where": "Service Desk", "clock": "Tue 6 Oct · 10:05 CDT",
         "from": "Service desk queue", "role": "Service desk analyst (Level 1)",
         "brief": "You're covering the service desk again. Nadia's team sent a heads-up this morning: BRACKISH TIDE is active and has Kestrel staff "
-                 "passwords. The phone rings - caller ID shows a 409 number you don't recognise.",
+                 "passwords. The phone rings - caller ID shows a 409 number you don't recognize.",
         "objectives": ["Find out who's calling and what they want", "Verify the caller - policy SD-04 applies to everyone, however senior",
                        "Don't let urgency or rank rush you", "Protect the account", "Log and route the ticket"]}
 GREG = {"user": "ghollis", "name": "Greg Hollis", "title": "Regional Operations Manager", "dept": "Operations (Beaumont)", "email": f"ghollis@{W.DOMAIN}",

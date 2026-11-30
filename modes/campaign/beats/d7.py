@@ -33,7 +33,7 @@ FIELDS = ([F_head("1. The numbers"), F_text("mttd", "Time to detect, in hours an
            F_text("down", "How long dispatch was without RouteMaster, in whole hours (from 00:52 Thursday)", "hours"),
            F_head("2. KPI or KRI?")] + [F_select(k, t, KIND) for k, t, _x in METRICS] +
           [F_head("3. In front of the board"), F_checks("board", "What goes in the board report itself? (Select all that apply)", BOARD),
-           F_radio("order", "How is it organised?", ORDER_),
+           F_radio("order", "How is it organized?", ORDER_),
            F_area("summary", "Executive summary (four or five sentences, no jargon)", "", 6)])
 KEYS = {f["id"] for f in FIELDS if f.get("id")}
 

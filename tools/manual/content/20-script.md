@@ -32,7 +32,7 @@ Script Lab runs your code with the real languages installed on your PC.
 | Bash | **Git Bash**, which comes with Git for Windows. Never WSL. | Install Git for Windows, or set its path in [Lab settings](#script-settings). |
 | PowerShell | Windows PowerShell (`powershell.exe`) | Built into Windows. |
 
-If Bash or PowerShell can't be found, Lab Home shows a yellow warning with a link to Lab settings, and that language is greyed out everywhere.
+If Bash or PowerShell can't be found, Lab Home shows a yellow warning with a link to Lab settings, and that language is grayed out everywhere.
 
 Each run has a time limit - 10 seconds for Python, 15 for Bash, 25 for PowerShell (which is slow to start). A script that runs longer is stopped and reported as "Timed out" - usually an endless loop, or a script waiting for keyboard input that will never come.
 
@@ -47,9 +47,12 @@ caption: Lab Home with a few chapters finished.
 4 | .lh-card.free | Free Roam: level, solved, best streak, languages
 5 | .lh-card.chal | Challenge: language and tiers
 6 | .lh-card.lrn | Shortcuts to Learn and the Playground
+7 | [data-pr='4-1'] | 🔁 Drill this mission's skills
 :::
 
 **Your main language** decides which language story tasks start in. You can still switch language on any task.
+
+The **🔁** button next to a mission opens a [Drill](#script-drill) for that mission. Once you've drilled a mission, the button shows your drill level (0-5).
 
 The Story, Free Roam and Challenge cards work like the SOC's: story missions unlock in order (▶ Start, ★ stars when done, 🔒 locked), a resume bar appears when something is in progress, and only one thing runs at a time.
 
@@ -89,9 +92,9 @@ caption: The Workbench during a story mission.
 | Learn | [Course](#script-course), [Task guides](#script-guides), [Cheat sheet](#script-cheats) |
 | (bottom) | [Lab settings](#script-settings) |
 
-The Workbench is dimmed until a mission, Free Roam session, Challenge or practice task is running. Everything else works any time.
+The Workbench is dimmed until a mission, Free Roam session, Challenge, Drill or practice task is running. Everything else works any time.
 
-**The context bar** shows what's running. In Free Roam it also shows your level and streak; in a Challenge, the time left. When you're on another page, **🧪 Back to the Workbench** takes you back. **Leave** (or **End session** / **Finish run**) stops what's running.
+**The context bar** shows what's running. In Free Roam it also shows your level and streak; in a Challenge, the time left. When you're on another page, **🧪 Back to the Workbench** takes you back. **Leave** (or **End session** / **Finish run** / **End drill**) stops what's running. While a mission is paused for a [Drill](#script-drill) or a [practice task](#script-guides), the button reads **↩ Back to the mission**: it ends the drill or practice task and puts you back in the mission where you left off. **🧪 Back to the drill** / **Back to the practice task** only returns to the Workbench.
 
 **The side panel** has two tabs, opened from the context bar: **🧑‍🏫 Mentor** - Devi, who can see your code and your selection - and **🗒️ Notes**. Notes are kept per mission, so each mission has its own page. ✕ hides the panel.
 
@@ -104,9 +107,9 @@ The Workbench is dimmed until a mission, Free Roam session, Challenge or practic
 | 3 | Tallies and tables | Turn piles of lines into small tables: per level, per user, per status. |
 | 4 | Phish day | Pull addresses, defang links, decode payloads, hash attachments. |
 | 5 | Data on the move | CSV and JSON exports, folders full of logs, time buckets. |
-| 6 | Web under attack | SQL injection, DNS tunnelling, a tampered web server, a password spray. |
+| 6 | Web under attack | SQL injection, DNS tunneling, a tampered web server, a password spray. |
 | 7 | Hunting | Decode what attackers hide, spot new admins, build a reusable tool, time-window detections. |
-| 8 | Senior automation | Process trees, baselines, normalising formats, a signature scanner, the incident summary - and the beacon. |
+| 8 | Senior automation | Process trees, baselines, normalizing formats, a signature scanner, the incident summary - and the beacon. |
 
 When you start a mission, a briefing shows who's asking, what they need, the list of objectives and the related lessons. Click **Start** to go to the Workbench.
 
@@ -232,6 +235,60 @@ Tasks well below your level count for half. The level names are Warm-up, Basics,
 
 When a task is solved, **Next task ▶** brings the next one. The list shows your last six tasks. XP for each task depends on its level and your score.
 
+## Drills {#script-drill}
+
+A **Drill** repeats one mission's skills, as many times as you like. It's for locking a method into memory: every rep is the **same idea with new data and new numbers**, so you repeat the method, not a memorized answer. It's different from [Free Roam](#script-freeroam), which moves you on to harder tasks, and from a [practice task](#script-guides), which is one ungraded try of one task.
+
+Start it two ways:
+
+- On [Lab Home](#script-home), click **🔁** next to any mission you've reached.
+- During a story mission, click **🔁 Drill these skills** under the objectives. Your mission is **paused, not lost**: **↩ Back to the mission** (top right, and under the reps) returns you to it exactly where you left off. Starting anything else (another mission, Free Roam, a Challenge) ends the paused mission.
+
+::: figure script-drill-start
+shot: script-drill-start
+caption: Starting a Drill for a mission.
+1 | .drill-ladder | The five formats, easiest first
+2 | .pr-lang | Pick one language, or tick several to mix them
+3 | #pr-go | Start the drill
+:::
+
+### How the reps get harder {#script-drill-levels}
+
+Each rep uses one of five formats. Which one depends on your **drill level** for that mission:
+
+| Level | Name | Formats you get |
+|---|---|---|
+| 0 | New | **Worked example**: a solved version of the same job with different numbers, step by step. Read it, then write yours. |
+| 1 | Guided | **Fill the gaps**: the answer with one key line (or word) replaced by `___` |
+| 2 | Getting it | Fill the gaps (two blanks), or **Fix the bug** |
+| 3 | Solid | **Write it** from a blank editor (hints allowed), sometimes Fix the bug |
+| 4 | Strong | Write it, or **From memory** (blank editor, no hints, no answer) |
+| 5 | Locked in | Mostly From memory |
+
+About one rep in seven uses the format one level easier, for variety.
+
+| What happened | Drill level |
+|---|---|
+| Two **clean** reps in a row: no hints, no answer, at most 2 submits | Up one |
+| Passed, but with 1-2 hints or 3+ submits | Stays; the clean count resets |
+| Used 3+ hints, or **Show me the full answer** | Down one |
+| Skipped a From memory rep | Down one |
+
+::: figure script-drill
+shot: script-drill
+caption: A Drill rep at level 0: the worked example on the left, your editor on the right.
+1 | .drill-steps | Drill level: 0 (New) to 5 (Locked in)
+2 | .ws-head .kpis | Level name, clean reps in a row (2 moves you up) and total reps
+3 | .drill-ex | The worked example (different numbers from your task)
+4 | #ws-dnext | Next rep, or skip this one
+:::
+
+When a rep passes, **Next rep ▶** brings a new one. A mission with several tasks rotates between them. The list keeps your last six reps.
+
+> [!tip] When a format feels easy, that's the point: two clean reps and it gets harder. When From memory feels impossible, skip it. You drop back to guided reps and climb again.
+
+A drill never changes your stars, your Free Roam level or your Challenge tiers. A clean rep gives a little XP (more at higher levels); any other pass gives 1 XP. Your drill level for each mission is saved, and **Reset this mode** clears it. The [mentor](#gs-mentor) knows which format you're on, and on a From memory rep it only asks questions and nudges. It won't write the code for you.
+
 ## Challenge {#script-challenge}
 
 A Challenge is a set of tasks against the clock, in one language you choose, with **no hints and no answers**.
@@ -315,7 +372,7 @@ Each lesson explains the idea, gives a working example you can edit and **▶ Ru
 ::: figure script-guides
 shot: script-guides
 caption: A task guide.
-1 | #gd-practise | Practise this task on fresh data
+1 | #gd-practice | Practice this task on fresh data
 2 | .lang-tabs | Language
 3 | .steps | The walkthrough, one step at a time
 4 | [data-run] | Run any step
@@ -323,7 +380,7 @@ caption: A task guide.
 
 Each guide shows the task, which story missions use it, its sample files and expected output, then the walkthrough: each step is the **whole script so far** with **▶ Run this step** and **🧑‍🏫 Explain**. The last step is the complete answer and says so. **Common mistakes** at the end shows a typical wrong version in each language and why it's wrong.
 
-**✍️ Practise this task** opens it in the Workbench on fresh data as a **PRACTICE** session: hints and answers are free and nothing is graded.
+**✍️ Practice this task** opens it in the Workbench on fresh data as a **PRACTICE** session: hints and answers are free and nothing is graded. Started during a mission, it pauses the mission: **↩ Back to the mission** returns you to it where you left off.
 
 ## Cheat sheet {#script-cheats}
 
@@ -353,6 +410,6 @@ Click **Save** when you're done.
 
 ## Script Lab progress and saves {#script-progress}
 
-Script Lab saves to `save\script\progress.json`: XP, finished missions and stars, Free Roam level and history, Challenge unlocks and best grades, your main language, settings, and the session in progress - including your draft code in every task. Playground scripts are separate files in `save\script\files`.
+Script Lab saves to `save\script\progress.json`: XP, finished missions and stars, Free Roam level and history, Challenge unlocks and best grades, your Drill level for each mission (and a mission paused while you drill or practice), your main language, settings, and the session in progress - including your draft code in every task. Playground scripts are separate files in `save\script\files`.
 
 The [Stats](#gs-stats) screen shows Script Lab's rank, missions completed, Free Roam level, scripts submitted and more.

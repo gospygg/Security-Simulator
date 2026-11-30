@@ -11,7 +11,7 @@ CHAPTERS = [
     (4, "Access & printing", "Stuck print queues, new printers, drive access through groups, and a new hire's first day."),
     (5, "Network basics", "Cables, APIPA, Guest Wi-Fi, stale DNS, IP conflicts and VPN errors - one ipconfig at a time."),
     (6, "Security on the front line", "Phishing, adware, BitLocker, a dying disk, your first outage - and ransomware."),
-    (7, "Promoted to Level 2", "Lockout sources, Kerberos time skew, licences, VPN access and Group Policy OUs."),
+    (7, "Promoted to Level 2", "Lockout sources, Kerberos time skew, licenses, VPN access and Group Policy OUs."),
     (8, "Infrastructure", "When it's not one PC: print servers, DNS records, DHCP scopes - and an urgent termination."),
     (9, "The worst Monday", "Business email compromise, a stolen laptop, a busy queue, and a final review."),
 ]
@@ -101,7 +101,7 @@ M("4-3", 4, "Where's my B: drive?", "jude",
   "Jude here - L3. This one teaches the logon token. You'll add a group and it won't 'work'... until you understand why.",
   [T("drive_map")], "Groups live in the logon token. Sign out/in or klist purge + gpupdate. You'll see this in every Windows shop.", learn=["access", "gpo"])
 M("4-4", 4, "First day for a new nurse", "tasha", "Onboarding request from Bayside. Use the role template - no extras.",
-  [T("new_hire")], "Template, exact groups, right licence, temp password. Consistent and least-privilege.", learn=["offboarding", "access"])
+  [T("new_hire")], "Template, exact groups, right license, temp password. Consistent and least-privilege.", learn=["offboarding", "access"])
 
 # ------------------------------------------------------------------ chapter 5
 M("5-1", 5, "Reading ipconfig", "marcus",
@@ -138,7 +138,7 @@ M("6-3", 6, "The blue key screen", "tasha", "BitLocker recovery after a BIOS upd
 M("6-4", 6, "Click... click...", "tasha", "A PC making noises. Event Viewer is your friend.",
   [T("disk_failing")], "Evidence-based escalation: event IDs, backups checked. Desk-side will love you.", learn=["escalation"])
 M("6-5", 6, "Three calls, one problem", "marcus", "Bayside is calling. Then calling again. Ask the scope question.",
-  [T("outage_l1")], "Recognise it, raise priority, escalate fast with evidence. I fixed the scope in minutes thanks to your notes.", learn=["escalation", "dhcp"])
+  [T("outage_l1")], "Recognize it, raise priority, escalate fast with evidence. I fixed the scope in minutes thanks to your notes.", learn=["escalation", "dhcp"])
 M("6-6", 6, ".locked", "lena", "This is the call nobody wants. Stay calm and do the first-response steps in order.",
   [T("ransomware")], "Isolated within minutes, nothing destroyed, P1 to us with clean notes. That's how ransomware stays one PC instead of a hospital. Congratulations - you're getting promoted.", learn=["ransomware"])
 
@@ -148,7 +148,7 @@ M("7-1", 7, "Locked out again", "jude", "Welcome to Level 2 - your account has m
 M("7-2", 7, "Time is a flat circle", "jude", "Shares fail but email works. And there's something about a clock...",
   [T("time_skew")], "Kerberos and its 5-minute rule. One of the best interview stories you can tell.", learn=["kerberos"], role="L2")
 M("7-3", 7, "Unlicensed product", "tasha", "Office has gone read-only for someone.",
-  [T("license")], "Quick fix - but tell IAM, because a licence doesn't vanish by itself.", learn=["m365"], role="L2")
+  [T("license")], "Quick fix - but tell IAM, because a license doesn't vanish by itself.", learn=["m365"], role="L2")
 M("7-4", 7, "VPN, take two", "tasha", "Another VPN error - a different one this time. The error code still tells you everything.",
   [T("vpn", {"variant": "group"})], "Different error, different fix - access needs approval.", learn=["network", "access"], role="L2")
 M("7-5", 7, "The new PC that forgot everything", "jude", "Replacement PC with no drives or printers. Think computer, not user.",

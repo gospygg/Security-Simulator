@@ -1,5 +1,6 @@
 // AppSec mode - frame, navigation, home hub, drawer (tasks / mentor / notes). Owns nothing outside #root.
 import { $, $$, esc, toast, modal, closeModal, confirmBox, mentorPanel, notesPanel, missionBack, doneMission } from "/static/core.js";
+import { toolStrip } from "/static/tools.js";
 import { S, sec, refreshSession, stars, nav } from "./ctx.js";
 import * as proxy from "./proxy.js";
 import * as tasks from "./tasks.js";
@@ -57,6 +58,7 @@ export async function go(page, arg = null) {
   el.innerHTML = `<div class="loading">Loading…</div>`;
   try { await PAGES[page](el, arg); }
   catch (e) { console.error(e); el.innerHTML = `<div class="pad"><h2>Something went wrong</h2><p class="bad">${esc(e.message)}</p></div>`; }
+  if (page !== "proxy") toolStrip(el, null);       // the Proxy names its own tool (Burp Suite) and the tab in use
   const LEARN_PAGES = new Set(["articles", "labs", "drills"]);
   if (!LEARN_PAGES.has(page) && page !== "home") S.lastWork = page;
   const _s = S.sess?.session;
@@ -184,7 +186,7 @@ async function drawHome(el) {
       <div class="ah-rank"><b>${esc(h.rank.name)}</b><div class="muted">${h.xp} XP${nextLim ? ` · next rank at ${nextLim}` : ""}</div>
         <span class="bar"><i style="width:${nextLim ? Math.min(100, Math.round(100 * h.xp / nextLim)) : 100}%"></i></span></div></div>
     ${h.portal_ok ? "" : `<div class="warnbox">⚠ The practice portal couldn't start - ports 8767/8768 are in use by another program. Close it and reopen AppSec.</div>`}
-    <div class="legal">⚖️ The techniques here are for testing systems you own or are explicitly authorised to test. Everything you attack in this mode runs on your own PC.</div>
+    <div class="legal">⚖️ The techniques here are for testing systems you own or are explicitly authorized to test. Everything you attack in this mode runs on your own PC.</div>
     ${s ? `<div class="ah-resume"><span>▶ In progress: <b>${esc(s.title)}</b></span><button class="primary" id="ah-resume">Continue</button></div>` : ""}
     <div class="ah-grid">
       <div class="ah-card story"><h2>📖 Story</h2><p class="muted">Brightwater Utilities' AppSec team. Nine chapters from reading an HTTP request to a full assessment and written finding. No timers - every task has step-by-step hints.</p>

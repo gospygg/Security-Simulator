@@ -1,7 +1,7 @@
 """Threat hunts and detection engineering on the SOC's own SIEM data.
 
 Hunt: a quiet 4-hour slice of Kestrel's logs with one or two attacks hidden in it and NO alerts - start from a
-hypothesis and find them with SPL. Detection: the same data with a malicious AND a benign version of one behaviour -
+hypothesis and find them with SPL. Detection: the same data with a malicious AND a benign version of one behavior -
 write a search that catches every malicious event and nothing else."""
 import random
 import time
@@ -25,7 +25,7 @@ def session(seed, scen_list, window=240):
 
 HUNTS = {
     "office_ps": {"title": "Office spawning PowerShell", "scen": [("enc_ps", "malicious")],
-                  "hypothesis": "Invoice-themed phishing is hitting logistics firms this week. If a user opened a weaponised document, Word or Excel will have started PowerShell.",
+                  "hypothesis": "Invoice-themed phishing is hitting logistics firms this week. If a user opened a weaponized document, Word or Excel will have started PowerShell.",
                   "model": "index=edr parent=WINWORD.EXE OR parent=EXCEL.EXE process=powershell.exe", "mitre": ["T1566.001", "T1204.002", "T1059.001"]},
     "beacon": {"title": "Machines that call home", "scen": [("beacon", "malicious"), ("beacon", "benign")],
                "hypothesis": "A loader family checks in every one or two minutes. Look for hosts that contact one rare domain on a steady rhythm - and rule out legitimate software that does the same.",
@@ -57,11 +57,11 @@ def hunt_questions(name, built, Q):
                 Q("mitre", "Which ATT&CK technique is 'PowerShell'?", "choice", "T1059.001", choices=["T1059.001", "T1204.002", "T1027", "T1547.001"])]
     if name == "beacon":
         return [Q("host", "Which host is beaconing to a malicious domain?", "text", f["host"], hint1),
-                Q("domain", "To which domain?", "text", f["domain"], ["The benign one is a vendor licence check - look at the intel / category."]),
+                Q("domain", "To which domain?", "text", f["domain"], ["The benign one is a vendor license check - look at the intel / category."]),
                 Q("interval", "About how many seconds between check-ins?", "int", f["interval"], ["index=proxy dest_domain=<domain> | table _time - look at the gaps."], tol=10),
                 Q("benign", "One host also checks in regularly but is fine. Which domain is the legitimate one?", "text", built[1]["facts"]["domain"])]
     if name == "dns":
-        return [Q("host", "Which host is tunnelling data over DNS?", "text", f["host"], hint1),
+        return [Q("host", "Which host is tunneling data over DNS?", "text", f["host"], hint1),
                 Q("domain", "Which domain receives it?", "text", f["domain"]),
                 Q("qtype", "Which record type does the tunnel use?", "choice", "TXT", choices=["A", "AAAA", "TXT", "MX"]),
                 Q("fp", "Another host also makes long, random-looking queries - but it's fine. Which domain does it query?", "text",
@@ -93,7 +93,7 @@ DETECTIONS = {
                "target": lambda e: e.get("index") == "edr" and e.get("process") == "powershell.exe",
                "brief": "The current rule fires on SCCM's nightly maintenance too. Write a detection that catches PowerShell launched by Office, and NOT the SCCM job.",
                "model": "index=edr process=powershell.exe parent=WINWORD.EXE", "mitre": "T1059.001"},
-    "new_admin": {"title": "Unauthorised Domain Admin", "scen": [("new_admin", "malicious"), ("new_admin", "benign")],
+    "new_admin": {"title": "Unauthorized Domain Admin", "scen": [("new_admin", "malicious"), ("new_admin", "benign")],
                   "target": lambda e: e.get("index") == "wineventlog" and e.get("EventCode") == 4728,
                   "brief": "Admins legitimately add accounts to Domain Admins from WS05 (jsmith). Detect additions to Domain Admins made by anyone else.",
                   "model": "index=wineventlog EventCode=4728 group=\"Domain Admins\" NOT user=jsmith", "mitre": "T1098"},

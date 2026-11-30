@@ -88,11 +88,11 @@ Drive letters are mapped by Group Policy based on security groups:
 
 K("KB0008", "Accounts", "Onboarding - role templates", """
 HR's feed pre-creates new accounts **disabled**. The service desk finishes the setup on the start date.
-- **Nursing (RN, LPN, MA):** GRP-Nursing, FS-Clinical-RW · licence Microsoft 365 F3
-- **Front Desk:** GRP-FrontDesk, FS-Shared-RW · licence Microsoft 365 F3
-- **Billing:** GRP-Billing, FS-Billing-RW, SM-Billing-Inbox · licence Microsoft 365 E3
-- **Physicians / NP / PA:** GRP-Physicians, FS-Clinical-RW, VPN-Users · licence Microsoft 365 E3
-Steps: Enable → add exactly the template groups (never copy another user's account) → assign licence → reset password (must change) → give the temp password to the new hire in person/by phone.
+- **Nursing (RN, LPN, MA):** GRP-Nursing, FS-Clinical-RW · license Microsoft 365 F3
+- **Front Desk:** GRP-FrontDesk, FS-Shared-RW · license Microsoft 365 F3
+- **Billing:** GRP-Billing, FS-Billing-RW, SM-Billing-Inbox · license Microsoft 365 E3
+- **Physicians / NP / PA:** GRP-Physicians, FS-Clinical-RW, VPN-Users · license Microsoft 365 E3
+Steps: Enable → add exactly the template groups (never copy another user's account) → assign license → reset password (must change) → give the temp password to the new hire in person/by phone.
 """, "onboarding new hire template groups license f3 e3")
 
 K("KB0010", "Software", "Outlook frozen / not responding", """
@@ -119,9 +119,9 @@ Explain to the user why a weekly restart helps.
 
 K("KB0013", "Software", "Software requests", """
 - **In Software Center:** approved and licensed - install it (or show the user how to self-serve).
-- **Not in Software Center:** don't install it. Find the real need and offer an approved alternative. If they still need it, they submit a Software Request (security review + licence + manager approval).
+- **Not in Software Center:** don't install it. Find the real need and offer an approved alternative. If they still need it, they submit a Software Request (security review + license + manager approval).
 - Never download installers from the internet onto a company PC.
-- Approved PDF tools: Adobe Acrobat Reader (combine/annotate with company licence), Microsoft Print to PDF.
+- Approved PDF tools: Adobe Acrobat Reader (combine/annotate with company license), Microsoft Print to PDF.
 """, "software install request approved catalog software center")
 
 K("KB0014", "Security", "Admin rights requests", """
@@ -238,11 +238,11 @@ Symptoms: 'time and/or date difference', shares fail while cloud apps work. Even
 Fix: start **Windows Time** (W32Time) → `w32tm /resync` → check `w32tm /query /status`. Recurs → CMOS battery → Desktop Support.
 """, "time clock kerberos skew w32tm")
 
-K("KB0042", "Level 2", "Microsoft 365 licences", """
-- 'Unlicensed Product' in Office → Microsoft 365 ▸ user ▸ assign the right licence. Office workers: **E3**. Frontline (nursing, front desk): **F3**.
-- No licences left → escalate to IT management (purchase).
+K("KB0042", "Level 2", "Microsoft 365 licenses", """
+- 'Unlicensed Product' in Office → Microsoft 365 ▸ user ▸ assign the right license. Office workers: **E3**. Frontline (nursing, front desk): **F3**.
+- No licenses left → escalate to IT management (purchase).
 - Ask the user to sign out of Office and back in.
-""", "license licence unlicensed office e3 f3")
+""", "license license unlicensed office e3 f3")
 
 K("KB0043", "Level 2", "Group Policy and OUs", """
 Workstations get policies from their OU: OU=Workstations,OU=<Main Campus|Bayside|Westgate>.
@@ -287,7 +287,7 @@ K("KB0048", "Level 2", "Lost or stolen devices", """
 K("KB0049", "Level 2", "Offboarding checklist", """
 Approved by HR (portal request). Involuntary = do it **now**.
 1. Disable the account. 2. Reset the password. 3. Revoke all sessions. 4. Remove VPN-Users.
-5. Convert the mailbox to **shared** and give the manager Full Access (keeps mail, frees the licence).
+5. Convert the mailbox to **shared** and give the manager Full Access (keeps mail, frees the license).
 6. Retire company phones. 7. Don't delete anything - retention policy.
 Notes: each step with the time.
 """, "offboarding termination disable leaver")

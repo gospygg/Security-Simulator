@@ -77,7 +77,7 @@ VALIDATORS = [
      "accept": ["invoice-2026-11.txt", "invoice-2000-01.txt", "invoice-2099-12.txt"],
      "reject": ["invoice-2026-13.txt", "invoice-1999-01.txt", "../invoice-2026-11.txt", "invoice-2026-11.txt.php", "invoice-2026-1.txt", "Invoice-2026-11.txt", "invoice-2026-00.txt"],
      "sample": r"invoice-20\d{2}-(0[1-9]|1[0-2])\.txt"},
-    {"id": "color", "level": 2, "title": "Theme colours", "rule": "# followed by exactly 6 hex digits (upper or lower case).",
+    {"id": "color", "level": 2, "title": "Theme colors", "rule": "# followed by exactly 6 hex digits (upper or lower case).",
      "accept": ["#1a2B3c", "#FFFFFF", "#000000"], "reject": ["#FFF", "1a2b3c", "#1a2b3g", "#1a2b3c4", "red", "#1a2b3c;background:url(x)"], "sample": r"#[0-9a-fA-F]{6}"},
     {"id": "ipv4", "level": 3, "title": "IPv4 addresses", "rule": "Four numbers 0-255 separated by dots. No leading zeros except the number 0 itself.",
      "accept": ["8.8.8.8", "192.168.1.10", "255.255.255.255", "0.0.0.0", "10.0.0.1"],

@@ -175,7 +175,7 @@ def questions(plan):
         Q("token", "Every beacon carries a token. What is it?", "text", plan["token"], ["Filter: http.request.uri contains \"ping\""]),
         Q("beacons", "How many beacons were sent?", "int", plan["beacons"], ["Count the GET /api/ping requests: read Displayed in the status bar."]),
         Q("dns", f"Some DNS questions were sent to UDP port {UDP_PORT} instead of 53 (malware likes odd ports). Which name do they ask for?",
-          "text", plan["dnsname"], [f"Filter: udp.port == {UDP_PORT}", "Wireshark recognises DNS on most ports by itself. If a packet only shows as UDP/Data, "
+          "text", plan["dnsname"], [f"Filter: udp.port == {UDP_PORT}", "Wireshark recognizes DNS on most ports by itself. If a packet only shows as UDP/Data, "
                                     f"right-click it → Decode As… → set Current to DNS."]),
     ]
 

@@ -7,8 +7,8 @@ from ..util import F_radio
 
 META = {"id": "b9", "n": 19, "title": "Checkpoint 2: Vulnerability Management", "desk": "form", "where": "Certification checkpoint", "clock": "Sat 17 Oct",
         "from": "Dana Okafor, CISO", "role": "Analyst - end of week review", "gate": 75,
-        "brief": "Two weeks in, and you've hunted, swept, patched, prioritised and evicted. Dana wants the vulnerability side to be second nature before "
-                 "Kestrel's new programme starts on Monday: twelve questions on vulnerability management, the way the CySA+ exam asks them. 75% to move on - "
+        "brief": "Two weeks in, and you've hunted, swept, patched, prioritized and evicted. Dana wants the vulnerability side to be second nature before "
+                 "Kestrel's new program starts on Monday: twelve questions on vulnerability management, the way the CySA+ exam asks them. 75% to move on - "
                  "and you can try again as often as you need.",
         "objectives": ["Answer all twelve questions", "Score 75% or more to unlock Act 3"]}
 N_Q = 12
@@ -23,7 +23,7 @@ POOL = [  # (objective, question, [options], correct index, explanation)
      ["What an outside attacker can reach", "Every missing patch on every laptop", "Misconfigured group policies", "Weak service-account passwords"], 0,
      "An external scan shows the attack surface from outside; internal scans show what an attacker who's already in could use."),
     ("2.1", "Why would the security team install agents on the drivers' laptops instead of scanning them over the network?",
-     ["They're often off the network, so a network scan misses them", "Agents always cost less than network scanning licences", "Network scans can't detect Windows 11 laptops at all", "Agents never need updating once they're installed"], 0,
+     ["They're often off the network, so a network scan misses them", "Agents always cost less than network scanning licenses", "Network scans can't detect Windows 11 laptops at all", "Agents never need updating once they're installed"], 0,
      "Agents report in from wherever the device is - ideal for roaming laptops."),
     ("2.2", "A finding has a CVSS base score of 9.8 and an EPSS score of 0.02. What does the EPSS score tell you?",
      ["About a 2% chance of exploitation in the next 30 days", "It's only 2% as severe as the CVSS base score says", "Only 2% of systems worldwide run the vulnerable code", "The vendor's patch only fixes 2% of the problem"], 0,
@@ -42,13 +42,13 @@ POOL = [  # (objective, question, [options], correct index, explanation)
      "KEV lists vulnerabilities with evidence of active exploitation - a strong reason to move them to the top."),
     ("2.2", "Which CVSS metric group lets Kestrel lower a score because the vulnerable feature is turned off on its device?",
      ["Environmental", "Base", "Threat (temporal)", "Exploitability"], 0,
-     "Environmental metrics adjust the score for the organisation's own systems, controls and requirements."),
+     "Environmental metrics adjust the score for the organization's own systems, controls and requirements."),
     ("2.3", "The customer portal let any logged-in customer read any shipment by changing the number in the URL. What kind of flaw is this?",
      ["Insecure direct object reference (IDOR)", "SQL injection in the URL parameter", "Reflected cross-site scripting", "Server-side request forgery (SSRF)"], 0,
      "The server checked who you were but not whether the object was yours - OWASP's top risk, broken access control."),
     ("2.3", "A search box returns every customer when given ' OR '1'='1. What control fixes this properly?",
-     ["Parameterised queries", "A longer password policy", "Encrypting the database", "Hiding the search box"], 0,
-     "Parameterised (prepared) statements keep input as data, never as SQL code."),
+     ["Parameterized queries", "A longer password policy", "Encrypting the database", "Hiding the search box"], 0,
+     "Parameterized (prepared) statements keep input as data, never as SQL code."),
     ("2.3", "A comment field on the portal runs JavaScript in other customers' browsers when they view it. Which control helps most?",
      ["Output encoding for the context, plus a CSP", "Rate limiting the comment form per customer", "Disabling HTTPS so the WAF can inspect traffic", "Shorter session timeouts for every customer"], 0,
      "Stored XSS is stopped by output encoding; CSP limits what injected script can do."),
@@ -69,8 +69,8 @@ POOL = [  # (objective, question, [options], correct index, explanation)
      "The number of scans run every month", "The total number of open findings this month", "The highest CVSS score found this month"], 0, "Speed against the target, and the trend, show whether risk is going down."),
     ("2.5", "Two findings both score CVSS 9.8. One is on the internet-facing portal and on KEV; the other is on an isolated test VM. How should they be ranked?",
      ["The portal - exposure and exploitation matter, not just score", "Equally - they have the same CVSS, so the same priority", "The test VM first - it's quicker and easier to patch",
-      "Whichever finding the scanner reported first"], 0, "Risk-based prioritisation combines severity with exploitability, exposure and asset criticality."),
-    ("2.5", "Why do mature programmes set remediation SLAs by severity, like 48 hours for KEV and 15 days for critical?",
+      "Whichever finding the scanner reported first"], 0, "Risk-based prioritization combines severity with exploitability, exposure and asset criticality."),
+    ("2.5", "Why do mature programs set remediation SLAs by severity, like 48 hours for KEV and 15 days for critical?",
      ["So deadlines are clear and progress can be measured", "Because the CVSS specification requires them", "So low findings never need patching at all", "So the scanner can run less often"], 0,
      "SLAs make expectations clear and give you something to measure and report."),
 ]

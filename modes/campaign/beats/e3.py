@@ -48,7 +48,7 @@ def _pool(dom):
 def _fields(st):
     out = [F_head("Lab 1 - What is each log showing? (5 points)")] + [F_select(k, t, LAB1_OPTS) for k, t, _r in LAB1]
     out += [F_head("Lab 2 - Put the eviction in order (5 points)")] + [F_select(k, t, POS, keep_order=True) for k, t, _r in LAB2]
-    out += [F_head("Lab 3 - Prioritise (6 points)"), F_checks("l3", "Which THREE findings get fixed first? (Select three)", LAB3)]
+    out += [F_head("Lab 3 - Prioritize (6 points)"), F_checks("l3", "Which THREE findings get fixed first? (Select three)", LAB3)]
     out += [F_head("Multiple choice (48 points)")]
     for k, q in enumerate(st["qs"]):
         obj, text, opts, _c, _e = _pool(q["d"])[q["i"]]
@@ -84,7 +84,7 @@ def grade(st, F):
         items.append((f"Lab 2: {t}", 1 if ok else 0, 1, "" if ok else f"Answer: {r}. Cut command-and-control, then access, then footholds - then watch."))
     ch = set(a.get("l3") or [])
     right = sum(1 for i, _t in LAB3 if (i in ch) == (i in LAB3_RIGHT))
-    items.append(("Lab 3: prioritisation", right, len(LAB3), "Known exploited, exposed and critical first: the backup server, the portal and the service accounts."))
+    items.append(("Lab 3: prioritization", right, len(LAB3), "Known exploited, exposed and critical first: the backup server, the portal and the service accounts."))
     for k, q in enumerate(st["qs"]):
         obj, text, opts, c, e = _pool(q["d"])[q["i"]]
         ok = a.get(f"q{k}") == opts[c]

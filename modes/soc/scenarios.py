@@ -19,7 +19,7 @@ from .world import (USERS, hip, ev_linux, ev_win, ev_edr, ev_dns, ev_proxy, ev_f
 
 DISP = {"tp_escalate": "True positive - escalate to Incident Response",
         "tp_tier1": "True positive - handled at Tier 1 (blocked / failed, no compromise)",
-        "btp": "Benign true positive - real activity, but expected / authorised",
+        "btp": "Benign true positive - real activity, but expected / authorized",
         "fp": "False positive - the rule matched something harmless (needs tuning)"}
 SEVS = ["low", "medium", "high", "critical"]
 
@@ -211,9 +211,9 @@ def travel(rng, t, variant, subtle):
         city = rng.choice(["Chicago", "Atlanta", "Denver"])
         ev.append(ev_vpn(t2 - 120, u, vip, city, "172.16.8.44"))
         ev.append(ev_signin(t2, u, vip, city, "US", isp="Hotel WiFi (Marriott)", mfa="passed"))
-        cal_.append(cal(t1 - 86400, "Sales (lbrooks)", f"{USERS[u]['name']} travelling to {city} for a customer visit this week"))
+        cal_.append(cal(t1 - 86400, "Sales (lbrooks)", f"{USERS[u]['name']} traveling to {city} for a customer visit this week"))
         truth = {"disposition": "btp", "severity": "low",
-                 "why": f"{USERS[u]['name']} is a known traveller, the trip is on the calendar, the login passed MFA and came with a VPN connection from {city}.",
+                 "why": f"{USERS[u]['name']} is a known traveler, the trip is on the calendar, the login passed MFA and came with a VPN connection from {city}.",
                  "clue": "Travel entry on the calendar, mfa=passed, and a matching VPN connect."}
         facts = {"user": u, "city": city, "malicious": False}
     else:
@@ -422,10 +422,10 @@ def beacon(rng, t, variant, subtle):
     t0 = t - rnd(rng, 2400, 3600)
     if variant == "benign":
         dom = "telemetry.dispatchpro.example"
-        W.intel_add(dom, "domain", "clean", "DispatchPro routing software licence check (vendor)")
+        W.intel_add(dom, "domain", "clean", "DispatchPro routing software license check (vendor)")
         period, jitter, cat = 300, 3, "Business"
-        calx = [cal(t0 - 86400 * 3, "Dispatch IT", "DispatchPro 9.2 rolled out to dispatch workstations (licence check every 5 min)")]
-        why = f"DispatchPro, the company's routing software, checks its licence every 5 minutes. Known vendor domain, on the calendar."
+        calx = [cal(t0 - 86400 * 3, "Dispatch IT", "DispatchPro 9.2 rolled out to dispatch workstations (license check every 5 min)")]
+        why = f"DispatchPro, the company's routing software, checks its license every 5 minutes. Known vendor domain, on the calendar."
         disp, sev, clue = "btp", "low", "Vendor domain in intel as clean, 5-minute interval, rollout on the calendar."
     else:
         dom = evil_domain(rng)
@@ -438,7 +438,7 @@ def beacon(rng, t, variant, subtle):
     k = 0
     tt = t0
     while tt < t:
-        ev.append(ev_proxy(tt, host, u, f"https://{dom}/{'api/ping' if variant != 'benign' else 'licence/check'}", 410 + rng.randint(0, 20), 160 + rng.randint(0, 40), cat))
+        ev.append(ev_proxy(tt, host, u, f"https://{dom}/{'api/ping' if variant != 'benign' else 'license/check'}", 410 + rng.randint(0, 20), 160 + rng.randint(0, 40), cat))
         tt += period + rng.uniform(-jitter, jitter)
         k += 1
     return _res(rule="Possible C2 Beaconing", title=f"Regular connections from {host} to {dom}", host=host, user=u, src=hip(host), dest=dom,
@@ -515,10 +515,10 @@ def port_scan(rng, t, variant, subtle):
                     facts={"src": src, "ports": len(ports), "allowed": 0}, playbook="pb_scan", entities=[src])
     if variant == "scanner":
         src = hip("VULN01")
-        calx = [cal(t0 - 3600, "Security (rcole)", "Weekly authorised vulnerability scan from VULN01 tonight")]
+        calx = [cal(t0 - 3600, "Security (rcole)", "Weekly authorized vulnerability scan from VULN01 tonight")]
         ev = [ev_fw(t0 + i * 1.2, "allowed", src, hip(rng.choice(["DC01", "FS01", "APP01", "DB01"])), p) for i, p in enumerate(ports)]
         truth = {"disposition": "btp", "severity": "low",
-                 "why": "VULN01 is the authorised vulnerability scanner and tonight's scan is on the calendar.",
+                 "why": "VULN01 is the authorized vulnerability scanner and tonight's scan is on the calendar.",
                  "clue": "Source 10.10.5.20 = VULN01, calendar entry."}
         return _res(rule="Port Scan Detected", title="Port scan from 10.10.5.20", host="FW01", user="", src=src, events=ev, truth=truth,
                     calendar=calx, facts={"src": src}, playbook="pb_scan", entities=["VULN01"])

@@ -29,9 +29,9 @@ CHAPTERS = [
     (3, "Tallies and tables", "Turn piles of lines into small tables people can read: per level, per user, per status."),
     (4, "Phish day", "A phishing wave hits. Pull addresses, defang links, decode payloads, hash attachments."),
     (5, "Data on the move", "CSV and JSON exports, folders full of logs, and time buckets."),
-    (6, "Web under attack", "SQL injection, DNS tunnelling, a tampered web server and a password spray."),
+    (6, "Web under attack", "SQL injection, DNS tunneling, a tampered web server and a password spray."),
     (7, "Hunting", "Decode what attackers hide, spot new admins, build your first reusable tool, time-window detections."),
-    (8, "Senior automation", "Process trees, baselines, normalising formats, a signature scanner, the incident summary - and the beacon."),
+    (8, "Senior automation", "Process trees, baselines, normalizing formats, a signature scanner, the incident summary - and the beacon."),
 ]
 
 MISSIONS = []
@@ -186,7 +186,7 @@ mission("6-1", 6, "Injection attempts", "marco",
            [("a", "An encoded single quote '"), ("b", "An encoded space"), ("c", "Port 27")])],
         "Any of those with status 200 and a big response size goes straight to IR.", ["regex"])
 mission("6-2", 6, "Strange DNS", "nina",
-        "Some workstations are asking for very long, random-looking names. Classic DNS tunnelling. List them.",
+        "Some workstations are asking for very long, random-looking names. Classic DNS tunneling. List them.",
         [W("dns_long", N=25), F("dns_long", N=20)],
         "Long random labels under one domain = data leaving through DNS.", ["strings"])
 mission("6-3", 6, "Did someone touch the web server?", "tess",
@@ -235,7 +235,7 @@ mission("8-2", 8, "Unusual for THEM", "devi",
         [W("baseline", X=3)],
         "Baselines are how UEBA tools work. You just built a tiny one.", ["dicts"])
 mission("8-3", 8, "One format to rule them", "devi",
-        "Linux and Windows log failures differently. Normalise both into one CSV so one search covers everything.",
+        "Linux and Windows log failures differently. Normalize both into one CSV so one search covers everything.",
         [W("normalize")],
         "That's what a SIEM does at ingest. Now you know why field names matter so much.", ["regex"])
 mission("8-4", 8, "Mini antivirus", "nina",

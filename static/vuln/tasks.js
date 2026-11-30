@@ -40,7 +40,7 @@ export async function page(el, arg) {
   if (s.kind === "practice") {
     el.innerHTML = `<div class="pad"><h1>🧰 Practice sandbox</h1><p class="muted">No tasks - Tidemark's network with six random problems and an unknown host somewhere. Try the full lifecycle:</p>
       <ol class="guide big"><li>Discovery scan of all ranges - spot the host that isn't in the inventory.</li><li>Credentialed scan (exclude the PLC or use safe checks!).</li>
-      <li>Findings: validate, prioritise with the policy.</li><li>Remediation: changes / compensating controls / exceptions.</li><li>Rescan to verify. Reports to see the numbers move.</li></ol>
+      <li>Findings: validate, prioritize with the policy.</li><li>Remediation: changes / compensating controls / exceptions.</li><li>Rescan to verify. Reports to see the numbers move.</li></ol>
       <div class="row"><button class="primary" id="sb-go">🔎 Open the scanner</button></div></div>`;
     $("#sb-go", el).onclick = () => go("scanner");
     return;

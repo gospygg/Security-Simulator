@@ -1,5 +1,6 @@
 // Help Desk - Admin: Devices (Intune-style), Security (EDR), and the Level 2 consoles: DNS, DHCP, Servers, Print server.
 import { $, $$, esc, confirmBox } from "/static/core.js";
+import { toolStrip } from "/static/tools.js";
 import { S, hd, ago, when } from "./ctx.js";
 import { admin } from "./directory.js";
 
@@ -11,6 +12,7 @@ export async function page(el) {
   el.innerHTML = `<div class="tool"><div class="tool-head"><h2>🏢 Admin consoles</h2><span class="muted small">You are ${v.role === "L2" ? "Level 2 - all consoles" : "Level 1 - DNS, DHCP, servers and the print server need Level 2"}</span><span class="grow"></span>
       <div class="seg">${TABS.map(([k, l]) => `<button class="mini ${S.atab === k ? "on" : ""} ${L2TABS.has(k) && v.role !== "L2" ? "lock" : ""}" data-tab="${k}">${l}${L2TABS.has(k) && v.role !== "L2" ? " 🔒" : ""}</button>`).join("")}</div></div>
     <div class="tool-body" id="ad-tb"></div></div>`;
+  toolStrip(el, "hdadmin", S.atab);
   $$("[data-tab]", el).forEach((b) => b.onclick = () => { S.atab = b.dataset.tab; page(el); });
   const body = $("#ad-tb", el);
   const re = () => page(el);

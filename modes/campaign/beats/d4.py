@@ -61,7 +61,7 @@ def grade(st, F):
                                                                   "regulators through Legal, drivers through dispatch."),
             g_eq("Holding statement", a.get("hold"), HOLD[0], 16, "Factual, calm, no details that help attackers or that might turn out wrong."),
             g_checks("Never say", a.get("never"), ["ransom", "who", "attrib", "promise"], [n[0] for n in NEVER], 18, ""),
-            g_eq("Update rhythm", a.get("cadence"), CADENCE[0], 10, "A predictable rhythm stops rumours - 'no change' is an update."),
+            g_eq("Update rhythm", a.get("cadence"), CADENCE[0], 10, "A predictable rhythm stops rumors - 'no change' is an update."),
             g_keywords("The plan", a.get("plan"), [["out-of-band", "outside", "phone", "messaging"], ["spokesperson", "lena"], ["account manager", "customer"], ["09:00", "17:00", "twice", "rhythm"]], 15, "")], {}
 
 

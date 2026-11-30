@@ -1,5 +1,6 @@
 // Help Desk - Remote Support: take over the user's PC. Command prompt + Windows-style tool tabs.
 import { $, $$, esc, toast, confirmBox } from "/static/core.js";
+import { toolStrip } from "/static/tools.js";
 import { S, hd, when } from "./ctx.js";
 import { go, sessionChanged, drawCtx } from "./app.js";
 
@@ -18,6 +19,7 @@ export async function page(el, arg) {
 }
 
 async function connectScreen(el, arg) {
+  toolStrip(el, "remote");
   const s = S.sess.session;
   let pcs = [];
   if (s.kind === "practice") pcs = (await hd("dir", { q: "" })).computers;
@@ -51,6 +53,7 @@ function draw(el) {
       <span class="grow"></span><button class="mini" id="rs-rst">⟳ Restart PC</button><button class="mini danger ghost" id="rs-dc">Disconnect</button></div>
     <div class="rs-tabs">${TABS.map(([k, l]) => `<button class="${S.rtab === k ? "on" : ""}" data-rt="${k}">${l}</button>`).join("")}</div>
     <div class="rs-body" id="rs-body"></div></div>`;
+  toolStrip(el, "remote", S.rtab);
   $$("[data-rt]", el).forEach((b) => b.onclick = () => { S.rtab = b.dataset.rt; localStorage.setItem("hd.rtab", S.rtab); draw(el); });
   $("#rs-dc", el).onclick = async () => { await hd("remote_disconnect"); await sessionChanged(); PC = null; page(el); };
   $("#rs-rst", el).onclick = async () => { if (await confirmBox(`Restart ${PC.name}? Tell the user first - unsaved work is lost.`, "Restart")) act(el, "restart", {}); };

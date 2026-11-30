@@ -311,7 +311,7 @@ def _dns(rng, p):
     return {"dns.log": D.text(lines)}, D.text(dict.fromkeys(exp))
 
 
-task("dns_long", 5, "DNS tunnelling: long labels", "Detection logic", ["split on dots", "string length", "dedupe"],
+task("dns_long", 5, "DNS tunneling: long labels", "Detection logic", ["split on dots", "string length", "dedupe"],
      """dns.log lines are:  TIME CLIENT QUERY TYPE
 Data smuggled out over DNS shows up as very long random first labels (the part before the first dot).
 Print every QUERY whose first label is LONGER than «N» characters - each once, in first-seen order.""",
@@ -330,7 +330,7 @@ Print every QUERY whose first label is LONGER than «N» characters - each once,
            "Get-Content dns.log | ForEach-Object {\n    $q = ($_ -split ' ')[2]\n    if (($q -split '\\.')[0].Length -gt «N») { $q }\n} | Select-Object -Unique"),
      ]},
      params=lambda rng: {"N": rng.choice([20, 25, 30])},
-     why="DNS is allowed almost everywhere, which makes it a favourite channel for exfiltration and C2.",
+     why="DNS is allowed almost everywhere, which makes it a favorite channel for exfiltration and C2.",
      bugs={"powershell": ("Get-Content dns.log | ForEach-Object {\n    $q = ($_ -split ' ')[2]\n    if (($q -split '.')[0].Length -gt «N») { $q }\n} | Select-Object -Unique\n",
                           "-split uses a REGEX, and . means any character - so it splits everywhere. Escape it: -split '\\.'")})
 

@@ -147,7 +147,7 @@ REPORT = [
     F_radio("why_monitor", "Even when the checks are clean, why keep heightened monitoring for weeks?",
             ["Persistence nobody found, or stolen logins - watching catches a return",
              "Because the cyber insurer pays for it, so it costs Kestrel nothing extra",
-             "To use up the SIEM licence's spare capacity before the renewal date",
+             "To use up the SIEM license's spare capacity before the renewal date",
              "It isn't needed - once the eviction is checked, the incident is over"]),
     F_area("summary", "Your note to Dana", "What you checked, what's left, and whether she can call it.", 5),
 ]

@@ -6,9 +6,9 @@ from . import attack as AT
 # ------------------------------------------------------------------------------------------------ concept bank
 # id: (question, right answer, wrong answers, explanation)
 CONCEPTS = {
-    "tlp_amber": ("A report marked TLP:AMBER can be shared with…", "Your organisation and its clients, on a need-to-know basis",
+    "tlp_amber": ("A report marked TLP:AMBER can be shared with…", "Your organization and its clients, on a need-to-know basis",
                   ["Anyone, including the public", "Only the named people in the meeting", "Nobody - it's for the author only"],
-                  "TLP 2.0: CLEAR = public · GREEN = your community · AMBER = your organisation (+ clients who need it) · AMBER+STRICT = your organisation only · RED = named recipients only."),
+                  "TLP 2.0: CLEAR = public · GREEN = your community · AMBER = your organization (+ clients who need it) · AMBER+STRICT = your organization only · RED = named recipients only."),
     "tlp_red": ("TLP:RED information may be shared with…", "Only the people it was given to directly", ["Your whole company", "Your sector ISAC", "Anyone"],
                 "RED is for named recipients - usually the people in the meeting or call."),
     "tlp_clear": ("Which TLP label means the information can be published publicly?", "TLP:CLEAR", ["TLP:GREEN", "TLP:AMBER", "TLP:WHITE+"],
@@ -30,14 +30,14 @@ CONCEPTS = {
                 "Every intrusion event links an adversary using a capability over infrastructure against a victim."),
     "pyramid_bottom": ("On the Pyramid of Pain, what is easiest for an attacker to change?", "File hash values",
                        ["TTPs", "Tools", "Network and host artifacts"], "Bottom to top: hashes, IPs, domains, network/host artifacts, tools, TTPs."),
-    "pyramid_top": ("Detecting which of these causes the attacker the most pain?", "TTPs (behaviour)", ["IP addresses", "Domain names", "File hashes"],
-                    "Behaviour-based detections survive when the attacker swaps infrastructure and files."),
-    "ioa": ("What's the difference between an IoC and an IoA?", "IoCs are evidence something happened; IoAs are behaviour showing an attack in progress",
+    "pyramid_top": ("Detecting which of these causes the attacker the most pain?", "TTPs (behavior)", ["IP addresses", "Domain names", "File hashes"],
+                    "Behavior-based detections survive when the attacker swaps infrastructure and files."),
+    "ioa": ("What's the difference between an IoC and an IoA?", "IoCs are evidence something happened; IoAs are behavior showing an attack in progress",
             ["They mean the same", "IoAs are only IP addresses", "IoCs are only used by governments"],
             "Indicator of Compromise (hash, IP, domain) vs Indicator of Attack (e.g. Office spawning PowerShell)."),
     "apt": ("A well-funded group with long-term, stealthy goals, often state-backed, is called…", "An Advanced Persistent Threat (APT) / nation-state actor",
-            ["A script kiddie", "A hacktivist", "An insider"], "Motivations: nation-state = espionage/strategic; organised crime = money; hacktivist = ideology; insider = access."),
-    "hacktivist": ("An actor who defaces sites to protest a company's policy is most likely a…", "Hacktivist", ["Nation-state", "Organised crime", "Supply-chain vendor"],
+            ["A script kiddie", "A hacktivist", "An insider"], "Motivations: nation-state = espionage/strategic; organized crime = money; hacktivist = ideology; insider = access."),
+    "hacktivist": ("An actor who defaces sites to protest a company's policy is most likely a…", "Hacktivist", ["Nation-state", "Organized crime", "Supply-chain vendor"],
                    "Motive (ideology) is the clue."),
     "insider": ("An employee who copies the client list before resigning is an example of…", "An insider threat", ["An APT", "A hacktivist", "Shadow IT"],
                 "Insiders can be malicious or unintentional (careless)."),
@@ -118,7 +118,7 @@ CHAPTERS = [
     {"n": 3, "title": "Pivoting on indicators", "blurb": "From one hash to the attacker's whole infrastructure."},
     {"n": 4, "title": "Threat hunting", "blurb": "Hypothesis-driven hunts in the SIEM - no alerts to help you."},
     {"n": 5, "title": "Detection engineering", "blurb": "Turn a noisy rule into one that catches the attack and ignores the business."},
-    {"n": 6, "title": "YARA", "blurb": "Rules that recognise a malware family in files."},
+    {"n": 6, "title": "YARA", "blurb": "Rules that recognize a malware family in files."},
     {"n": 7, "title": "Capstone", "blurb": "Intel → hunt → detection, end to end."},
 ]
 
@@ -133,8 +133,8 @@ MISSIONS = [
       "intel", "Intel is graded by who it's for (strategic/operational/tactical/technical) and handled by TLP. Always ask: timely? relevant? accurate? how confident?"),
     M("1-2", 1, "Models that make sense of attacks", [("concepts", GROUPS["models"][:5]), ("order", "killchain")], "Three models every analyst uses: the Kill Chain, the Diamond, the Pyramid of Pain.",
       "models", "Kill Chain = the stages. Diamond = the relationships. Pyramid = where blocking hurts the attacker most."),
-    M("1-3", 1, "Who's attacking, and how we share", [("concepts", GROUPS["actors"][:3] + ["stix", "taxii", "confidence", "lifecycle"])], "Actors, motives, and how intel moves between organisations.",
-      "actors", "Motive predicts behaviour. STIX/TAXII let machines share intel; TLP tells humans how far it may go."),
+    M("1-3", 1, "Who's attacking, and how we share", [("concepts", GROUPS["actors"][:3] + ["stix", "taxii", "confidence", "lifecycle"])], "Actors, motives, and how intel moves between organizations.",
+      "actors", "Motive predicts behavior. STIX/TAXII let machines share intel; TLP tells humans how far it may go."),
     M("2-1", 2, "Tactics: the why", [("order", "tactics"), ("tactic", 4)], "ATT&CK tactics are the attacker's goals at each stage.", "attack",
       "14 enterprise tactics from Reconnaissance to Impact. Techniques can serve more than one tactic."),
     M("2-2", 2, "Techniques: the how", [("map", 6)], "Map observations to technique IDs - the shared language of reports and detections.", "attack",
@@ -145,7 +145,7 @@ MISSIONS = [
       "Hash → sandbox → C2 domain → WHOIS → reverse WHOIS. Each pivot widens the picture."),
     M("3-2", 3, "Following the trail", [("intel", 2, ["ip_sib", "country", "cert", "neighbor", "actor", "pyramid"])], "Keep pivoting - and learn when a lead is a dead end.", "pivot",
       "Passive DNS, certificates and reports connect infrastructure. Shared hosting is the classic false link."),
-    M("4-1", 4, "Office spawning PowerShell", [("hunt", "office_ps")], "Hypothesis: someone opened a weaponised invoice.", "hunting",
+    M("4-1", 4, "Office spawning PowerShell", [("hunt", "office_ps")], "Hypothesis: someone opened a weaponized invoice.", "hunting",
       "Parent-child process relationships are one of the best hunting signals: Office should not start shells."),
     M("4-2", 4, "Machines that call home", [("hunt", "beacon")], "Hypothesis: something checks in on a timer.", "hunting",
       "Regular intervals + rare destination = beacon. Always rule out the legitimate software that does the same."),
@@ -158,7 +158,7 @@ MISSIONS = [
     M("4-6", 4, "Big uploads", [("hunt", "exfil")], "Hypothesis: data is being staged and uploaded.", "hunting",
       "Archive → upload is the classic exfiltration pattern. Sum bytes_out per destination."),
     M("5-1", 5, "Tune the PowerShell rule", [("detect", "enc_ps")], "The 'Encoded PowerShell' rule fires every night on SCCM. Fix it without losing the real thing.", "detection",
-      "Add context (the parent process) rather than excluding the whole behaviour."),
+      "Add context (the parent process) rather than excluding the whole behavior."),
     M("5-2", 5, "Domain Admin additions", [("detect", "new_admin")], "Only the right admin should add Domain Admins.", "detection",
       "Exceptions should be narrow (a named account or host), documented, and reviewed."),
     M("5-3", 5, "PsExec by the wrong account", [("detect", "psexec")], "Admin tool, wrong hands.", "detection",
@@ -177,7 +177,7 @@ BY_ID = {m["id"]: m for m in MISSIONS}
 
 LESSONS = {
     "intel": ("Threat intelligence basics", """
-**Threat intelligence** is information about threats that has been analysed so someone can make a decision with it.
+**Threat intelligence** is information about threats that has been analyzed so someone can make a decision with it.
 
 | Level | Audience | Example |
 |---|---|---|
@@ -196,8 +196,8 @@ LESSONS = {
 |---|---|
 | TLP:CLEAR | Anyone (public) |
 | TLP:GREEN | Your community (peers, sector) - not public |
-| TLP:AMBER | Your organisation and clients, need-to-know |
-| TLP:AMBER+STRICT | Your organisation only |
+| TLP:AMBER | Your organization and clients, need-to-know |
+| TLP:AMBER+STRICT | Your organization only |
 | TLP:RED | Only the named recipients |
 
 **Lifecycle:** planning/direction (requirements) → collection → processing → analysis → dissemination → feedback.
@@ -215,13 +215,13 @@ LESSONS = {
 5. Tools (challenging)
 6. **TTPs** (tough - they must change how they work)
 
-**IoC vs IoA:** an Indicator of Compromise is evidence something happened (a hash, a C2 domain); an Indicator of Attack is behaviour that shows an attack in progress (Office starting PowerShell).
+**IoC vs IoA:** an Indicator of Compromise is evidence something happened (a hash, a C2 domain); an Indicator of Attack is behavior that shows an attack in progress (Office starting PowerShell).
 """),
     "actors": ("Threat actors and sharing standards", """
-| Actor | Motive | Typical behaviour |
+| Actor | Motive | Typical behavior |
 |---|---|---|
 | Nation-state / APT | Espionage, strategic advantage | Stealthy, patient, custom tools, long dwell time |
-| Organised crime | Money | Ransomware, BEC, fraud, info stealers - fast and opportunistic |
+| Organized crime | Money | Ransomware, BEC, fraud, info stealers - fast and opportunistic |
 | Hacktivist | Ideology, protest | Defacement, DDoS, leaks |
 | Insider | Revenge, money, mistakes | Uses legitimate access - hard to spot |
 | Script kiddie | Curiosity, fame | Public tools, low skill |

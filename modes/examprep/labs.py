@@ -160,7 +160,7 @@ def _autopsy(rng):
     add(f"{U}/Documents/backup/{big}", big_size, "binary", "")
     add(f"{U}/Downloads/VeraCrypt Setup 1.26.7.exe", 38620312, "exe", "")
     add(f"{U}/Downloads/forklift_cert_2026.pdf", 228410, "pdf", "Forklift operator certification - renewal form")
-    add(f"{U}/Pictures/{dock}", 3240118, "image", f"Photo: the Kestrel loading dock at night, a pallet of boxes labelled KL-88 by the bay door.")
+    add(f"{U}/Pictures/{dock}", 3240118, "image", f"Photo: the Kestrel loading dock at night, a pallet of boxes labeled KL-88 by the bay door.")
     imgs = [dock]
     for i in range(n_img - 1):
         if i < 3:
@@ -215,7 +215,7 @@ def _autopsy(rng):
     cnt_opts = sorted({n_img, n_img - 2, n_img + 3, n_img - 5})
     return {
         "scenario": f"Kestrel Logistics suspects that a warehouse supervisor, {sname} (user {suspect}), has been selling customer shipment manifests to an outside "
-                    f"buyer. Legal has approved the investigation and you've made a forensic image of {sname}'s workstation. Analyse it with Autopsy.",
+                    f"buyer. Legal has approved the investigation and you've made a forensic image of {sname}'s workstation. Analyze it with Autopsy.",
         "instructions": f"Create a case: name {case} (no spaces), base directory D:\\Cases, case number {num}, examiner = your name. Add the data source "
                         f"{world['image']} with only these ingest modules: {', '.join(NEED)}. Then: Data Sources -> vol2 -> Users (Q1); Views -> File Types "
                         "and File Size (Q2-Q3); Results -> Extracted Content and Keyword Hits (Q4-Q6). Click a file to view it on the Text, Hex or "
@@ -235,7 +235,7 @@ def _autopsy(rng):
                                                                            "Views -> File Types -> By Extension -> Images. Count includes the Windows "
                                                                            "wallpapers as well as the user's photos.")),
             ("Q3. Which file is larger than 2 GB?" if big_size > 2147483648 else "Q3. Which file is 2 GB or larger?",
-             S("q3", big_opts, big, f"Views -> File Size -> 1GB+. {big} has no recognised file type and sits next to a VeraCrypt install - it's most likely "
+             S("q3", big_opts, big, f"Views -> File Size -> 1GB+. {big} has no recognized file type and sits next to a VeraCrypt install - it's most likely "
                                     "an encrypted container.")),
             ("Q4. What did the suspect search for that suggests covering tracks or selling data?",
              S("q4", searches, search, "Results -> Extracted Content -> Web Search (from the Recent Activity module).")),
@@ -250,4 +250,4 @@ def _autopsy(rng):
     }
 
 
-_lab(id="autopsy_lab", title="Lab: Analyse a Disk Image with Autopsy", obj="3.3", minutes=15, make=_autopsy)
+_lab(id="autopsy_lab", title="Lab: Analyze a Disk Image with Autopsy", obj="3.3", minutes=15, make=_autopsy)

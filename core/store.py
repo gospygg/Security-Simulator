@@ -72,7 +72,7 @@ def set_settings(update):
         for k, v in update.items():
             if k in ("ai_model", "ai_think", "ai_backend", "mentor_size", "mentor_cpu_only", "last_mode", "outer", "font_size", "reduce_motion") and len(json.dumps(v)) < 4000:
                 s[k] = v
-            elif k == "themes" and isinstance(v, dict) and len(json.dumps(v)) < 20000:      # one theme choice (or custom colours) per section
+            elif k == "themes" and isinstance(v, dict) and len(json.dumps(v)) < 20000:      # one theme choice (or custom colors) per section
                 s[k] = {str(m)[:20]: t for m, t in v.items() if isinstance(t, dict)}
         _write_json(os.path.join(SAVE_DIR, "settings.json"), s)
         return s

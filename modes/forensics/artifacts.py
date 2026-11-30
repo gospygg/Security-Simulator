@@ -490,7 +490,7 @@ def identify(data, name=""):
 
 
 def mismatch(name, data):
-    """Autopsy-style extension mismatch: a recognised binary signature whose usual extensions don't include this one."""
+    """Autopsy-style extension mismatch: a recognized binary signature whose usual extensions don't include this one."""
     mime, _label, exts = identify(data, name)
     ext = name.rsplit(".", 1)[1].lower() if "." in name else ""
     if exts is None or mime in ("application/octet-stream", "text/plain", "message/rfc822") or not ext:

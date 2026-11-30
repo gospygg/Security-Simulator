@@ -86,7 +86,7 @@ MISSIONS = [
       debrief="A ping sweep (nmap -sn) finds live hosts before a port scan. icmp.no_resp shows the silent ones."),
     M("3-4", 3, "Same packets, different story", "benign", 2, ["scanner", "who", "verdict"], [],
       brief="Another 'port scan' alert. Check before you escalate.", learn="triage",
-      debrief="Packets show WHAT happened. Asset inventory and the change calendar tell you WHETHER it was allowed. VULN01's scans are authorised."),
+      debrief="Packets show WHAT happened. Asset inventory and the change calendar tell you WHETHER it was allowed. VULN01's scans are authorized."),
     # ---------------------------------------------------------------- 4
     M("4-1", 4, "Passwords in the clear", "http_login", 1, ["user", "first", "pw", "cookie", "fix"],
       [FLT("f_post", "Show only POST requests", 'http.request.method == "POST"')], brief="Prove the dispatch app leaks passwords.", learn="cleartext",
@@ -139,7 +139,7 @@ MISSIONS = [
     M("8-2", 8, "Data through the DNS pipe", "dns_tunnel", 3, ["victim", "dom", "type", "count", "decode", "verdict"],
       [FLT("f_long", "Show DNS queries with names longer than 50 characters", "len(dns.qry.name) > 50 && dns.flags.response == 0")],
       brief="One workstation's DNS rate jumped 40x.", learn="exfil",
-      debrief="Long, random-looking labels under one domain, often TXT, at high volume = DNS tunnelling."),
+      debrief="Long, random-looking labels under one domain, often TXT, at high volume = DNS tunneling."),
     M("8-3", 8, "Something big left the building", "exfil_http", 2, ["victim", "dest", "method", "name", "size", "ua", "verdict"],
       [ACT("conv", "Sort Conversations by bytes", "conversations")], brief="DLP saw a large upload.", learn="exfil",
       debrief="Exfiltration shows as lopsided conversations: far more bytes out than in."),

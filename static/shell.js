@@ -235,8 +235,8 @@ function drawThemes(root) {
   $("#th-ctl", root).innerHTML = `<b class="th-cur">${sec.icon} ${esc(sec.name)}</b>${swatch(vars(m))}
     <select id="th-sel" aria-label="Theme for ${esc(sec.name)}"><option value="default" ${cur === "default" ? "selected" : ""}>Default (${esc((MODE_DEFAULTS[m] || MODE_DEFAULTS.shell).name)})</option>
       ${PRESETS.map((p) => `<option value="${p.id}" ${cur === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}
-      <option value="custom" ${cur === "custom" ? "selected" : ""}>Custom colours</option></select>
-    <button class="ghost mini" id="th-custom">🎨 Customise…</button>`;
+      <option value="custom" ${cur === "custom" ? "selected" : ""}>Custom colors</option></select>
+    <button class="ghost mini" id="th-custom">🎨 Customize…</button>`;
   $$(".th-tab", tabs).forEach((b) => b.onclick = () => { previewSection(root, b.dataset.m, themes); drawThemes(root); });
   $("#th-sel", root).onchange = async (e) => {
     if (e.target.value === "custom") return customTheme(root, m);
@@ -253,12 +253,12 @@ function customTheme(root, m) {
   const sec = themeSections().find((x) => x.id === m);
   const start = varsFor(m, themes[m]) || MODE_DEFAULTS[m] || MODE_DEFAULTS.shell;
   const cur = Object.fromEntries(EDITABLE.map(([k]) => [k, start[k]]));
-  const b = modal(`<h2>🎨 ${esc(sec.icon)} ${esc(sec.name)} - custom colours</h2>
-    <label class="th-start">Start from <select id="th-from"><option value="">- keep these colours -</option>
+  const b = modal(`<h2>🎨 ${esc(sec.icon)} ${esc(sec.name)} - custom colors</h2>
+    <label class="th-start">Start from <select id="th-from"><option value="">- keep these colors -</option>
       <option value="default">Default (${esc((MODE_DEFAULTS[m] || MODE_DEFAULTS.shell).name)})</option>${PRESETS.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select></label>
     <div class="th-edit"><div class="th-picks">${EDITABLE.map(([k, l]) => `<label><input type="color" data-k="${k}" value="${cur[k]}"> ${esc(l)}</label>`).join("")}</div>
       <div class="th-prev" id="th-prev"></div></div>
-    <div class="row end"><button class="ghost" id="th-x">Cancel</button><button class="primary" id="th-save">Use these colours</button></div>`, { wide: true });
+    <div class="row end"><button class="ghost" id="th-x">Cancel</button><button class="primary" id="th-save">Use these colors</button></div>`, { wide: true });
   const prev = () => {
     const v = complete({ ...cur });
     $("#th-prev", b).innerHTML = `<div class="th-demo" style="background:${v.bg};color:${v.text};border-color:${v.border}">
@@ -286,7 +286,7 @@ function customTheme(root, m) {
     await saveThemes(themes);
     sendPreview(themes);
     drawThemes(root);
-    toast("Theme saved", `${sec.name} now uses your colours.`, "good", 2500);
+    toast("Theme saved", `${sec.name} now uses your colors.`, "good", 2500);
   };
 }
 
@@ -299,7 +299,7 @@ async function drawSettings(root) {
         <span class="st-rx"></span><button class="ghost danger" data-reset="${m.id}">Reset all ${esc(m.name)} progress</button></div>`).join("")}</div></section>
     <section><h2>About</h2><p>Security Simulator - local, offline training. Saves live in the <code>save</code> folder next to the app, one folder per mode.</p></section></div>
     <aside class="st-preview" id="st-preview"><h2>Themes</h2>
-      <p class="muted small">Every section has its own look. Pick a section, then choose its theme - or make your own colours. Changes apply straight away.</p>
+      <p class="muted small">Every section has its own look. Pick a section, then choose its theme - or make your own colors. Changes apply straight away.</p>
       <div class="th-tabs" id="th-tabs"></div>
       <div class="th-ctl" id="th-ctl"></div>
       <div class="stp-head"><b id="stp-title">Preview</b><span class="muted small" id="stp-note"></span></div>

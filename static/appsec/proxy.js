@@ -1,4 +1,5 @@
 // AppSec - the Burp-style Proxy: Browser, HTTP history, Intercept, Repeater, Intruder, Decoder, Scanner, Exploit server, Levels.
+import { toolStrip } from "/static/tools.js";
 import { $, $$, esc, toast, confirmBox } from "/static/core.js";
 import { S, sec, LEVEL_TAG } from "./ctx.js";
 import { mentorAsk, sessionChanged, drawCtx } from "./app.js";
@@ -16,6 +17,7 @@ export async function draw(el, arg) {
   document.body.dataset.help = "appsec-proxy-" + (TABS.some(([k]) => k === S.ptab) ? S.ptab : "browser");
   el.innerHTML = `<div class="px"><div class="px-tabs">${TABS.map(([k, l]) => `<button class="${k === S.ptab ? "on" : ""}" data-t="${k}">${l}<span class="tb-b" id="tb-${k}"></span></button>`).join("")}</div>
     <div class="px-body" id="px-body"></div></div>`;
+  toolStrip(el, "burp", S.ptab);
   $$(".px-tabs button", el).forEach((b) => b.onclick = () => { S.ptab = b.dataset.t; localStorage.setItem("as.ptab", S.ptab); draw(el); });
   leave();
   const body = $("#px-body", el);

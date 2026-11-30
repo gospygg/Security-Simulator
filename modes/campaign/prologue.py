@@ -286,7 +286,7 @@ P2_ACTIONS = [
     ("isolate", "Isolate rdelgado's laptop with EDR", "Cuts the laptop off the network except for the EDR console."),
     ("number_match", "Recommend number matching for all Authenticator pushes", "A tenant-wide change: the user must type the number shown at sign-in."),
 ]
-DISPOSITIONS = ["True positive - malicious", "Benign true positive - authorised", "False positive - not what it seemed"]
+DISPOSITIONS = ["True positive - malicious", "Benign true positive - authorized", "False positive - not what it seemed"]
 SEVERITIES = ["Critical", "High", "Medium", "Low"]
 TECHNIQUES = ["T1621 Multi-Factor Authentication Request Generation", "T1110.003 Brute Force: Password Spraying", "T1566.002 Phishing: Spearphishing Link",
               "T1556.006 Modify Authentication Process: Multi-Factor Authentication"]

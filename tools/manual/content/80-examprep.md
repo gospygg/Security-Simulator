@@ -1,6 +1,6 @@
 # Exam Prep {#examprep}
 
-Exam Prep is where you practise for the real **CompTIA CySA+** exam, CS0-004. Every other mode teaches the job by doing it. This one tests you on it the way CompTIA will: multiple-choice questions, performance-based questions (PBQs), hands-on labs and a full timed mock exam.
+Exam Prep is where you practice for the real **CompTIA CySA+** exam, CS0-004. Every other mode teaches the job by doing it. This one tests you on it the way CompTIA will: multiple-choice questions, performance-based questions (PBQs), hands-on labs and a full timed mock exam.
 
 | Page | What it's for |
 |---|---|
@@ -41,19 +41,19 @@ The Readiness page is Exam Prep's home. Each tile is one of the 15 exam objectiv
 shot: examprep-home
 caption: The Readiness page: one tile per exam objective.
 1 | .hero-btns | Start a mock exam, a practice set or a weak-spot review
-2 | .rt >> nth=0 | An objective tile - click it to practise just that objective
-3 | .rt.t-none >> nth=0 | Grey: not practised yet
+2 | .rt >> nth=0 | An objective tile - click it to practice just that objective
+3 | .rt.t-none >> nth=0 | Gray: not practiced yet
 4 | .ep-grid .card >> nth=0 | Your question bank
 5 | .ep-grid .card >> nth=1 | Your most recent results
 :::
 
-| Tile colour | Score |
+| Tile color | Score |
 |---|---|
 | Green | 85% or more |
 | Light green | 70-84% |
 | Amber | 50-69% |
 | Red | Under 50% |
-| Grey | Not practised yet |
+| Gray | Not practiced yet |
 
 Under each score, the tile shows what it's made of: **MCQ** (your multiple-choice answers) and **PBQ** (your PBQ and lab results) for that objective.
 
@@ -72,7 +72,7 @@ The objectives, with their weights on the exam:
 | Domain | Weight | Objectives |
 |---|---|---|
 | 1.0 Security Operations | 34% | 1.1 architecture · 1.2 indicators of malicious activity · 1.3 tools · 1.4 threat intelligence and hunting · 1.5 efficiency and process improvement · 1.6 AI in security operations |
-| 2.0 Vulnerability Management | 26% | 2.1 scanning methods · 2.2 analysing assessment output · 2.3 prioritising and mitigating · 2.4 controls, risks and vulnerability management |
+| 2.0 Vulnerability Management | 26% | 2.1 scanning methods · 2.2 analyzing assessment output · 2.3 prioritizing and mitigating · 2.4 controls, risks and vulnerability management |
 | 3.0 Incident Response and Management | 24% | 3.1 attack frameworks · 3.2 the incident response process · 3.3 incident response techniques |
 | 4.0 Reporting and Communication | 16% | 4.1 vulnerability management reporting · 4.2 security operations and incident response reporting |
 
@@ -172,7 +172,7 @@ caption: PBQ practice: every PBQ and lab, grouped by domain.
 3 | .pbq-it .pbest.good >> nth=0 | Your best score and number of tries
 :::
 
-There are 22 performance-based items, at least one for every objective. Twenty are PBQs and two are [labs](#examprep-lab), marked **LAB**. Each run shuffles the options and tiles, and several of them generate new data every time, so you can't just memorise the answers.
+There are 22 performance-based items, at least one for every objective. Twenty are PBQs and two are [labs](#examprep-lab), marked **LAB**. Each run shuffles the options and tiles, and several of them generate new data every time, so you can't just memorize the answers.
 
 Aim for 80% or better on each one.
 
@@ -254,9 +254,9 @@ Things this lab checks that the exam likes to ask about:
 - Which exposed services are the real risk: cleartext logins (Telnet, FTP), remote desktop (RDP) and file sharing (SMB) shouldn't face the internet.
 - How to classify the scan you ran: an active scan (it sends probes), from outside the partner's network (external), without logging in (unauthenticated).
 
-### Lab 2: Analyse a disk image with Autopsy {#examprep-lab-autopsy}
+### Lab 2: Analyze a disk image with Autopsy {#examprep-lab-autopsy}
 
-**Objective 3.3.** A Kestrel warehouse supervisor is suspected of selling customer shipment manifests. You have a forensic image of their workstation, and you analyse it in an Autopsy-style browser.
+**Objective 3.3.** A Kestrel warehouse supervisor is suspected of selling customer shipment manifests. You have a forensic image of their workstation, and you analyze it in an Autopsy-style browser.
 
 ::: figure examprep-lab-autopsy
 shot: examprep-lab-autopsy
@@ -296,7 +296,7 @@ Then work through the tree:
 
 Click a folder or a result in the tree to list it in the table. Click a file in the table to see it below on the **Text**, **Hex**, **Application** (pictures) or **File Metadata** tab. Click ▸ or ▾ to open or close a branch without selecting it.
 
-> [!tip] A huge file with no recognised type, sitting next to an encryption tool's installer, is a classic sign of an encrypted container. Its Text tab shows nothing readable, and its Hex tab looks like random bytes: high entropy.
+> [!tip] A huge file with no recognized type, sitting next to an encryption tool's installer, is a classic sign of an encrypted container. Its Text tab shows nothing readable, and its Hex tab looks like random bytes: high entropy.
 
 ## Results {#examprep-result}
 
@@ -312,7 +312,7 @@ caption: Results for a finished practice set.
 :::
 
 - **Score.** For a mock exam, the estimated scaled score is shown beside it, with an estimated pass or fail at 750.
-- **By domain and by objective.** Where you lost points. The same colours as the Readiness tiles.
+- **By domain and by objective.** Where you lost points. The same colors as the Readiness tiles.
 - **Every question**, marked ✔ or ✖, with its objective. Click a multiple-choice question to see your answer, the right one and the explanation. Click a PBQ or lab to open it with all its marks, just like after submitting in PBQ practice.
 
 Finishing a set also updates your Readiness tiles and your [Weak spots](#examprep-weak) queue. The **Back to readiness** button takes you home.

@@ -173,7 +173,7 @@ def grade(st, F):
                    + ", ".join(want2)),
              g_eq("Reading the pipeline", a.get("q1"), Q1[0], 15, "grep keeps matching lines, awk takes the third field, sort | uniq -c counts each, sort -rn puts "
                                                                   "the biggest first, head shows ten."),
-             g_eq("A baseline, not a rule", a.get("q2"), Q2[0], 15, "'Off hours' only means something against each person's normal. That's what user behaviour "
+             g_eq("A baseline, not a rule", a.get("q2"), Q2[0], 15, "'Off hours' only means something against each person's normal. That's what user behavior "
                                                                      "analytics (UEBA) baselines are for.")]
     return items, {"c4_ok": ok1 and ok2}
 
@@ -183,7 +183,7 @@ def consequences(F):
 
 
 def story(F):
-    return ["A script totalled off-hours USB copies: Keller stood out, and the night shift's normal work didn't count against anyone."]
+    return ["A script totaled off-hours USB copies: Keller stood out, and the night shift's normal work didn't count against anyone."]
 
 
 def mentor(st, F):

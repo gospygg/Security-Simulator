@@ -1,5 +1,5 @@
-// Themes: every section (the home screens and each mode) can have its own colour theme, chosen in Settings - one of the presets, or custom
-// colours. Each mode's stylesheet sets its palette on body.theme-<mode>; a chosen theme overrides it with a more specific rule
+// Themes: every section (the home screens and each mode) can have its own color theme, chosen in Settings - one of the presets, or custom
+// colors. Each mode's stylesheet sets its palette on body.theme-<mode>; a chosen theme overrides it with a more specific rule
 // (html body.theme-<mode>), so nothing in the modes has to change. Stored in the game's settings (settings.json).
 
 const KEYS = ["bg", "panel", "panel2", "panel3", "border", "text", "muted", "accent", "accent2", "good", "warn", "bad", "hover"];
@@ -71,7 +71,7 @@ export function themeCss(themes) {
 }
 
 export function applyThemes(themes) {
-  // Every section's default colours, always present - so switching sections never shows an unthemed (white) page while that
+  // Every section's default colors, always present - so switching sections never shows an unthemed (white) page while that
   // section's own stylesheet is still loading. Players' choices go in the second style, which wins.
   if (!document.getElementById("base-themes")) {
     const b = document.createElement("style");

@@ -114,7 +114,7 @@ def view(st, F, d):
 REPORT = [
     F_select("how", f"How could svc_backup create {W.ROGUE}?", ["It's a member of Domain Admins, added when it was set up", "A 2023 'temporary' delegation on the OU was never removed",
                                                                 "Backup Operators can create users anywhere in the domain", "The attacker exploited a Windows vulnerability on DC01"]),
-    F_select("principle", "Which principle did that leftover delegation break?", ["Least privilege", "Separation of duties", "Defence in depth", "Need to know"]),
+    F_select("principle", "Which principle did that leftover delegation break?", ["Least privilege", "Separation of duties", "Defense in depth", "Need to know"]),
     F_checks("mitig", "Which of these protect service accounts against Kerberoasting? (Select all that apply)", [
         ("long", "Long, random passwords (25+ characters)"), ("aes", "Allowing AES only, not RC4"), ("gmsa", "Group managed service accounts (gMSA)"),
         ("mon", "Alerting on bursts of RC4 ticket requests (4769)"), ("k88", "Blocking Kerberos (TCP/UDP 88) at every network firewall"), ("nokrb", "Turning off Kerberos and falling back to NTLM")]),
@@ -178,7 +178,7 @@ def grade(st, F):
                         "jsmith left Kestrel in March 2024 and his account still works. Not part of this attack - but exactly the kind of thing attackers find."))
     items += [g_eq("How svc_backup created the account", a.get("how"), REPORT[0]["options"][1], 8, "Ticket CHG-1182: 'temporary', 2023. Never removed."),
               g_eq("Principle", a.get("principle"), "Least privilege", 6, "A backup account had rights it didn't need."),
-              g_checks("Kerberoasting defences", a.get("mitig"), ["long", "aes", "gmsa", "mon"], ["long", "aes", "gmsa", "mon", "k88", "nokrb"], 10,
+              g_checks("Kerberoasting defenses", a.get("mitig"), ["long", "aes", "gmsa", "mon"], ["long", "aes", "gmsa", "mon", "k88", "nokrb"], 10,
                        "Make the tickets uncrackable (long passwords, AES, gMSA) and watch for the burst. Kerberos itself is how Windows logs in."),
               g_eq("Disable, don't delete", a.get("delete"), REPORT[3]["options"][0], 6, ""),
               g_keywords("Change notes", a.get("notes"), [[W.ROGUE], ["deleg"], ["aes", "password", "gmsa"]], 6, "")]

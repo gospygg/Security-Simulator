@@ -83,7 +83,7 @@ def run():
             if bad:
                 print(f"  FAIL {name}/{level}: {', '.join(bad)}")
                 fails += 1
-    print(f"  Cases: {len(C.CASES)} types, {n} disk images built and analysed, answers re-derived from the images ({time.time() - t0:.1f}s)")
+    print(f"  Cases: {len(C.CASES)} types, {n} disk images built and analyzed, answers re-derived from the images ({time.time() - t0:.1f}s)")
 
     # story through the API, on an isolated save
     saved = FX._data

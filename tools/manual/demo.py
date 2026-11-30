@@ -54,7 +54,10 @@ def script():
         "challenge": {"unlocked": 3, "best": {"1": {"score": 96, "grade": "A"}, "2": {"score": 84, "grade": "B"}}, "runs": []},
         "stats": {"runs": 410, "submits": 96, "passed": 71, "first_try": 38, "hints": 44, "fixes": 6, "quizzes": 12,
                   "by_lang": {"python": 52, "bash": 13, "powershell": 6}},
-        "session": None, "last_seen": now})
+        "drill": {"1-3": {"level": 5, "streak": 0, "reps": 16, "clean": 13, "best": 5, "last": now - 86400},
+                  "2-2": {"level": 3, "streak": 1, "reps": 9, "clean": 6, "best": 3, "last": now - 7200},
+                  "2-3": {"level": 1, "streak": 1, "reps": 3, "clean": 2, "best": 1, "last": now - 3600}},
+        "drill_return": None, "session": None, "last_seen": now})
 
 
 def appsec():
@@ -137,7 +140,7 @@ def examprep():
     rng = random.Random(7)
     now = time.time()
     b = EX.load_bank(store.SAVE_DIR)
-    # accuracy per objective: mostly strong, a few weak spots, one not practised yet
+    # accuracy per objective: mostly strong, a few weak spots, one not practiced yet
     target = {"1.1": .9, "1.2": .85, "1.3": .8, "1.4": .88, "1.5": .9, "1.6": .55, "2.1": .72, "2.2": .83, "2.3": .78, "2.4": .92,
               "3.1": .86, "3.2": .9, "3.3": .64, "4.1": None, "4.2": .82}
     qrec = {}

@@ -164,7 +164,7 @@ mission("3-3", 3, "The filter", "omar",
            ["The filter deletes '--' and ' or ' (with spaces). SQLite also has /* */ comments, and OR doesn't need spaces next to quotes.",
             "Username:  admin'/*     Password:  */OR'1'='1", "The comment hides the middle of the query; OR '1'='1' makes it true."]),
          REV("py_sqli_login")],
-        "Filters are games of whack-a-mole. Parameterised queries end the game.", levels={"sqli": "medium"}, learn=["sqli"])
+        "Filters are games of whack-a-mole. Parameterized queries end the game.", levels={"sqli": "medium"}, learn=["sqli"])
 mission("3-4", 3, "APIs bleed too", "sven",
         "The mobile app uses /api/products?id=1. Numbers don't have quotes - which makes injection even easier.",
         [E("Make /api/products return more than one product (or other tables' data) by injecting into id.", "sqli_api",
@@ -174,7 +174,7 @@ mission("3-4", 3, "APIs bleed too", "sven",
 mission("3-5", 3, "Reviewing for injection", "omar",
         "Now the defender's side. Three code snippets from our repos - which are vulnerable, and what's the fix?",
         [REV("java_sqli_order"), REV("py_safe_query"), REV("php_cmdi_convert")],
-        "Parameterise values, allowlist identifiers, never build shell strings from input.", learn=["sqli", "sast"])
+        "Parameterize values, allowlist identifiers, never build shell strings from input.", learn=["sqli", "sast"])
 
 # ================================================================== CHAPTER 4
 mission("4-1", 4, "Reflected XSS", "sven",
@@ -197,7 +197,7 @@ mission("4-4", 4, "XSS in review", "elena",
         "Spot XSS in code - including the kind that never touches the server.",
         [REV("node_xss_dom"), REV("php_safe_output"),
          QZ("Which response header limits the damage of XSS by controlling where scripts may load from?", ["content-security-policy", "csp"],
-            "A good Content-Security-Policy blocks inline scripts and unknown sources - defence in depth on top of encoding.")],
+            "A good Content-Security-Policy blocks inline scripts and unknown sources - defense in depth on top of encoding.")],
         "Encode output, use textContent, add a CSP. Three layers.", learn=["xss"])
 
 # ================================================================== CHAPTER 5
@@ -212,12 +212,12 @@ mission("5-2", 5, "Promote yourself", "sven",
         [E("Reach /admin as a normal user by changing what the browser tells the server.", "access_admin",
            ["Sign in as you. In HTTP history, the login response sets  role=user .", "Send GET /admin to Repeater and change the Cookie header to include  role=admin",
             "(Or turn on Intercept, load /admin, and edit the cookie before forwarding.)"])],
-        "Anything the client sends can be changed. Authorisation decisions live on the server.", levels={"access": "low"}, learn=["access", "proxy"])
+        "Anything the client sends can be changed. Authorization decisions live on the server.", levels={"access": "low"}, learn=["access", "proxy"])
 mission("5-3", 5, "Forced browsing", "omar",
         "Fixed: /admin now checks your real role on the server. All the admin pages are protected now. Probably.",
         [E("Find an admin feature that's still reachable without being admin (level medium).", "access_forced_browse",
            ["/admin is protected now. What links did the admin page have?", "Look at the admin page's HTML (or guess): try /admin/export in Repeater."])],
-        "Protecting the menu isn't protecting the feature. Every endpoint checks authorisation.", levels={"access": "medium"}, learn=["access"])
+        "Protecting the menu isn't protecting the feature. Every endpoint checks authorization.", levels={"access": "medium"}, learn=["access"])
 mission("5-4", 5, "Path traversal", "sven",
         "Invoices download via /download?file=invoice-2026-11.txt. Files live in a folder... but which folder can you reach?",
         [E("Read a file outside the downloads folder.", "traversal",
@@ -229,7 +229,7 @@ mission("5-5", 5, "Traversal filter", "omar",
         [E("Read config.php anyway (level medium).", "traversal",
            ["The filter removes '../' once, left to right.", "What's left if you remove ../ from  ....//  ?", "file=....//config.php"]),
          REV("py_traversal")],
-        "Removing bad text once leaves new bad text behind. Canonicalise, then check the result is inside the folder - or use an id, not a path.",
+        "Removing bad text once leaves new bad text behind. Canonicalize, then check the result is inside the folder - or use an id, not a path.",
         levels={"traversal": "medium"}, learn=["access"])
 
 # ================================================================== CHAPTER 6

@@ -16,8 +16,8 @@ CHAPTERS = [
     {"n": 1, "title": "Orientation", "blurb": "Your first days. Learn the SIEM: searching, reading events, fields, time and counting."},
     {"n": 2, "title": "Knowing normal", "blurb": "Most of what looks scary is normal. Learn the company's baseline and the tools that prove it."},
     {"n": 3, "title": "Identity attacks", "blurb": "Brute force, password spraying, impossible travel, MFA spam and rogue admins."},
-    {"n": 4, "title": "Endpoint threats", "blurb": "Malware, hidden PowerShell, persistence and defence tampering on Windows machines."},
-    {"n": 5, "title": "Network threats", "blurb": "Scans, beaconing, DNS tunnelling, data theft and exposed services."},
+    {"n": 4, "title": "Endpoint threats", "blurb": "Malware, hidden PowerShell, persistence and defense tampering on Windows machines."},
+    {"n": 5, "title": "Network threats", "blurb": "Scans, beaconing, DNS tunneling, data theft and exposed services."},
     {"n": 6, "title": "Web & email", "blurb": "Attacks on the customer portal and phishing against staff."},
     {"n": 7, "title": "Putting it together", "blurb": "Multi-stage attacks: connect alerts into one story, build a case and write the report."},
     {"n": 8, "title": "Senior Tier 1", "blurb": "Run the queue like a pro: handoffs, tuning noisy rules, and the final shift."},
@@ -231,7 +231,7 @@ mission("2-2", 2, "The change calendar",
             Q("src", "Which HOST is the scan coming from? (look up the source IP in Assets)", "VULN01", "text",
               [G_INCIDENT, G_ASSET, G("Find the IP 10.10.5.20 in the asset list.")]),
             Q("cal", "Is there an approved change that explains it? (yes/no)", "yes", "yesno", [G_CAL]),
-            TRI("tri", 0, tri_guide(G("A real scan (the rule was right) but authorised → 'Benign true positive', severity low.")))
+            TRI("tri", 0, tri_guide(G("A real scan (the rule was right) but authorized → 'Benign true positive', severity low.")))
         ], "A benign true positive: the rule correctly saw a scan, but it was approved. Always check the calendar and the asset list.")
 
 mission("2-3", 2, "Big numbers at night",
@@ -313,7 +313,7 @@ mission("3-4", 3, "Impossible? Or just travel?",
             Q("city", "Which city did the second sign-in come from?", c.sc[0]["facts"]["city"], "text", [G_DRILL]),
             Q("mfa", "Did the second sign-in pass MFA? (yes/no)", "yes", "yesno", [G("Read the 'mfa' field of the second sign-in.")]),
             TRI("tri", 0, tri_guide(G_CAL, G_ASSET)),
-        ], "A known traveller, a planned trip, a VPN connection and passed MFA. Benign.")
+        ], "A known traveler, a planned trip, a VPN connection and passed MFA. Benign.")
 
 mission("3-5", 3, "Takeover",
         "Two identity alerts tonight. At least one is a real account takeover. Work out which, and what the attacker did next.",
@@ -386,17 +386,17 @@ mission("4-5", 4, "Persistence",
             Q("bin", "In the malicious one, what is the file name the task runs?", "svch0st.exe", "text",
               [G_DRILL, G("Read task_command. Look closely at the spelling.")]),
             TRI("t1", 0, tri_guide(G_CAL)), TRI("t2", 1, tri_guide()),
-        ], "svch0st with a zero. Look-alike names in AppData are a favourite disguise.")
+        ], "svch0st with a zero. Look-alike names in AppData are a favorite disguise.")
 
 mission("4-6", 4, "Covering tracks",
-        "Defender got switched off on one machine and a security log was cleared on a server. Attackers tamper with defences right before and after acting.",
-        ["Defence evasion", "1102 log cleared", "5001 Defender disabled"],
+        "Defender got switched off on one machine and a security log was cleared on a server. Attackers tamper with defenses right before and after acting.",
+        ["Defense evasion", "1102 log cleared", "5001 Defender disabled"],
         [S("defender_off", "malicious", at=2000), S("log_cleared", "malicious", at=700)], lambda c: [
             Q("excl", "Which folder was excluded from Defender scanning?", "C:\\ProgramData\\svc", "text", [G_DRILL]),
             Q("svc", "Before the log was cleared, a service was installed. From which folder did it run?", "C:\\Windows\\Temp", "text",
               [G_DRILL, G("Look at the 7045 event's image_path.")]),
             TRI("t1", 0, tri_guide()), TRI("t2", 1, tri_guide()),
-        ], "Turning off defences and wiping logs are loud signals. Both escalate.")
+        ], "Turning off defenses and wiping logs are loud signals. Both escalate.")
 
 # =========================================================================================== CHAPTER 5
 mission("5-1", 5, "Who's scanning inside?",
@@ -422,14 +422,14 @@ mission("5-2", 5, "Heartbeats",
 
 mission("5-3", 5, "Talking through DNS",
         "Long, random-looking DNS names. Some security products look like this. So does data theft over DNS.",
-        ["DNS tunnelling", "TXT records", "Tuning false positives"],
+        ["DNS tunneling", "TXT records", "Tuning false positives"],
         [S("dns_tunnel", "benign", at=1500), S("dns_tunnel", "malicious", at=600)], lambda c: [
             Q("qt", "What DNS record type does the malicious one use?", "TXT", "text", [G_DRILL, G_FIELDS]),
             Q("n", "How many queries did the malicious host send to that domain?",
               c.one(f"index=dns domain={c.sc[1]['facts']['domain']} | stats count"), "number",
               [G("index=dns domain=<domain> | stats count")]),
             TRI("t1", 0, tri_guide(G_INTEL)), TRI("t2", 1, tri_guide(G_INTEL)),
-        ], "The AV vendor's lookups were a false positive to tune out. The TXT burst to a 2-day-old domain was tunnelling.")
+        ], "The AV vendor's lookups were a false positive to tune out. The TXT burst to a 2-day-old domain was tunneling.")
 
 mission("5-4", 5, "Data walking out",
         "A finance workstation sent a lot of data to the internet. Measure it, and find what was taken.",
@@ -561,14 +561,14 @@ mission("7-4", 7, "The last week",
 # =========================================================================================== CHAPTER 8
 mission("8-1", 8, "Handoff",
         "End of your shift with alerts still open. A good handoff means nothing is dropped. Triage what you can, then write the handoff.",
-        ["Shift handoffs", "Prioritising a queue"],
+        ["Shift handoffs", "Prioritizing a queue"],
         [S("ssh_brute", "fail", at=3600), S("travel", "benign", at=2700), S("malware", "ran", at=1800), S("dns_tunnel", "benign", at=1200),
          S("sqli", "success", at=600)], lambda c: [
             TRI("t1", 4, tri_guide(G("Start with the most dangerous: a successful SQL injection is critical."))),
             TRI("t2", 2, tri_guide()),
             HANDOFF("hand", "Write the handoff: every alert you did NOT triage (by ID), its status, and what the next shift should do.",
                     [G("In the 🎯 Mission panel click 🤝 Write the handoff. List each open alert ID with one line each."), G("Mention anything escalated and still pending with IR.")]),
-        ], "Prioritise by impact, not by age. And never let an open alert fall between shifts.", window=240, noise={"level": 1.6})
+        ], "Prioritize by impact, not by age. And never let an open alert fall between shifts.", window=240, noise={"level": 1.6})
 
 mission("8-2", 8, "Tuning",
         "Two noisy rules keep wasting the team's time. Prove they're false positives and say how to fix them.",

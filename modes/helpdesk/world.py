@@ -2,7 +2,7 @@
 
 One world is built for every ticket session. It holds everything a service desk touches:
   directory  users, groups, OUs, computer objects (Active Directory)
-  cloud      licences, MFA, sign-in logs, sessions, mailboxes + rules (Microsoft 365 / Entra / Exchange)
+  cloud      licenses, MFA, sign-in logs, sessions, mailboxes + rules (Microsoft 365 / Entra / Exchange)
   devices    managed laptops and phones (Intune-style)
   infra      DNS zone, DHCP scopes, print server queues, servers
   endpoints  every PC's live state: network adapters, services, processes, printers, disk, apps, event log, files

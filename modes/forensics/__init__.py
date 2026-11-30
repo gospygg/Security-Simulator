@@ -468,7 +468,7 @@ def evidence_folder(s):
         with open(img_path + ".sha256.txt", "w") as f:
             f.write(f"{out['sha256']}  {out['name']}\n")
         n = out.get("notes") or {}
-        lines = [f"CASE NOTES - {n.get('case', '')}", "", f"Item:        {n.get('item', '')}", f"Offence:     {n.get('offence', '')}",
+        lines = [f"CASE NOTES - {n.get('case', '')}", "", f"Item:        {n.get('item', '')}", f"Offense:     {n.get('offence', '')}",
                  f"Suspect:     {n.get('suspect', '')}", f"Seized:      {n.get('seized', '')}", f"Requested by: {n.get('requesting', '')}",
                  f"Examiner:    {n.get('examiner', '')}", "", n.get("extra", ""), "", f"Image file:  {out['name']}",
                  f"MD5:         {n.get('acq_md5') or out['md5']}" + ("  (as recorded in the acquisition log)" if n.get("acq_md5") else ""),
@@ -776,7 +776,7 @@ def mentor_context(ctx):
             return "No case open (home page, Learn or drills)."
         out, eng = load_case(s["cases"][s["ci"]])
         n = out.get("notes") or {}
-        parts = [f"Case: {out['title']} - {out['brief']}", f"Offence: {n.get('offence', '')}. Item: {n.get('item', '')}. {n.get('extra', '')}",
+        parts = [f"Case: {out['title']} - {out['brief']}", f"Offense: {n.get('offence', '')}. Item: {n.get('item', '')}. {n.get('extra', '')}",
                  f"Image: {out['name']}, label {eng.fs.vol_label}, {eng.volume()['files']} files, {eng.volume()['deleted']} deleted, {eng.volume()['carved']} carved."]
         open_qs = []
         for q in case_questions(s):

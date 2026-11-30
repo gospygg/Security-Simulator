@@ -414,7 +414,7 @@ def act2(pg, fails):
                      "abused": R[5]["options"][0], "who": "CUST-9314", "impact": ["scam", "theft", "priv"],
                      "summary": f"IDOR - broken access control. CUST-9314 scraped from {W.SCRAPER_IP}. Fix: check the owner server-side."})
     sc["b4"] = debrief(pg, "beat 14", fails)
-    # beat 15 - prioritisation
+    # beat 15 - prioritization
     next_beat(pg)
     pg.evaluate(FILL, [{"top": sorted(b5.TOP), "app01": b5.APP01_OPTS[0], "prn": b5.PRN_OPTS[0], "owner": b5.OWNERS[0], "expiry": b5.EXPIRY[0],
                         "comp": ["vlan", "acl", "telnet", "mon"], "bmt": b5.BMT_OPTS[0], "cvss": "Environmental", "metric": b5.METRIC[0],

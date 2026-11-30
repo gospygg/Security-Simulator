@@ -205,7 +205,7 @@ def _soc_search(page):
     soc_page(page, "search", mission="3-4")
     page.fill("#sr-q", "index=linux action=failure")
     page.click("#sr-go")
-    page.wait_for_selector(".sr-tl rect")
+    page.wait_for_selector(".sr-tl rect", state="attached")
     page.click(".ev")
     page.wait_for_timeout(400)
 
@@ -419,6 +419,15 @@ def script_page(page, name, mission=None, drawer=None, arg_js="null"):
 ATTEMPT = 'count = 0\nwith open("auth.log") as f:\n    for line in f:\n        if "Failed password" in line:\n            count += 1\nprint("failures:", count)\n'
 
 
+@recipe("gs-tools")
+def _gs_tools(page):
+    appsec_page(page, "proxy", mission="3-1", tab="repeater")
+    page.wait_for_selector(".toolstrip .ts-i")
+    page.click(".toolstrip .ts-i")
+    page.wait_for_selector(".toolinfo")
+    page.wait_for_timeout(500)
+
+
 @recipe("script-home")
 def _script_home(page):
     script_page(page, "home")
@@ -434,6 +443,26 @@ def _script_work(page):
     page.wait_for_selector(".CodeMirror")
     page.click("#ed-run")
     page.wait_for_selector(".out-tabs")
+    page.wait_for_timeout(400)
+
+
+@recipe("script-drill")
+def _script_practice(page):
+    script_page(page, "home")
+    api(page, "script", "drill_start", {"id": "1-4", "langs": ["python"]})
+    page.evaluate("import('/static/script/app.js').then(async (a) => { await a.sessionChanged(); a.go('work'); })")
+    page.wait_for_selector(".drill-steps")
+    page.wait_for_selector(".CodeMirror")
+    page.wait_for_timeout(600)
+
+
+@recipe("script-drill-start")
+def _script_practice_start(page):
+    script_page(page, "home")
+    page.wait_for_selector(".lab-home .lh-card")
+    page.evaluate("document.querySelector(\"[data-pr='2-2']\").closest('details').open = true")
+    page.click("[data-pr='2-2']")
+    page.wait_for_selector("#pr-go")
     page.wait_for_timeout(400)
 
 

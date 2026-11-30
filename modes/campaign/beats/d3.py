@@ -115,7 +115,7 @@ def consequences(F):
             "not pay, and rebuild from what it has - a slower, costlier road." if F.get("d1_offline") else
             "open talks through the insurer's negotiator while IT tries to rebuild from a two-week-old tape.")]
     if F.get("d3_reported"):
-        out.append("The FBI's Houston field office opens a case and asks for the indicators. CISA shares them, anonymised, with the sector.")
+        out.append("The FBI's Houston field office opens a case and asks for the indicators. CISA shares them, anonymized, with the sector.")
     return out
 
 

@@ -21,7 +21,7 @@ def _app(rng):
 
 # ================================================================== LEVEL 1
 task("head_n", 1, "Peek at a log", "Basics", ["open a file", "loop over lines", "stop early"],
-     """app.log is an application log. Before you analyse any log you look at a few lines to learn its format.
+     """app.log is an application log. Before you analyze any log you look at a few lines to learn its format.
 
 Print the first «N» lines of app.log, exactly as they are.""",
      lambda rng, p: (lambda L: ({"app.log": D.text(L)}, D.text(L[:int(p["N"])])))(_app(rng)),
@@ -237,7 +237,7 @@ sorted by LEVEL A-Z. Example:  DEBUG 4""",
      ], "bash": [
          S("Print the 3rd field.", "awk '{print $3}' app.log"),
          S("The classic counting pipeline: sort puts equal values together, uniq -c counts each run. (uniq only merges "
-           "neighbours - that's why you sort first.)", "awk '{print $3}' app.log | sort | uniq -c"),
+           "neighbors - that's why you sort first.)", "awk '{print $3}' app.log | sort | uniq -c"),
          S("uniq -c prints 'count value'. Use awk to swap them into 'value count'.", "awk '{print $3}' app.log | sort | uniq -c | awk '{print $2, $1}'"),
      ], "powershell": [
          S("Pull out the 3rd field.", "Get-Content app.log | ForEach-Object { ($_ -split ' ')[2] }"),
@@ -247,7 +247,7 @@ sorted by LEVEL A-Z. Example:  DEBUG 4""",
            "Get-Content app.log | ForEach-Object { ($_ -split ' ')[2] } |\n    Group-Object | Sort-Object Name |\n    ForEach-Object { \"$($_.Name) $($_.Count)\" }"),
      ]},
      why="Counting by category shows you what normal looks like - and what isn't.",
-     bugs={"bash": ("awk '{print $3}' app.log | uniq -c | awk '{print $2, $1}'\n", "Without sort, uniq only merges neighbours. Put sort before uniq -c.")})
+     bugs={"bash": ("awk '{print $3}' app.log | uniq -c | awk '{print $2, $1}'\n", "Without sort, uniq only merges neighbors. Put sort before uniq -c.")})
 
 PORTS = {21: "ftp", 22: "ssh", 23: "telnet", 25: "smtp", 53: "dns", 80: "http", 443: "https", 445: "smb", 3389: "rdp"}
 task("port_names", 2, "Name that port", "Basics", ["dictionary / hashtable lookups", "default values"],

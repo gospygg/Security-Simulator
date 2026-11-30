@@ -32,7 +32,7 @@ A Windows file ending in `.bat` that runs a list of commands when you double-cli
 ### Challenge
 case: yes
 aliases: challenges
-The timed part of each mode, split into [[Tier|tiers]] that unlock in order. See [How every mode is organised](#gs-modes).
+The timed part of each mode, split into [[Tier|tiers]] that unlock in order. See [How every mode is organized](#gs-modes).
 
 ### CompTIA CySA+
 aliases: CySA+, Cybersecurity Analyst
@@ -85,7 +85,7 @@ A clue you can ask for on a graded question. Each hint costs a few points.
 
 ### Incident response
 aliases: IR
-The organised way a team handles a security incident: prepare, detect and analyse, contain, eradicate, recover, and learn lessons afterwards.
+The organized way a team handles a security incident: prepare, detect and analyze, contain, eradicate, recover, and learn lessons afterwards.
 
 ### JSON
 case: yes
@@ -177,12 +177,12 @@ Security Information and Event Management: a system that collects logs from ever
 ### SOC
 case: yes
 aliases: Security Operations Center
-A Security Operations Center: the team that watches an organisation's systems around the clock, triages alerts and responds to attacks.
+A Security Operations Center: the team that watches an organization's systems around the clock, triages alerts and responds to attacks.
 
 ### Story
 case: yes
 aliases: Story mode
-The missions in each mode that take you from beginner to expert, in order. See [How every mode is organised](#gs-modes).
+The missions in each mode that take you from beginner to expert, in order. See [How every mode is organized](#gs-modes).
 
 ### Tabletop exercise
 aliases: tabletop, tabletop exercises
@@ -224,7 +224,7 @@ Malware "calling home" to its command-and-control server at regular intervals. I
 
 ### Benign true positive
 aliases: benign true positives, BTP
-An alert about something that really happened but was expected or authorised, such as a planned vulnerability scan.
+An alert about something that really happened but was expected or authorized, such as a planned vulnerability scan.
 
 ### Brute force
 aliases: brute-force
@@ -250,7 +250,7 @@ Stopping an attack from spreading or doing more damage - isolating a host, block
 How bad it would be for the business if an asset were compromised or went offline.
 
 ### CyberChef
-A free web tool for decoding, decrypting and analysing data. The SOC's Decoder page does the most common CyberChef jobs.
+A free web tool for decoding, decrypting and analyzing data. The SOC's Decoder page does the most common CyberChef jobs.
 
 ### Defang
 aliases: defanged, defanging, refang
@@ -270,7 +270,7 @@ Your decision about what an alert really is: true positive (escalated or handled
 
 ### DNS
 case: yes
-The Domain Name System: the internet's phone book that turns names like `example.com` into IP addresses. Attackers can also hide data inside DNS questions (DNS tunnelling).
+The Domain Name System: the internet's phone book that turns names like `example.com` into IP addresses. Attackers can also hide data inside DNS questions (DNS tunneling).
 
 ### Drilldown
 aliases: drilldown search
@@ -363,7 +363,7 @@ Multi-factor authentication: a second proof of identity, like a code or a phone 
 
 ### MITRE ATT&CK
 aliases: ATT&CK
-A public catalogue of how real attackers operate, organised as tactics (the goal) and techniques (how). Each technique has an ID like T1059.
+A public catalog of how real attackers operate, organized as tactics (the goal) and techniques (how). Each technique has an ID like T1059.
 
 ### Npcap
 The Windows packet capture driver installed with Wireshark. Needed to capture live traffic.
@@ -422,7 +422,7 @@ case: yes
 Search Processing Language: the search language of Splunk. The SOC's Search page uses a simplified version.
 
 ### Splunk
-A widely used commercial SIEM. The SOC mode's SIEM is modelled on it.
+A widely used commercial SIEM. The SOC mode's SIEM is modeled on it.
 
 ### Threat hunting
 aliases: hunting, hunt, hunts
@@ -464,7 +464,7 @@ The public registration record of a domain: who registered it, when and through 
 
 ### YARA
 case: yes
-A rule language for recognising files - especially malware families - by the strings and bytes in them.
+A rule language for recognizing files - especially malware families - by the strings and bytes in them.
 
 ### Command-line argument
 aliases: command-line arguments, arguments, argument
@@ -495,7 +495,7 @@ A pattern for matching text, such as `\d+\.\d+\.\d+\.\d+` for something shaped l
 
 ### SSH
 case: yes
-Secure Shell: an encrypted way to log in to another computer and run commands on it. Also a favourite target of brute-force attacks.
+Secure Shell: an encrypted way to log in to another computer and run commands on it. Also a favorite target of brute-force attacks.
 
 ### Standard output
 aliases: stdout, standard error, stderr, error stream
@@ -531,7 +531,7 @@ Cross-site request forgery: a page on another site makes your browser send a req
 
 ### CWE
 case: yes
-Common Weakness Enumeration: a numbered catalogue of kinds of software weakness, such as CWE-89 for SQL injection.
+Common Weakness Enumeration: a numbered catalog of kinds of software weakness, such as CWE-89 for SQL injection.
 
 ### DAST
 case: yes
@@ -570,8 +570,8 @@ Changing characters like `<` and `"` into safe forms (`&lt;`, `&quot;`) when dat
 aliases: OWASP
 The Open Worldwide Application Security Project's list of the ten most important web application security risks.
 
-### Parameterised query
-aliases: parameterised queries, prepared statement, prepared statements
+### Parameterized query
+aliases: parameterized queries, prepared statement, prepared statements
 A database query where user input is passed separately from the SQL, so it can never change the query. The fix for SQL injection.
 
 ### Path traversal
@@ -627,7 +627,7 @@ The router a device sends traffic to when the destination isn't on its own netwo
 
 ### Entra ID
 aliases: Azure AD, Azure Active Directory
-Microsoft's cloud identity service behind Microsoft 365: accounts, sign-ins, MFA and licences.
+Microsoft's cloud identity service behind Microsoft 365: accounts, sign-ins, MFA and licenses.
 
 ### Group Policy
 aliases: GPO, GPOs, Group Policy Object
@@ -689,7 +689,7 @@ In ITIL, a request for something new or standard - access, software, equipment -
 
 ### Shared mailbox
 aliases: shared mailboxes
-A mailbox several people use, such as billing@. It has no licence and no password; people get access through a group.
+A mailbox several people use, such as billing@. It has no license and no password; people get access through a group.
 
 ### Social engineering
 Manipulating people - by phone, e-mail or in person - into giving access or information.
@@ -793,7 +793,7 @@ Web application firewall: a filter in front of a web application that blocks com
 
 ### Carving
 aliases: file carving, carved, carve
-Recovering files from raw disk space by recognising their first and last bytes, without help from the file system. Finds files even after the file system forgot them.
+Recovering files from raw disk space by recognizing their first and last bytes, without help from the file system. Finds files even after the file system forgot them.
 
 ### Chain of custody
 The written record of who had a piece of evidence, when, and what they did with it. A gap in it can get evidence thrown out of court.
@@ -973,7 +973,7 @@ Structured Threat Information Expression: a standard format for describing threa
 
 ### TAXII
 case: yes
-Trusted Automated Exchange of Intelligence Information: the protocol for sharing STIX intelligence between organisations, such as with an ISAC.
+Trusted Automated Exchange of Intelligence Information: the protocol for sharing STIX intelligence between organizations, such as with an ISAC.
 
 ### ECAB
 case: yes
@@ -1030,8 +1030,8 @@ The rules staff agree to for using company systems, usually including that those
 
 ### UEBA
 case: yes
-aliases: user and entity behaviour analytics, user behavior analytics
-User and entity behaviour analytics: learning each person's or system's normal activity and alerting when it changes - a night-shift worker's 23:00 is normal, a day worker's isn't.
+aliases: user and entity behavior analytics, user behavior analytics
+User and entity behavior analytics: learning each person's or system's normal activity and alerting when it changes - a night-shift worker's 23:00 is normal, a day worker's isn't.
 
 ### USBSTOR
 case: yes
@@ -1114,4 +1114,24 @@ The mentor that answers when no AI model is installed: built-in rules plus the g
 
 ### Qwen3
 case: yes
-A family of free, open AI models (Apache 2.0 licence). The built-in AI uses Qwen3 4B (Standard) or Qwen3 1.7B (Light).
+A family of free, open AI models (Apache 2.0 license). The built-in AI uses Qwen3 4B (Standard) or Qwen3 1.7B (Light).
+
+### Nessus
+A vulnerability scanner made by Tenable. It finds hosts and open ports and checks them against tens of thousands of plugins. Nessus Essentials is free for up to 16 IP addresses. The Vuln Management mode's Scanner imitates it.
+
+### Active Directory Users and Computers
+aliases: ADUC
+case: yes
+Microsoft's Windows console for managing a domain's users, groups, computers and OUs: reset passwords, unlock or disable accounts, change group membership. The Help Desk mode's Directory page imitates it.
+
+### Microsoft Intune
+aliases: Intune
+Microsoft's cloud tool for managing company laptops and phones: compliance, app installs, remote wipe and BitLocker recovery keys. The Help Desk mode's Admin ▸ Devices tab imitates it.
+
+### Quick Assist
+A remote support tool built into Windows: a helper can see and control another person's PC once they agree. Help desks also use paid tools like ConnectWise ScreenConnect and TeamViewer. The Help Desk mode's Remote Support page works like one.
+
+### ITSM
+aliases: ticketing system, service desk software
+case: yes
+IT service management software, where every request and incident is logged as a ticket, worked and closed. ServiceNow and Jira Service Management are common examples. The Help Desk mode's Tickets page works like one.

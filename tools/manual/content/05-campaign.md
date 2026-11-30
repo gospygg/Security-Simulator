@@ -179,7 +179,7 @@ See [The script desk](#campaign-desk-script) for the editor and running your cod
 
 ### Beat 7: Know Your Enemy {#campaign-beat-a5}
 
-**Threat intelligence, Wednesday 09:00.** Turn the week's findings into intelligence: map each behaviour to [[MITRE ATT&CK]], fill in the [[Diamond Model]], decide who can see the ISAC's [[TLP]]:AMBER bulletin, and choose how Kestrel shares its own indicators back. The ISAC bulletin and the case's findings are on the left.
+**Threat intelligence, Wednesday 09:00.** Turn the week's findings into intelligence: map each behavior to [[MITRE ATT&CK]], fill in the [[Diamond Model]], decide who can see the ISAC's [[TLP]]:AMBER bulletin, and choose how Kestrel shares its own indicators back. The ISAC bulletin and the case's findings are on the left.
 
 ### Beat 8: Emergency Change {#campaign-beat-a6}
 
@@ -212,7 +212,7 @@ Monday 12 to Saturday 17 October. The loader is gone from the first laptop, but 
 | 12 | Sweep | [Script desk](#campaign-desk-script) | Checking every host for persistence |
 | 13 | Directory Cleanup | [Tabbed workspace](#campaign-desk-tabs) | Active Directory, after an attacker |
 | 14 | Track and Trace | [Tabbed workspace](#campaign-desk-tabs) | Testing the customer portal's API |
-| 15 | Legacy | [Form](#campaign-desk-form) | Prioritising a vulnerability scan |
+| 15 | Legacy | [Form](#campaign-desk-form) | Prioritizing a vulnerability scan |
 | 16 | First Contact | [Tabbed workspace](#campaign-desk-tabs) | A forensic timeline of the first laptop |
 | 17 | Watch or Evict | [Tabletop](#campaign-desk-tabletop) | Planning the eviction |
 | 18 | All Clear? | SOC | Checking the eviction worked |
@@ -299,7 +299,7 @@ Monday 19 to Saturday 24 October. BRACKISH TIDE is out, but Kestrel's manifests 
 | 20 | Leak | [Tabbed workspace](#campaign-desk-tabs) | Working out where leaked data came from |
 | 21 | Who Exported? | SOC | Finding the insider - quietly |
 | 22 | Need to Know | [Tabletop](#campaign-desk-tabletop) | Running an insider case properly |
-| 23 | Off Hours | [Script desk](#campaign-desk-script) | Totalling USB copies in Python |
+| 23 | Off Hours | [Script desk](#campaign-desk-script) | Totaling USB copies in Python |
 | 24 | Desk Drawer | [Tabbed workspace](#campaign-desk-tabs) | Forensics on the insider's PC |
 | 25 | The Meeting | SOC | Removing every bit of access at once |
 | 26 | After Action | [Form](#campaign-desk-form) | The after-action review |
@@ -392,7 +392,7 @@ This is where the whole campaign comes due. How the attackers get in depends on 
 
 ### Beat 33: Restore Points {#campaign-beat-d5}
 
-**Recovery automation, Thursday 16:00.** Write a Python script that picks each server's newest restore point taken before the attackers arrived, and lists the servers with none, in the format the task describes. It's marked on a hidden catalogue too. What's in the catalogue depends on earlier choices - an [[immutable backup]], a tape in Dallas, or neither.
+**Recovery automation, Thursday 16:00.** Write a Python script that picks each server's newest restore point taken before the attackers arrived, and lists the servers with none, in the format the task describes. It's marked on a hidden catalog too. What's in the catalog depends on earlier choices - an [[immutable backup]], a tape in Dallas, or neither.
 
 ### Beat 34: Clean Room {#campaign-beat-d6}
 
@@ -586,7 +586,7 @@ caption: The top of a beat's debrief. (The marked items below it are left out of
 
 The case file follows you through the whole campaign.
 
-- **📌 Pinned evidence:** every log line you've pinned, labelled with the beat it came from.
+- **📌 Pinned evidence:** every log line you've pinned, labeled with the beat it came from.
 - **🌊 The story so far:** the choices you've made that later beats will remember, in plain words.
 - **📜 Campaign log:** each beat you've finished, and each case opened, with the date.
 

@@ -1,6 +1,7 @@
 // Incident Response mode - tabletop exercises: a war room with injects, one-shot decisions, incident metrics, a systems board,
 // the incident log and an after-action report at the end. Owns nothing outside #root.
 import { $, $$, esc, toast, modal, closeModal, confirmBox, md, mentorPanel, notesPanel, modeApi, missionBack, doneMission } from "/static/core.js";
+import { toolStrip } from "/static/tools.js";
 
 const ir = modeApi("ir");
 const S = { page: "home", view: null, root: null, drawer: localStorage.getItem("ir.drawer") || "mentor", drawerOpen: localStorage.getItem("ir.drawerOpen") !== "0",
@@ -57,6 +58,7 @@ async function go(page) {
   drawCtx();
   const LEARN_PAGES = new Set(["learn", "drills"]);
   if (!LEARN_PAGES.has(page) && page !== "home") S.lastWork = page;
+  toolStrip(el, page === "room" ? "tabletop" : null);
   const _s = S.view?.session;
   missionBack(el, _s && LEARN_PAGES.has(page) ? (_s.kind === "story" ? "Back to the mission" : "Back to work") : null, () => go("room"));
 }

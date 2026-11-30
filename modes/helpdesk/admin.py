@@ -156,12 +156,12 @@ def a_assign_license(w, t, a):
     u = _user(w, a.get("sam"))
     lic = a.get("license")
     if lic not in w["licenses"]:
-        raise AdminError("No such licence.")
+        raise AdminError("No such license.")
     L = w["licenses"][lic]
     if u.get("license") == lic:
         return {"msg": f"{u['name']} already has {lic}."}
     if L["used"] >= L["total"]:
-        raise AdminError(f"No {lic} licences left ({L['used']}/{L['total']}). Buying more is a request for IT management - escalate.")
+        raise AdminError(f"No {lic} licenses left ({L['used']}/{L['total']}). Buying more is a request for IT management - escalate.")
     if u.get("license") and u["license"] in w["licenses"]:
         w["licenses"][u["license"]]["used"] -= 1
     u["license"] = lic
@@ -173,11 +173,11 @@ def a_assign_license(w, t, a):
 def a_remove_license(w, t, a):
     u = _user(w, a.get("sam"))
     if not u.get("license"):
-        return {"msg": "No licence assigned."}
+        return {"msg": "No license assigned."}
     w["licenses"][u["license"]]["used"] -= 1
     W.audit(w, "remove_license", u["sam"], u["license"])
     u["license"] = None
-    return {"msg": f"Removed the licence from {u['name']}."}
+    return {"msg": f"Removed the license from {u['name']}."}
 
 
 def a_reset_mfa(w, t, a):
@@ -253,7 +253,7 @@ def a_mailbox_convert(w, t, a):
     if a.get("grant_manager") and mgr:
         mb["full_access"].append(mgr)
     W.audit(w, "mailbox_convert", a.get("mailbox"), f"manager access: {bool(a.get('grant_manager'))}")
-    return {"msg": "Converted to a shared mailbox (no licence needed; mail is kept)." + (" Their manager has Full Access." if a.get("grant_manager") and mgr else "")}
+    return {"msg": "Converted to a shared mailbox (no license needed; mail is kept)." + (" Their manager has Full Access." if a.get("grant_manager") and mgr else "")}
 
 
 def a_auto_reply(w, t, a):

@@ -1,9 +1,9 @@
 """The built-in mentor model: a small AI that runs inside the game folder, with no Ollama, no account and no internet once it's downloaded.
 
 Two pieces, both downloaded once from their official sources and checked against pinned SHA-256 hashes before use:
-  - llama.cpp's llama-server (MIT licence) - the program that runs the model. Two builds: Vulkan (uses most graphics cards, and the
+  - llama.cpp's llama-server (MIT license) - the program that runs the model. Two builds: Vulkan (uses most graphics cards, and the
     CPU when there isn't one) and a plain CPU build as the fallback if the Vulkan one won't start.
-  - a Qwen3 model in GGUF format (Apache 2.0 licence). Light = Qwen3 1.7B (about 1.1 GB, fine with 4 GB+ RAM);
+  - a Qwen3 model in GGUF format (Apache 2.0 license). Light = Qwen3 1.7B (about 1.1 GB, fine with 4 GB+ RAM);
     Standard = Qwen3 4B Instruct 2507 (about 2.5 GB, wants 8 GB+ RAM). Standard gives clearly better answers.
 
 Everything lives in apps/mentor/ (gitignored). The server listens only on 127.0.0.1:8767, starts hidden, and is stopped when the game closes.

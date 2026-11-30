@@ -64,7 +64,7 @@ export async function guides(el, arg) {
   if (!L.guide) {
     main.innerHTML = `<div class="pad"><h1>How the guides work</h1><p>Pick a task on the left. Each guide shows the task, its sample files, and a walkthrough that builds the
       script <b>one small step at a time</b> - each step is the whole script so far, so you can run it and watch it grow.</p>
-      <p>Then press <b>Practise this task</b> to try it yourself on fresh data (practice is never graded).</p></div>`;
+      <p>Then press <b>Practice this task</b> to try it yourself on fresh data (practice is never graded).</p></div>`;
     return;
   }
   const d = await lab("learn_guide", { tid: L.guide });
@@ -73,7 +73,7 @@ export async function guides(el, arg) {
   const fnames = Object.keys(d.files);
   main.innerHTML = `<div class="pad guide-page"><div class="muted">Level ${d.task.level} · ${esc(d.task.topic)}${d.missions.length ? ` · used in mission ${d.missions.join(", ")}` : ""}</div>
     <h1>${esc(d.task.title)}</h1><pre class="prompt">${esc(d.task.prompt)}</pre>${d.task.why ? `<div class="why">💼 ${esc(d.task.why)}</div>` : ""}
-    <div class="row wrap"><button class="primary" id="gd-practise">✍️ Practise this task</button><span class="muted small">Fresh data, hints free, not graded.</span></div>
+    <div class="row wrap"><button class="primary" id="gd-practice">✍️ Practice this task</button><span class="muted small">Fresh data, hints free, not graded.</span></div>
     <details><summary class="small">Sample files (${fnames.map(esc).join(", ")})</summary>${fnames.map((n) => `<div class="label">${esc(n)}</div><pre class="filev small">${esc(d.files[n].text.slice(0, 5000))}</pre>`).join("")}</details>
     <div class="label">Expected output for this sample${d.args ? ` (run with: ${esc(d.args.join(" "))})` : ""}</div><pre class="out exp small">${esc(d.expected)}</pre>
     ${langTabs(lang)}
@@ -91,9 +91,12 @@ export async function guides(el, arg) {
     } catch (e) { out.innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
   });
   $$("[data-ex]", main).forEach((b) => b.onclick = () => mentorAsk(`Explain this ${LANGS[lang]} code line by line for a beginner (it's step ${+b.dataset.ex + 1} of the "${d.task.title}" guide):\n\n${steps[+b.dataset.ex].code}`));
-  $("#gd-practise", main).onclick = async () => {
+  $("#gd-practice", main).onclick = async () => {
     const s = S.sess?.session;
-    if (s && !(await confirmBox(`Leave "${s.title}" to practise this task?`, "Practise"))) return;
+    if (s?.kind === "challenge") return toast("Practice", "Finish the Challenge first - it's timed.", "warn");
+    const keep = s && (s.kind === "story" || ((s.kind === "drill" || s.kind === "practice") && S.sess?.paused));
+    if (s && !(await confirmBox(keep ? `Practice this task? Your mission stays paused - "↩ Back to the mission" (top right) returns you to it where you left off.`
+      : `Leave "${s.title}" to practice this task?`, "Practice"))) return;
     await lab("practice_start", { tid: d.task.id, lang });
     await sessionChanged();
     go("work");

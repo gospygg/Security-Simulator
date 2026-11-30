@@ -4,10 +4,12 @@
 // mountLab(host, sec, ctx): ctx.state is this lab's saved state (mutated in place), ctx.save() persists it,
 // ctx.record(rec, value) fills the "auto" fields, ctx.readOnly is true when reviewing a submitted lab.
 import { $, $$, esc } from "/static/core.js";
+import { toolStrip } from "/static/tools.js";
 
 export function mountLab(host, sec, ctx) {
   if (sec.tool === "console") consoleLab(host, sec.world, ctx);
   else autopsyLab(host, sec.world, ctx);
+  toolStrip(host, sec.tool === "console" ? "terminal" : "autopsy");   // named just above the lab (host itself is redrawn by the lab)
 }
 
 // =================================================================== CONSOLE

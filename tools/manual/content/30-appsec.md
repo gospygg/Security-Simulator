@@ -12,7 +12,7 @@ In AppSec you join the application security team at **Brightwater Utilities** an
 
 Your mentor in this mode is **Elena, the AppSec Lead**. She can see the request and response you have selected.
 
-> [!warn] The techniques in this mode are for testing systems you own or are explicitly authorised to test. Everything you attack here runs on your own PC.
+> [!warn] The techniques in this mode are for testing systems you own or are explicitly authorized to test. Everything you attack here runs on your own PC.
 
 ## The practice portal {#appsec-portal}
 
@@ -364,7 +364,7 @@ caption: The lab guide for SQL injection.
 4 | #lb-try | Try it in the sandbox
 :::
 
-Each guide says where the vulnerability is in the portal, then walks through it at each level: **low** (wide open), **medium** (the naive fix and how to get past it) and **high** (fixed properly, with the secure code pattern - for SQL injection, parameterised queries). **🧑‍🏫 Explain why the fix works** asks Elena.
+Each guide says where the vulnerability is in the portal, then walks through it at each level: **low** (wide open), **medium** (the naive fix and how to get past it) and **high** (fixed properly, with the secure code pattern - for SQL injection, parameterized queries). **🧑‍🏫 Explain why the fix works** asks Elena.
 
 ## Drills {#appsec-drills}
 

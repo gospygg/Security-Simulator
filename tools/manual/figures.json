@@ -140,6 +140,29 @@
   "where": "00-getting-started.md \u203a The top bar",
   "crop": "#topbar"
  },
+ "gs-tools": {
+  "id": "gs-tools",
+  "shot": "gs-tools",
+  "caption": "The tool strip above AppSec's Proxy.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".toolstrip .ts-n",
+    "label": "The real tool's name, and the part of it you're in"
+   },
+   {
+    "n": 2,
+    "sel": ".toolstrip .ts-k",
+    "label": "SIMULATED, REAL or NO TOOL"
+   },
+   {
+    "n": 3,
+    "sel": ".toolstrip .ts-i",
+    "label": "What the tool is, who uses it, and how to get the real one"
+   }
+  ],
+  "where": "00-getting-started.md \u203a Which tool am I using?"
+ },
  "gs-mentor": {
   "id": "gs-mentor",
   "shot": "mentor",
@@ -148,7 +171,7 @@
    {
     "n": 1,
     "sel": "#mn-dot",
-    "label": "Green: ready to answer. Grey: loading. Red: not available"
+    "label": "Green: ready to answer. Gray: loading. Red: not available"
    },
    {
     "n": 2,
@@ -1265,6 +1288,11 @@
     "n": 6,
     "sel": ".lh-card.lrn",
     "label": "Shortcuts to Learn and the Playground"
+   },
+   {
+    "n": 7,
+    "sel": "[data-pr='4-1']",
+    "label": "\ud83d\udd01 Drill this mission's skills"
    }
   ],
   "where": "20-script.md \u203a Lab Home"
@@ -1386,6 +1414,57 @@
   ],
   "where": "20-script.md \u203a The Workbench"
  },
+ "script-drill-start": {
+  "id": "script-drill-start",
+  "shot": "script-drill-start",
+  "caption": "Starting a Drill for a mission.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".drill-ladder",
+    "label": "The five formats, easiest first"
+   },
+   {
+    "n": 2,
+    "sel": ".pr-lang",
+    "label": "Pick one language, or tick several to mix them"
+   },
+   {
+    "n": 3,
+    "sel": "#pr-go",
+    "label": "Start the drill"
+   }
+  ],
+  "where": "20-script.md \u203a Drills"
+ },
+ "script-drill": {
+  "id": "script-drill",
+  "shot": "script-drill",
+  "caption": "A Drill rep at level 0: the worked example on the left, your editor on the right.",
+  "marks": [
+   {
+    "n": 1,
+    "sel": ".drill-steps",
+    "label": "Drill level: 0 (New) to 5 (Locked in)"
+   },
+   {
+    "n": 2,
+    "sel": ".ws-head .kpis",
+    "label": "Level name, clean reps in a row (2 moves you up) and total reps"
+   },
+   {
+    "n": 3,
+    "sel": ".drill-ex",
+    "label": "The worked example (different numbers from your task)"
+   },
+   {
+    "n": 4,
+    "sel": "#ws-dnext",
+    "label": "Next rep, or skip this one"
+   }
+  ],
+  "where": "20-script.md \u203a Drills"
+ },
  "script-playground": {
   "id": "script-playground",
   "shot": "script-playground",
@@ -1459,8 +1538,8 @@
   "marks": [
    {
     "n": 1,
-    "sel": "#gd-practise",
-    "label": "Practise this task on fresh data"
+    "sel": "#gd-practice",
+    "label": "Practice this task on fresh data"
    },
    {
     "n": 2,
@@ -1877,7 +1956,7 @@
    {
     "n": 1,
     "sel": ".ud .label >> nth=0",
-    "label": "Licence"
+    "label": "License"
    },
    {
     "n": 2,
@@ -2307,12 +2386,12 @@
    {
     "n": 2,
     "sel": ".rt >> nth=0",
-    "label": "An objective tile - click it to practise just that objective"
+    "label": "An objective tile - click it to practice just that objective"
    },
    {
     "n": 3,
     "sel": ".rt.t-none >> nth=0",
-    "label": "Grey: not practised yet"
+    "label": "Gray: not practiced yet"
    },
    {
     "n": 4,

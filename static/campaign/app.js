@@ -2,6 +2,7 @@
 // (desk_hd.js, desk_soc.js), debriefs and the case file. It only ever talks to /api/campaign/* and owns nothing outside #root -
 // other modes' free play, sessions and saves are never touched from here (the self test checks this).
 import { $, $$, esc, toast, modal, closeModal, confirmBox, mentorPanel, notesPanel, modeApi, ctxProvider } from "/static/core.js";
+import { toolStrip } from "/static/tools.js";
 import { drawHelpdesk } from "/static/campaign/desk_hd.js";
 import { drawSoc } from "/static/campaign/desk_soc.js";
 import { drawPacket } from "/static/campaign/desk_pkt.js";
@@ -64,6 +65,7 @@ async function go(page) {
   // Help targets: campaign-home, campaign-case, campaign-debrief, and on the beat page the briefing or that beat's own chapter
   document.body.dataset.help = "campaign-" + ({ home: "home", case: "case", debrief: "debrief" }[page] || (beat ? "beat-" + (beat.seen_brief ? beat.beat : "brief") : "home"));
   const el = $("#cp-page", S.root);
+  toolStrip(el, null);          // a beat's desk names its tool once it opens (below)
   try {
     if (page === "home") await drawHome(el);
     else if (page === "case") await drawCase(el);
@@ -185,6 +187,7 @@ async function drawBeat(el) {
   };
   const ctx = { cp, view: S.view, refresh: async () => { S.view = await cp("view"); return S.view; }, finish: finishBeat, pin };
   const work = $("#cp-work", el);
+  toolStrip(el, { helpdesk: "itsm", soc: "splunk", packet: "wireshark", script: "python", form: "form", tabletop: "tabletop" }[m.desk] || null);   // tabs desks name it per tab
   ({ helpdesk: drawHelpdesk, soc: drawSoc, packet: drawPacket, script: drawScript, form: drawForm, tabs: drawTabs, tabletop: drawTabletop }[m.desk] || drawSoc)(work, ctx);
 }
 

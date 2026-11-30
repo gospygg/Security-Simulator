@@ -37,7 +37,7 @@ def injects(F):
          "why": "Fund what closes the gaps the incidents went through."},
         {"id": "insurance", "at": "10:25", "who": "Tom Weller, CFO",
          "text": "The renewal form asks about incidents in the last twelve months. If we say 'none', the premium stays the same...",
-         "opts": [("Disclose them all, with what we've fixed - it's required", 2, "The premium rises less than feared: the fixes count in Kestrel's favour."),
+         "opts": [("Disclose them all, with what we've fixed - it's required", 2, "The premium rises less than feared: the fixes count in Kestrel's favor."),
                   ("Say 'none' - the claim's been paid, so the insurer already knows enough", 0, "Misstating a renewal can void the whole policy when it's needed most."),
                   ("Mention only the ransomware, and leave the insider and the phishing out", 0, "A partial answer is still a misstatement on the renewal form.")],
          "why": "Insurance applications must be truthful."},
@@ -46,7 +46,7 @@ def injects(F):
          "opts": [("Quarterly tabletops and restore tests, and a yearly pen test", 2, "On the calendar for 2027, with the board as an audience."),
                   ("One penetration test now, then trust its result for a few years", 1, "A snapshot; the company changes faster than that."),
                   ("Nothing new - we've just lived through the real thing, so we're tested", 0, "Lessons fade. Next year's staff weren't here.")],
-         "why": "Readiness is practised, on a schedule."},
+         "why": "Readiness is practiced, on a schedule."},
         {"id": "vendors", "at": "11:00", "who": "Marion Hale, Board Chair",
          "text": "Two of this year's problems came through outsiders - a contractor, a customer portal account. What about third parties?",
          "opts": [("Security terms in contracts, MFA, end dates, a yearly review", 2, "Bayline IT signs first; their accounts now expire on their own."),
@@ -58,7 +58,7 @@ def injects(F):
          "opts": [("Turn this year's attacks into hunts and detections, and teach them", 2, "By January the SOC has fourteen new detections, all from this year's attacks."),
                   ("Ask for a bigger budget before agreeing to take on the new role at all", 1, "Dana smiles. 'Fair. We'll talk numbers.' The detections can wait a month."),
                   ("Turn it down - after this year, it's time for something quieter", 0, "Dana understands. The SOC loses the person who knows the most about BRACKISH TIDE.")],
-         "why": "The best defence is the last attack turned into the next detection."},
+         "why": "The best defense is the last attack turned into the next detection."},
     ]
 
 

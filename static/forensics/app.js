@@ -1,6 +1,7 @@
 // Digital Forensics mode - an Autopsy-style workspace, cases (story / free roam / challenge), learning, drills and the
 // bridge to the real Autopsy. Owns nothing outside #root.
 import { $, $$, esc, toast, modal, closeModal, confirmBox, md, mentorPanel, notesPanel, modeApi, api, needTool, missionBack, doneMission } from "/static/core.js";
+import { toolStrip } from "/static/tools.js";
 
 const fx = modeApi("forensics");
 const S = { page: "home", view: null, drawer: localStorage.getItem("fx.drawer") || "qs", drawerOpen: localStorage.getItem("fx.drawerOpen") !== "0",
@@ -52,6 +53,7 @@ async function go(page, arg) {
   el.innerHTML = `<div class="loading">Loading…</div>`;
   try { await ({ home: drawHome, case: drawCase, learn: drawLearn, drills: drawDrills, tools: drawTools })[page](el, arg); }
   catch (e) { console.error(e); el.innerHTML = `<div class="pad"><p class="bad">${esc(e.message)}</p></div>`; }
+  toolStrip(el, page === "case" ? "autopsy" : null, null, false, page === "case" && !!S.view?.session?.real);
   const LEARN_PAGES = new Set(["learn", "drills"]);
   if (!LEARN_PAGES.has(page) && page !== "home") S.lastWork = page;
   const _s = S.view?.session;
@@ -207,7 +209,7 @@ async function openAutopsy() {
 function showNotes() {
   const n = S.view.case.notes;
   const box = modal(`<h2>📄 Case notes - ${esc(n.case)}</h2><table class="tbl small kvt">
-    ${[["Item", n.item], ["Offence", n.offence], ["Suspect", n.suspect], ["Seized", n.seized], ["Requested by", n.requesting], ["Examiner", n.examiner]].map(([k, v]) => `<tr><td>${k}</td><td>${esc(v)}</td></tr>`).join("")}</table>
+    ${[["Item", n.item], ["Offense", n.offence], ["Suspect", n.suspect], ["Seized", n.seized], ["Requested by", n.requesting], ["Examiner", n.examiner]].map(([k, v]) => `<tr><td>${k}</td><td>${esc(v)}</td></tr>`).join("")}</table>
     ${n.extra ? `<blockquote>${esc(n.extra)}</blockquote>` : ""}
     ${S.view.case.hashset ? `<p>Hash set supplied: <b>${esc(S.view.case.hashset.name)}</b> (${S.view.case.hashset.count} MD5 hashes)</p>` : ""}
     ${S.view.case.keywords.length ? `<p>Search terms supplied: ${S.view.case.keywords.map((k) => `<code>${esc(k)}</code>`).join(" ")}</p>` : ""}
@@ -352,7 +354,7 @@ function gpsMap(rows) {
   return `<div class="gps"><svg viewBox="0 0 ${W} ${H}" class="gps-svg"><rect width="${W}" height="${H}" class="sea"/>
     ${Object.entries(PLACES).map(([n, [la, lo]]) => `<circle cx="${X(lo)}" cy="${Y(la)}" r="5" class="pl"/><text x="${X(lo) + 8}" y="${Y(la) + 4}" class="plt">${esc(n)}</text>`).join("")}
     ${rows.map((r) => `<circle cx="${X(r.lon)}" cy="${Y(r.lat)}" r="7" class="pt"><title>${esc(r.path)} ${r.lat}, ${r.lon}</title></circle><text x="${X(r.lon) - 8}" y="${Y(r.lat) - 10}" class="ptt">${esc(r.path.split("/").pop())}</text>`).join("")}</svg>
-    <div class="muted small">Training map (not to scale): grey dots are the case's reference places, red dots are photos. Real Autopsy shows these on its Geolocation map.</div></div>`;
+    <div class="muted small">Training map (not to scale): gray dots are the case's reference places, red dots are photos. Real Autopsy shows these on its Geolocation map.</div></div>`;
 }
 
 async function drawVolume(tb) {

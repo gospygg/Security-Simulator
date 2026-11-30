@@ -45,7 +45,7 @@ integrity or availability.
 
 **Triage questions:** Is it real (true positive)? What's affected? Is it still happening? How bad is it?
 
-**Severity / prioritisation** (NIST's classic factors):
+**Severity / prioritization** (NIST's classic factors):
 - **Functional impact** - effect on business operations (none → low → medium → high).
 - **Information impact** - was data exposed, changed or destroyed? (privacy, proprietary, integrity loss).
 - **Recoverability** - how hard, and how long, to recover (regular → supplemented resources → not recoverable).
@@ -100,7 +100,7 @@ and isolation is impossible.
 
 **Recovery** - return to normal safely:
 - Restore from **known-good** backups (offline / immutable, verified clean) in an isolated segment first.
-- Prioritise by **business impact analysis** (BIA).
+- Prioritize by **business impact analysis** (BIA).
 - Validate, then reconnect, then **monitor closely** - attackers often try to return.
 
 **Continuity terms:**
@@ -129,7 +129,7 @@ and isolation is impossible.
 
 **Good external statements** are factual, avoid speculation and blame, say what you're doing and what the reader should do.
 
-**Escalation** follows the severity levels in the IR plan: who gets called, how fast, and who can authorise business-impacting actions (taking a system offline).
+**Escalation** follows the severity levels in the IR plan: who gets called, how fast, and who can authorize business-impacting actions (taking a system offline).
 """),
     "post": ("Post-incident activity", """
 **Lessons learned meeting** - soon (within about two weeks), **blameless**, with everyone involved. Questions: What happened and when? How well did staff and
@@ -151,7 +151,7 @@ management perform? Were procedures followed and adequate? What would we do diff
 - **Paying** is a leadership decision with Legal and the insurer. Considerations: no guarantee of a working decryptor or data deletion, funding crime, and US Treasury
   **OFAC** sanctions - paying a sanctioned group can be illegal. Law enforcement generally advises against paying.
 - **Report** to law enforcement - they may have decryptors or intelligence, and reporting is often expected.
-- **Best defence:** offline/immutable backups that are tested, MFA everywhere (especially remote access), EDR, network segmentation, fast detection.
+- **Best defense:** offline/immutable backups that are tested, MFA everywhere (especially remote access), EDR, network segmentation, fast detection.
 """),
 }
 COURSE = ["lifecycle", "prep", "detect", "contain", "evidence", "recover", "comms", "post", "ransom"]

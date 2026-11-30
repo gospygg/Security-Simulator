@@ -377,7 +377,7 @@ def _normalize(rng, p):
     return {"mixed.log": D.text(lines)}, D.text(["time,source,user,ip"] + exp)
 
 
-task("normalize", 9, "Normalise two log formats", "Regex & parsing", ["two regexes", "one output format", "CSV output"],
+task("normalize", 9, "Normalize two log formats", "Regex & parsing", ["two regexes", "one output format", "CSV output"],
      """mixed.log mixes Linux SSH failures and Windows 4625 failures (plus noise):
   2026-03-04T10:01:02 web01 sshd[4410]: Failed password for invalid user oracle from 203.0.113.9 port 51022 ssh2
   2026-03-04T10:01:09 DC01 Security 4625 An account failed to log on. TargetUserName=jsmith IpAddress=10.1.2.3 LogonType=3

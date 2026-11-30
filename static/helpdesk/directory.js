@@ -1,4 +1,4 @@
-// Help Desk - Directory (Active Directory: users, groups, computers) and Microsoft 365 (licences, MFA, sign-ins, sessions, mailboxes).
+// Help Desk - Directory (Active Directory: users, groups, computers) and Microsoft 365 (licenses, MFA, sign-ins, sessions, mailboxes).
 import { $, $$, esc, toast, modal, closeModal, confirmBox, debounce } from "/static/core.js";
 import { S, hd, ago, when } from "./ctx.js";
 import { go } from "./app.js";
@@ -132,12 +132,12 @@ async function computers(body) {
 export async function m365(el, arg) {
   if (arg?.sam) { S.mtab = "users"; S.selUser = arg.sam; Q = ""; }
   el.innerHTML = `<div class="tool m365"><div class="tool-head"><h2>☁️ Microsoft 365 admin center</h2><span class="muted small">Entra ID · Exchange Online</span><span class="grow"></span>
-      <div class="seg">${[["users", "Users"], ["shared", "Shared mailboxes"], ["licenses", "Licences"]].map(([k, l]) => `<button class="mini ${S.mtab === k ? "on" : ""}" data-tab="${k}">${l}</button>`).join("")}</div></div>
+      <div class="seg">${[["users", "Users"], ["shared", "Shared mailboxes"], ["licenses", "Licenses"]].map(([k, l]) => `<button class="mini ${S.mtab === k ? "on" : ""}" data-tab="${k}">${l}</button>`).join("")}</div></div>
     <div class="tool-body" id="m-tb"></div></div>`;
   $$("[data-tab]", el).forEach((b) => b.onclick = () => { S.mtab = b.dataset.tab; m365(el); });
   const body = $("#m-tb", el);
   if (S.mtab === "shared") return shared(body);
-  if (S.mtab === "licenses") return licences(body);
+  if (S.mtab === "licenses") return licenses(body);
   return users(body, "m365");
 }
 
@@ -146,7 +146,7 @@ async function userM365(box, sam, dir, refresh) {
   const L2 = dir.role === "L2";
   const lic = Object.entries(dir.licenses);
   box.innerHTML = `<div class="ud"><div class="ud-h"><div><h3>${esc(u.name)}</h3><div class="muted mono small">${esc(u.email)}</div></div>${u.signin_blocked ? `<span class="tag bad">Sign-in blocked</span>` : ""}</div>
-    <div class="label">Licence</div><div class="row wrap"><b>${esc(u.license || "None - Office will be read-only")}</b><span class="grow"></span>
+    <div class="label">License</div><div class="row wrap"><b>${esc(u.license || "None - Office will be read-only")}</b><span class="grow"></span>
       <select id="m-lic">${lic.map(([n, v]) => `<option value="${esc(n)}">${esc(n)} (${v.used}/${v.total} used)</option>`).join("")}</select><button id="m-lic-b">Assign</button></div>
     <div class="label">Authentication methods (MFA)</div>
     <div class="row wrap">${u.mfa.length ? u.mfa.map((m) => `<span class="gchip">${esc(m.type)} - ${esc(m.device)}</span>`).join("") : `<span class="warn">None registered - they'll be asked to register at next sign-in</span>`}<span class="grow"></span><button id="m-mfa">Reset MFA</button></div>
@@ -172,7 +172,7 @@ async function userM365(box, sam, dir, refresh) {
 
 async function shared(body) {
   const r = await hd("dir", { q: "" });
-  body.innerHTML = `<p class="muted small">Shared mailboxes have no licence and no password - people get access through their access group (preferred) or direct Full Access.</p>
+  body.innerHTML = `<p class="muted small">Shared mailboxes have no license and no password - people get access through their access group (preferred) or direct Full Access.</p>
     ${r.shared.map((m) => `<div class="mbx"><h3>📮 ${esc(m.address || m.name + "@")}</h3><p class="small">Owner: <b>${esc(m.owner)}</b> · Full Access: ${m.full_access.map((x) => `<span class="gchip">${esc(x)}</span>`).join(" ")}</p>
       <div class="row"><select data-mu="${esc(m.name)}"><option value="">- grant Full Access to a user -</option>${r.users.map((u) => `<option value="${u.sam}">${esc(u.name)} (${u.sam})</option>`).join("")}</select>
       <button data-mg="${esc(m.name)}">Grant</button></div></div>`).join("")}`;
@@ -184,8 +184,8 @@ async function shared(body) {
   });
 }
 
-async function licences(body) {
+async function licenses(body) {
   const r = await hd("dir", { q: "" });
-  body.innerHTML = `<table class="tbl"><tr><th>Licence</th><th>Used</th><th>Total</th><th>Free</th></tr>${Object.entries(r.licenses).map(([n, v]) => `<tr><td>${esc(n)}</td><td>${v.used}</td><td>${v.total}</td><td>${v.total - v.used}</td></tr>`).join("")}</table>
+  body.innerHTML = `<table class="tbl"><tr><th>License</th><th>Used</th><th>Total</th><th>Free</th></tr>${Object.entries(r.licenses).map(([n, v]) => `<tr><td>${esc(n)}</td><td>${v.used}</td><td>${v.total}</td><td>${v.total - v.used}</td></tr>`).join("")}</table>
     <p class="muted small">E3: office workers (full desktop Office). F3: frontline staff (nursing, front desk - web/mobile Office). Running out = a purchase request for IT management.</p>`;
 }

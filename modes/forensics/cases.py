@@ -97,8 +97,8 @@ def case_no(rng):
     return f"BCSO-26-{rng.randint(10000, 99999)}"
 
 
-def notes(rng, ctx, item, offence, suspect, extra=""):
-    return {"case": case_no(rng), "item": item, "offence": offence, "suspect": suspect, "seized": day(ctx.seized),
+def notes(rng, ctx, item, offense, suspect, extra=""):
+    return {"case": case_no(rng), "item": item, "offence": offense, "suspect": suspect, "seized": day(ctx.seized),
             "examiner": "You (Digital Evidence Unit)", "requesting": rng.choice(["Det. Cole", "Det. Ramirez", "Inv. Thibodeaux", "Sgt. Okafor"]),
             "extra": extra}
 
@@ -129,7 +129,7 @@ def c_orientation(seed, level=1):
           "Office documents carry author, last-modified-by, company and revision count - often the fastest way to an owner.", where="Resume_2026.docx"),
         Q("md5", "What is the MD5 hash of the whole image? (first 8 characters are enough)", "prefix8", out["md5"],
           ["Data source → hash values, or run Get-FileHash -Algorithm MD5 on the .dd file."],
-          "Hashing the image proves it hasn't changed since acquisition. Record it in the case notes before you analyse anything.", where="image"),
+          "Hashing the image proves it hasn't changed since acquisition. Record it in the case notes before you analyze anything.", where="image"),
     ]
     out["truth"] = {"owner": owner}
     return out
@@ -284,7 +284,7 @@ def c_mismatch(seed, level=1):
     hidden = f"Pictures/beach_{rng.randint(4, 6):02d}.jpg"
     c.add(hidden, A.xlsx(rows, "sales", seller, seller, c.t(31), c.t(2)), c.t(31), c.t(2))
     top = max(rows[1:], key=lambda r: r[3])
-    n = notes(rng, c, f"{c.label} USB from a vehicle", "Theft of catalytic converters (organised)", seller,
+    n = notes(rng, c, f"{c.label} USB from a vehicle", "Theft of catalytic converters (organized)", seller,
               "Deputies stopped a truck with cut converters. The USB was in the console.")
     qs = [
         Q("file", "One 'picture' isn't a picture. Which file?", "text", hidden.split("/")[-1],

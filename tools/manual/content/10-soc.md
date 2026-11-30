@@ -111,8 +111,8 @@ The story is 41 missions in eight chapters. Each mission is a small, self-contai
 | 1 | Orientation | The SIEM: searching, reading events, fields, time and counting |
 | 2 | Knowing normal | The company's baseline - most of what looks scary is normal |
 | 3 | Identity attacks | Brute force, password spraying, impossible travel, MFA spam, rogue admins |
-| 4 | Endpoint threats | Malware, hidden PowerShell, persistence, defence tampering |
-| 5 | Network threats | Scans, beaconing, DNS tunnelling, data theft, exposed services |
+| 4 | Endpoint threats | Malware, hidden PowerShell, persistence, defense tampering |
+| 5 | Network threats | Scans, beaconing, DNS tunneling, data theft, exposed services |
 | 6 | Web & email | Attacks on the customer portal and phishing against staff |
 | 7 | Putting it together | Multi-stage attacks: connect alerts, build a case, write the report |
 | 8 | Senior Tier 1 | Handoffs, tuning noisy rules, and the final shift |
@@ -252,7 +252,7 @@ The four dispositions:
 |---|---|---|
 | True positive - escalate to Incident Response | Real, and it worked or is still going. | A spray that ended with a successful logon. |
 | True positive - handled at Tier 1 | Real, but blocked or failed. No compromise. | 112 failed SSH logins, no success, IP blocked. |
-| Benign true positive | Real activity, but expected or authorised. | A vulnerability scan that's on the Change Calendar. |
+| Benign true positive | Real activity, but expected or authorized. | A vulnerability scan that's on the Change Calendar. |
 | False positive | The rule fired on something it shouldn't have. It needs tuning. | A "malware" alert on a file that's a known-good installer. |
 
 > [!note] Severity follows impact. Raise it above the rule's default if the attack worked or hit something critical; lower it for blocked or benign activity.
@@ -287,7 +287,7 @@ caption: Incident Review with an alert selected.
 7 | .ents | Entities - search or look up each one
 :::
 
-**The list** shows each alert's time, ID, severity ("urgency"), title, the host/user/source involved and its status. Triaged alerts are greyed and tagged "triaged". In a Challenge an SLA column shows each alert's clock.
+**The list** shows each alert's time, ID, severity ("urgency"), title, the host/user/source involved and its status. Triaged alerts are grayed and tagged "triaged". In a Challenge an SLA column shows each alert's clock.
 
 **The details panel** shows:
 
@@ -399,7 +399,7 @@ A search has two parts: the **filter** before the first `|`, and **commands** af
 
 | Command | What it does | Example |
 |---|---|---|
-| `stats` | Count and summarise, optionally by fields | `stats count by src_ip` |
+| `stats` | Count and summarize, optionally by fields | `stats count by src_ip` |
 | `sort` | Order rows; `-` for largest first | `sort -count` |
 | `table` | Show only these fields as columns | `table _time user src_ip` |
 | `fields` | Keep (or with `-`, drop) fields | `fields user src_ip` |
@@ -711,7 +711,7 @@ The **🎓 Learn** tab has 21 lessons (The Wireshark window, Display filters, TC
 
 The **🔥 Drills** tab has five short, untimed drills:
 
-| Drill | What you practise |
+| Drill | What you practice |
 |---|---|
 | Write the filter | Write display filters against a real capture. Graded by the packets your filter shows. |
 | Spot the right filter | Pick the filter that really works - the others are classic mistakes. |
@@ -746,7 +746,7 @@ The story has 21 missions in seven chapters:
 | 1 | Intel foundations | What intelligence is; the Kill Chain, Diamond Model and Pyramid of Pain (why an attacker's TTPs matter more than their IPs); threat actors and sharing |
 | 2 | MITRE ATT&CK | Tactics, techniques, mapping a whole intrusion |
 | 3 | Pivoting on indicators | From one hash to the attacker's infrastructure |
-| 4 | Threat hunting | Six hunts, each starting from a hypothesis: Office spawning PowerShell, beaconing, DNS tunnelling, Kerberoasting, lateral movement, big uploads |
+| 4 | Threat hunting | Six hunts, each starting from a hypothesis: Office spawning PowerShell, beaconing, DNS tunneling, Kerberoasting, lateral movement, big uploads |
 | 5 | Detection engineering | Tune and write four detection rules |
 | 6 | YARA | Write YARA rules, then make them catch variants |
 | 7 | Capstone | Intel to hunt to detection, end to end |

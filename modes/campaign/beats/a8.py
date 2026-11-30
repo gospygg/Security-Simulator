@@ -37,8 +37,8 @@ POOL = [  # (objective, question, [options], correct index, explanation)
      ["A loader delivered in a disk image to avoid Mark-of-the-Web", "A legitimate software installer run from a mounted disk", "A browser drive-by exploit through a malicious ad", "USB-borne malware copied from a removable drive"], 0,
      "Files inside an ISO don't inherit Mark-of-the-Web, so SmartScreen and Office warnings don't fire. rundll32 then runs the payload."),
     ("1.4", "A bulletin is marked TLP:AMBER. Who may you share it with?",
-     ["Your own organisation and its clients, need-to-know only", "Anyone at all, including posting it publicly", "Only the named recipients who were in the meeting", "Anyone in your industry or ISAC, but not publicly"], 0,
-     "AMBER is need-to-know within your organisation and its clients. GREEN is community-wide; CLEAR is public; RED is named recipients only."),
+     ["Your own organization and its clients, need-to-know only", "Anyone at all, including posting it publicly", "Only the named recipients who were in the meeting", "Anyone in your industry or ISAC, but not publicly"], 0,
+     "AMBER is need-to-know within your organization and its clients. GREEN is community-wide; CLEAR is public; RED is named recipients only."),
     ("1.4", "According to the Pyramid of Pain, blocking which of these causes the attacker the most trouble?",
      ["Their tactics, techniques and procedures", "The IP addresses their servers use", "The domain names they register", "The hashes of their malware files"], 0,
      "Hashes, IPs and domains are cheap to change. Changing how you operate is expensive."),
@@ -53,7 +53,7 @@ POOL = [  # (objective, question, [options], correct index, explanation)
     ("1.1", "Why do SOC logs usually record times in UTC?", ["So events from different time zones line up correctly", "Because UTC clocks are more accurate than local time",
      "To make the logs harder for an attacker to read", "Because SIEMs can't store a time zone with an event"], 0, "A single time standard lets you correlate events across sites and systems."),
     ("1.1", "A VPN profile accepts a password alone while every other profile requires MFA. Which principle does fixing this support?",
-     ["Zero trust - verify every access explicitly", "Separation of duties between two admins", "Data minimisation for VPN users", "Security through obscurity of the profile"], 0,
+     ["Zero trust - verify every access explicitly", "Separation of duties between two admins", "Data minimization for VPN users", "Security through obscurity of the profile"], 0,
      "Zero trust means no access is trusted by default - every login is strongly verified, including legacy ones."),
     ("1.1", "Which log source would best show that an attacker created an inbox rule in Microsoft 365?", ["The unified audit log (Exchange)", "The firewall log",
      "The DHCP log", "The Windows Security event log on the user's laptop"], 0, "Mailbox configuration changes happen in the cloud service and are recorded in its audit log."),
@@ -67,7 +67,7 @@ POOL = [  # (objective, question, [options], correct index, explanation)
      "A script hides the indicators from the attacker's view"], 0,
      "Automation turns an hour of error-prone work into seconds - and gives the same result every time."),
     ("1.6", "An analyst wants to paste a suspicious e-mail, including customer names, into a public AI chatbot for analysis. What's the main risk?",
-     ["Sensitive data leaving the organisation's control", "The chatbot infecting the laptop with malware", "The e-mail being deleted from the mailbox", "None - public chatbots don't keep what you paste"], 0,
+     ["Sensitive data leaving the organization's control", "The chatbot infecting the laptop with malware", "The e-mail being deleted from the mailbox", "None - public chatbots don't keep what you paste"], 0,
      "Public AI services may store or learn from what you paste. Use an approved, private tool, or remove sensitive data first."),
 ]
 

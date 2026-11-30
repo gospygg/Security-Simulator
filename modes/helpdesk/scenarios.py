@@ -148,7 +148,7 @@ S(id="locked_out", title="Locked out after Caps Lock mishap", level=1, cat="Acco
   guide=["Greet and take ownership.", "Verify identity (callback on the number on file, or employee ID + manager).", "Directory ▸ user ▸ the account shows 'Locked out' with 5 bad password attempts.",
          "Click Unlock. They know their password, so DON'T reset it - unlocking is enough.", "Ask them to try again (and to check Caps Lock!).",
          "Resolve: Account & Access, impact 3 / urgency 1, code 'Account unlocked'."],
-  explain="Five wrong passwords in a row locks the account for 30 minutes (a defence against password guessing). If the user knows their password, unlocking is the whole fix - a reset just creates more work and another password to remember.",
+  explain="Five wrong passwords in a row locks the account for 30 minutes (a defense against password guessing). If the user knows their password, unlocking is the whole fix - a reset just creates more work and another password to remember.",
   kb="KB0002")
 
 
@@ -202,14 +202,14 @@ S(id="mfa_new_phone", title="New phone, can't approve MFA", level=3, cat="Accoun
   talk={"details": "It says 'Approve sign-in request - open your Authenticator app'. The app on my new phone has nothing in it.", "when": "Since this morning.",
         "scope": "Just me."},
   extra={"register": ("Walk them through registering the new phone", _mfa_register, None)},
-  causes=["Their MFA method is registered to a phone they no longer have", "Their password expired", "Microsoft 365 is down", "Their licence was removed"],
+  causes=["Their MFA method is registered to a phone they no longer have", "Their password expired", "Microsoft 365 is down", "Their license was removed"],
   checks=[("MFA methods reset - after identity was verified", lambda w, ctx, t: did(w, "reset_mfa", ctx["caller"])),
           ("New phone registered", lambda w, ctx, t: bool(U(w, ctx)["mfa"]) and not U(w, ctx).get("mfa_lost"))],
   try_ok="Signed in - it asked me to approve on the new phone and it worked.", try_fail="Still asking me to approve on my old phone.",
   kw=[["mfa", "authenticator", "multi"], ["verif", "callback", "employee"], ["reset", "re-register", "register"]], codes=["MFA reset"],
   guide=["Verify identity carefully. A push notification won't work (it goes to the lost phone), so call back on the number on file (they kept their number) or check employee ID AND manager.",
          "Microsoft 365 ▸ user ▸ MFA ▸ Reset MFA (requires re-registration).", "Caller ▸ walk them through registering the new phone at aka.ms/mysecurityinfo.",
-         "Ask them to try again.", "Resolve: Account & Access, code 'MFA reset'. Notes: how you verified - MFA resets are a favourite trick of attackers."],
+         "Ask them to try again.", "Resolve: Account & Access, code 'MFA reset'. Notes: how you verified - MFA resets are a favorite trick of attackers."],
   explain="MFA is tied to a device. A lost or replaced phone means resetting their methods so they can register again. Because an MFA reset lets someone attach THEIR phone to the account, it's as sensitive as a password reset: strong verification first, every time.",
   kb="KB0004")
 
@@ -228,7 +228,7 @@ def _vish_bad(w, ctx, t):
 
 
 S(id="vishing_exec", critical=[0], title="'The CFO' needs a reset - right now", level=3, cat="Security", impact=2, urgency=1, setup=_vish, verify=True, impostor=True,
-  short="URGENT - CFO locked out while travelling", learn=["social", "identity"], remote=False,
+  short="URGENT - CFO locked out while traveling", learn=["social", "identity"], remote=False,
   desc="This is Diane Whitaker, the CFO. I'm at the airport about to board and I'm locked out of email - I need my password reset RIGHT NOW. Text the new one to my personal cell, 409-555-0199. I don't have time for twenty questions, the wire for the acquisition closes in an hour.",
   talk={"details": "I told you - I can't get into email and I'm boarding in ten minutes. Just reset it and text me.",
         "when": "Just now. Why does that matter?", "scope": "How would I know? I'm at an airport!"},
@@ -262,7 +262,7 @@ S(id="shared_mailbox", title="Access to the billing@ shared mailbox", level=3, c
   approval=("Kevin Davis (Billing Supervisor, mailbox owner)", "You email the owner. Kevin Davis: \"Approved - {first} is covering the insurance-claims inbox from today.\""),
   desc="Hi! {first} in Billing. Kevin asked me to start covering the billing@ inbox for insurance claims. Can you add it to my Outlook?",
   talk={"details": "I need to read and reply from billing@harborpointhealth.org. Kevin said IT would set it up.", "when": "From today if possible.", "scope": "Just me."},
-  causes=["New access request - the user isn't in the mailbox's access group yet", "Outlook is broken", "The shared mailbox was deleted", "Their licence expired"],
+  causes=["New access request - the user isn't in the mailbox's access group yet", "Outlook is broken", "The shared mailbox was deleted", "Their license expired"],
   checks=[("Owner's approval obtained before granting", lambda w, ctx, t: bool(t.get("approved")) and not any("without approval" in (a.get("flag") or "") for a in w["audit"])),
           ("Access granted to billing@ (group SM-Billing-Inbox or direct)", lambda w, ctx, t: "SM-Billing-Inbox" in U(w, ctx)["groups"] or ctx["caller"] in w["mailboxes"]["billing"]["full_access"])],
   bad=lambda w, ctx, t: [f"Added them to a group unrelated to the request: {a['detail']}" for a in w["audit"] if a["kind"] == "add_group" and a["target"] == ctx["caller"] and a["detail"] not in ("SM-Billing-Inbox",)],
@@ -326,11 +326,11 @@ S(id="new_hire", title="New hire starts today (onboarding)", level=4, cat="Accou
   causes=["New-starter request: the account is pre-created but not yet set up", "The HR system is broken", "The account was locked", "Bayside's network is down"],
   checks=[("Account enabled", lambda w, ctx, t: U(w, ctx, "target")["enabled"]),
           ("Exactly the Nursing template groups (GRP-Nursing, FS-Clinical-RW)", lambda w, ctx, t: {"GRP-Nursing", "FS-Clinical-RW"} <= set(U(w, ctx, "target")["groups"]) and not (set(U(w, ctx, "target")["groups"]) - {"All Staff", "GRP-Nursing", "FS-Clinical-RW"})),
-          ("Frontline licence (Microsoft 365 F3) assigned", lambda w, ctx, t: U(w, ctx, "target")["license"] == "Microsoft 365 F3"),
+          ("Frontline license (Microsoft 365 F3) assigned", lambda w, ctx, t: U(w, ctx, "target")["license"] == "Microsoft 365 F3"),
           ("Temporary password set and handed over", lambda w, ctx, t: did(w, "reset_pw", ctx["target"]) and U(w, ctx, "target")["pw_known"])],
   works=lambda w, ctx, t: W.can_logon(w, ctx["target"])[0], try_ok="{tfirst} is signed in and can open CareChart. Thank you!", try_fail="{tfirst} can't sign in yet.",
   kw=[["template", "nursing"], ["f3", "licen"], ["enabl"], ["approv", "manager"]], codes=["Access granted (approved)", "Account enabled"],
-  guide=["The request is already approved by the manager (it's in the ticket) - for onboarding that's the approval you need.", "Learn/KB: the Nursing role template = GRP-Nursing + FS-Clinical-RW, licence Microsoft 365 F3 (frontline staff).",
+  guide=["The request is already approved by the manager (it's in the ticket) - for onboarding that's the approval you need.", "Learn/KB: the Nursing role template = GRP-Nursing + FS-Clinical-RW, license Microsoft 365 F3 (frontline staff).",
          "Directory ▸ find the new user ▸ Enable.", "Add exactly the template groups - no extras 'just in case'.", "Microsoft 365 ▸ assign 'Microsoft 365 F3'.",
          "Reset the password (must change at next sign-in) and 'Give them the temporary password' - the manager is with them.",
          "Ask them to try signing in.", "Resolve: Account & Access, Request, code 'Account enabled', notes list what you set up."],
@@ -462,8 +462,8 @@ S(id="app_denied", title="'Can you install this free PDF converter?'", level=3, 
   kw=[["not approved", "unapproved", "policy", "not in software center", "catalog"], ["acrobat", "alternative", "approved"]],
   codes=["Request denied - policy", "User education / how-to"],
   guide=["Check Software Center - 'PDF Super Converter FREE' isn't there. Free tools from search results are a common source of adware and malware.",
-         "Find out what they actually need: merging PDFs.", "Caller ▸ offer the approved alternative - Adobe Acrobat Reader (already installed) can combine files with the company's licence... or Print to PDF.",
-         "Don't install it, and don't download installers from the web onto a company PC.", "If they really need a new tool: explain the software request process (security review + licence).",
+         "Find out what they actually need: merging PDFs.", "Caller ▸ offer the approved alternative - Adobe Acrobat Reader (already installed) can combine files with the company's license... or Print to PDF.",
+         "Don't install it, and don't download installers from the web onto a company PC.", "If they really need a new tool: explain the software request process (security review + license).",
          "Resolve: Software, Request, code 'Request denied - policy' (or 'User education'), notes say what you offered instead."],
   explain="Saying no well is a help desk skill: solve the real need (combine PDFs) with something approved, and explain the reason in one sentence. 'Free' utilities are one of the most common ways adware gets onto work PCs.",
   kb="KB0013")
@@ -526,7 +526,7 @@ S(id="print_stuck", title="Nothing will print - stuck queue", level=2, cat="Prin
   guide=["Others print fine → the printer and print server are OK; the problem is on THIS PC.", "Ask permission, connect. Printers tab: the queue has a 48-page job in 'Error - Printing' blocking everything.",
          "Cancel all documents - the stuck one goes to 'Error - Deleting' and stays there.", "Services: restart 'Print Spooler' (or: Restart-Service Spooler). The stuck job is gone.",
          "Print a test page / ask them to resend.", "Resolve: Printing, code 'Printer issue resolved' (or 'Service restarted')."],
-  explain="Windows sends print jobs through the Print Spooler service. A job that errors halfway can get stuck and block everything behind it - cancelling doesn't remove it because the spooler itself is holding the file. Restarting the spooler releases it. 'Others are fine' is the key question: it tells you where NOT to look.",
+  explain="Windows sends print jobs through the Print Spooler service. A job that errors halfway can get stuck and block everything behind it - canceling doesn't remove it because the spooler itself is holding the file. Restarting the spooler releases it. 'Others are fine' is the key question: it tells you where NOT to look.",
   kb="KB0015")
 
 
@@ -792,7 +792,7 @@ S(id="outage_l1", title="Third call from Bayside: no network", level=4, cat="Net
          "Your L1 account can't open the DHCP console (Access denied) - that's expected.", "Don't spend the morning renewing PCs one by one. Set impact 1 (many users, patient care) / urgency 1 → P1.",
          "Escalate to the Network Team with the evidence: site, how many PCs, since when, APIPA addresses, 'PCs restarted this morning fail'.",
          "Tell the caller what happens next and that you'll update them."],
-  explain="Scope is the most important question on the desk. One user with APIPA is a PC problem; a whole site with APIPA is an infrastructure outage. L1's job then is to recognise it fast, set the right priority and hand the right team clear evidence - that's how outages get fixed in minutes instead of hours.",
+  explain="Scope is the most important question on the desk. One user with APIPA is a PC problem; a whole site with APIPA is an infrastructure outage. L1's job then is to recognize it fast, set the right priority and hand the right team clear evidence - that's how outages get fixed in minutes instead of hours.",
   kb="KB0026")
 
 
@@ -888,8 +888,8 @@ def _ransom(w, rng, p):
     c["files"]["Documents"].append({"name": "README_RESTORE_FILES.txt", "size": 2, "text": c["files"]["Desktop"][-1]["text"]})
     c["processes"].append({"name": "svch0st.exe", "pid": 6612, "cpu": 38.0, "mem": 210, "status": "Running", "path": f"C:\\Users\\{sam}\\AppData\\Local\\Temp\\svch0st.exe",
                            "bad": True, "beacon": "45.133.1.98:443", "persist": True})
-    E.event(c, "Application", "Error", "HarborEDR", 1117, "CRITICAL: Behaviour consistent with ransomware - 2,418 files renamed to *.locked in 4 minutes by svch0st.exe (unsigned, %TEMP%).", ago=240)
-    w["edr"]["alerts"].append({"t": time.time() - 240, "device": c["name"], "sev": "Critical", "title": "Ransomware behaviour - mass file encryption", "process": "svch0st.exe"})
+    E.event(c, "Application", "Error", "HarborEDR", 1117, "CRITICAL: Behavior consistent with ransomware - 2,418 files renamed to *.locked in 4 minutes by svch0st.exe (unsigned, %TEMP%).", ago=240)
+    w["edr"]["alerts"].append({"t": time.time() - 240, "device": c["name"], "sev": "Critical", "title": "Ransomware behavior - mass file encryption", "process": "svch0st.exe"})
     return base_ctx(w, sam)
 
 
@@ -1044,7 +1044,7 @@ S(id="time_skew", title="Shares fail, but email works", level=6, tier="L2", cat=
   learn=["kerberos", "network"],
   desc="Hi, {first}. My network drive has a red X and when I click it I get an error about a time difference. Outlook and Teams are fine. Also my laptop clock looks wrong?",
   talk={"details": "The error says 'There is a time and/or date difference between the client and server.' My clock says it's about 11 minutes later than my phone.",
-        "when": "A few days I think - I was travelling.", "scope": "Just me."},
+        "when": "A few days I think - I was traveling.", "scope": "Just me."},
   causes=["The laptop's clock is >5 minutes off (Windows Time service stopped) so Kerberos rejects it", "The file server is down", "They lost permission to the share", "DNS is broken"],
   checks=[("Clock re-synced (Windows Time running, offset ~0)", lambda w, ctx, t: abs(C(w, ctx)["time_offset"]) <= 300 and C(w, ctx)["services"]["W32Time"]["status"] == "Running"),
           ("Shares work again", lambda w, ctx, t: E._share_access(w, C(w, ctx), "FS-Shared-RW") is None if "FS-Shared-RW" in (C(w, ctx)["token_groups"] or []) else abs(C(w, ctx)["time_offset"]) <= 300)],
@@ -1070,13 +1070,13 @@ S(id="license", title="Office says 'Unlicensed Product'", level=4, cat="Software
   learn=["m365"],
   desc="Hi, it's {first}. Word and Excel have a red bar saying 'Unlicensed Product' and I can't edit anything - everything opens read-only.",
   talk={"details": "The bar says 'UNLICENSED PRODUCT - Most features of Word have been disabled'.", "when": "Since this morning.", "scope": "Just me, I think."},
-  causes=["Their Microsoft 365 licence was removed (license clean-up mistake)", "Office is corrupted", "Their password expired", "The internet is down"],
+  causes=["Their Microsoft 365 license was removed (license clean-up mistake)", "Office is corrupted", "Their password expired", "The internet is down"],
   checks=[("Microsoft 365 E3 assigned again", lambda w, ctx, t: U(w, ctx)["license"] == "Microsoft 365 E3")],
   try_ok="I signed out of Office and back in - the red bar's gone.", try_fail="Still says Unlicensed.",
   kw=[["licen"], ["e3", "microsoft 365"]], codes=["Configuration change"],
-  guide=["Microsoft 365 ▸ user ▸ Licence: none assigned.", "Check the licence pool has a spare E3 (it does) and assign it.",
-         "Ask them to close Office apps, sign out of Office and back in (File ▸ Account).", "Resolve: Software, code 'Configuration change'. Notes: licence missing (likely a clean-up mistake) - worth telling IAM so it doesn't happen to others."],
-  explain="Office checks the user's cloud licence regularly. If a licence is removed (often by an automated clean-up or a group change) Office drops into read-only mode. The fix takes a minute; finding out WHY it was removed prevents the next ten calls.",
+  guide=["Microsoft 365 ▸ user ▸ License: none assigned.", "Check the license pool has a spare E3 (it does) and assign it.",
+         "Ask them to close Office apps, sign out of Office and back in (File ▸ Account).", "Resolve: Software, code 'Configuration change'. Notes: license missing (likely a clean-up mistake) - worth telling IAM so it doesn't happen to others."],
+  explain="Office checks the user's cloud license regularly. If a license is removed (often by an automated clean-up or a group change) Office drops into read-only mode. The fix takes a minute; finding out WHY it was removed prevents the next ten calls.",
   kb="KB0042")
 
 
@@ -1102,7 +1102,7 @@ S(id="gpo_ou", title="New PC: no drives, no printers", level=7, tier="L2", cat="
   learn=["gpo"],
   desc="Hi, {first}. Desktop Support swapped my computer yesterday. The new one has none of my network drives and no printers. My old one had everything.",
   talk={"details": "No drive letters at all, no printers except 'Microsoft Print to PDF'. I can sign in fine.", "when": "Since the new PC arrived yesterday.",
-        "scope": "My neighbour got a new PC last month and theirs is fine."},
+        "scope": "My neighbor got a new PC last month and theirs is fine."},
   causes=["The new computer object was left in the Staging OU, so the site's Group Policies don't apply", "The user lost their groups", "The file server is down", "The PC needs reimaging"],
   checks=[("Computer moved to OU=Workstations,OU=Main Campus", lambda w, ctx, t: C(w, ctx)["ou"] == ctx["want_ou"]), ("Policies applied - drives and printers back", _ou_ok)],
   try_ok="My drives are back and the printers showed up. Thanks!", try_fail="Still no drives.",
@@ -1304,7 +1304,7 @@ S(id="termination", critical=[0, 1], title="Urgent termination - effective immed
   codes=["Configuration change", "Account enabled", "Escalated"],
   guide=["The request comes from HR's manager through the portal - that's the approval. Do it NOW, before they leave the meeting.",
          "Directory: disable the account and reset its password (so nothing cached works).", "Microsoft 365: revoke all sessions (phones and laptops signed in stay signed in otherwise). Remove VPN-Users.",
-         "Mailbox: convert to a shared mailbox and give the manager Full Access (frees the licence, keeps the mail).",
+         "Mailbox: convert to a shared mailbox and give the manager Full Access (frees the license, keeps the mail).",
          "Don't delete anything - records are kept per policy.", "Resolve: Account & Access, Request, notes listing every step with times."],
   explain="Involuntary terminations are time-critical: access should be gone before the person leaves the room. 'Disable' alone isn't enough - existing cloud sessions keep working until revoked. Converting the mailbox keeps business records and gives the manager what they need without keeping the account alive.",
   kb="KB0049")

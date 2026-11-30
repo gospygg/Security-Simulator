@@ -376,7 +376,7 @@ def sc_port_scan(seed, level=1, variant=None):
                 choices=["SYN (half-open) scan", "TCP connect (full handshake) scan", "Xmas scan (FIN, PSH, URG)", "UDP scan"],
                 hints=["SYN scan: SYN → SYN,ACK → the scanner sends RST (never completes the handshake).",
                        "Connect scan: the full handshake completes, then the scanner closes it.", "Xmas: FIN+PSH+URG all set at once."],
-                explain="nmap -sS = SYN scan (default as admin), -sT = connect scan, -sX = Xmas. Xmas/NULL/FIN scans rely on RFC 793 behaviour (closed ports reply RST)."))
+                explain="nmap -sS = SYN scan (default as admin), -sT = connect scan, -sX = Xmas. Xmas/NULL/FIN scans rely on RFC 793 behavior (closed ports reply RST)."))
     if level >= 2:
         qs.append(Q("filtered", "Some ports got no reply at all. What does that usually mean?", "choice", "Filtered by a firewall",
                     choices=["Filtered by a firewall", "Open", "Closed", "The scanner crashed"]))
@@ -776,7 +776,7 @@ def sc_dns_tunnel(seed, level=1):
         Q("count", "How many tunnel queries are there?", "int", len(chunks), flt=f'dns.qry.name contains "{base}" && dns.flags.response == 0', verify="count"),
         Q("decode", "The first label of the first query is Base32 text. Decode it (SOC Decoder or CyberChef 'From Base32'). Which file name does it mention?",
           "text", "hr_salaries_2026.xlsx", [f"First label: {first[:20]}… (add '=' padding if your decoder needs it)."],
-          "DNS tunnelling hides data in queries to a domain the attacker controls - the company's own DNS server forwards it out for them.", pts=15),
+          "DNS tunneling hides data in queries to a domain the attacker controls - the company's own DNS server forwards it out for them.", pts=15),
         VERDICT("Data exfiltration"),
     ]
     return finish(c, "dns_tunnel", "Data through the DNS pipe", "The DNS server's query rate for one workstation jumped 40x. Normal browsing, or something else?",
@@ -1031,7 +1031,7 @@ def sc_exfil_http(seed, level=1):
 
 
 def sc_benign(seed, level=1):
-    """A noisy-but-normal capture with an authorised scan from VULN01 during the maintenance window: learn when NOT to escalate."""
+    """A noisy-but-normal capture with an authorized scan from VULN01 during the maintenance window: learn when NOT to escalate."""
     c = Ctx(seed, level)
     rng = c.rng
     noise(c, c.t0, 150, hosts=5)
@@ -1048,8 +1048,8 @@ def sc_benign(seed, level=1):
         t += 0.01
     qs = [
         Q("scanner", "Which host is port-scanning APP01?", "ip", scanner, flt=f"ip.dst == {target} && tcp.flags == 0x002 && tcp.dstport < 100", field="ip.src", verify=None),
-        Q("who", "Look the scanner up in Assets & Identities (SOC mode). What is it?", "choice", "The authorised vulnerability scanner (VULN01)",
-          choices=["The authorised vulnerability scanner (VULN01)", "A hacked workstation", "The domain controller"]),
+        Q("who", "Look the scanner up in Assets & Identities (SOC mode). What is it?", "choice", "The authorized vulnerability scanner (VULN01)",
+          choices=["The authorized vulnerability scanner (VULN01)", "A hacked workstation", "The domain controller"]),
         VERDICT("Normal traffic - nothing malicious", explain="Same packets as an attack - the difference is context. VULN01 scans on schedule; check the change calendar and document it as benign."),
     ]
     return finish(c, "benign", "Same packets, different story", "An IDS alert says 'port scan against APP01'. Packets don't lie - but context matters.",

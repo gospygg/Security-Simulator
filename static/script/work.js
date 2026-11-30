@@ -2,7 +2,7 @@
 import { $, $$, esc, toast, modal, closeModal, md, debounce, confirmBox } from "/static/core.js";
 import { S, lab, LANGS, CM_MODE, stars, nav } from "./ctx.js";
 import { makeEditor } from "./editor.js";
-import { sessionChanged, mentorAsk, startMission, drawCtx } from "./app.js";
+import { sessionChanged, mentorAsk, startMission, startDrill, drawCtx } from "./app.js";
 
 const W = { el: null, tab: "task", out: "output", last: null, submit: null, busy: false, fileSel: null };
 const saveDraft = debounce(() => { if (S.jobKey && S.editor && S.job && S.job.type !== "quiz") lab("draft", { key: S.jobKey, code: S.editor.getValue() }).catch(() => {}); }, 900);
@@ -40,18 +40,33 @@ function drawSide() {
     head = `<div class="ws-head"><h2>🌐 Free Roam</h2><div class="kpis small"><div class="kpi"><b>${f.rating}</b><span>${esc(f.level)}</span></div>
       <div class="kpi"><b>${f.streak}</b><span>Streak</span></div><div class="kpi"><b>${f.solved}</b><span>Solved</span></div></div>
       <div class="muted small">Clean solves raise your level; hints and skips lower it a little. Take your time.</div></div>`;
+  } else if (s.kind === "drill") {
+    const d = sv.drill;
+    head = `<div class="ws-head"><div class="muted small">Drill · Mission ${esc(d.mission)}</div><h2>🔁 ${esc(d.title)}</h2>
+      <div class="drill-steps">${d.levels.map((n, i) => `<span class="${i < d.level ? "past" : i === d.level ? "now" : ""}" title="${esc(n)}">${i}</span>`).join("")}</div>
+      <div class="kpis small"><div class="kpi"><b>${esc(d.level_name)}</b><span>Drill level</span></div><div class="kpi"><b>${d.streak}/2</b><span>Clean in a row</span></div>
+        <div class="kpi"><b>${d.reps}</b><span>Reps</span></div></div>
+      <div class="muted small">Practicing: ${d.tasks.map(esc).join(" · ")}. New data and numbers every rep.</div>
+      ${d.learn.length ? `<div class="muted small">Lessons: ${d.learn.map((l) => `<a href="#" data-les="${esc(l.id)}">${esc(l.title)}</a>`).join(", ")}</div>` : ""}</div>`;
   } else if (s.kind === "challenge") {
     head = `<div class="ws-head"><h2>⏱ ${esc(sv.challenge.tier_name)}</h2><div class="muted small">${LANGS[sv.challenge.lang]} · no hints · finish every task for a time bonus</div></div>`;
   } else {
-    head = `<div class="ws-head"><h2>🧭 Practice</h2><div class="muted small">Just practice - hints and answers are free here and nothing is graded.</div></div>`;
+    head = `<div class="ws-head"><h2>🧭 Practice task</h2><div class="muted small">One task from Learn ▸ Task guides, just to try it - hints and answers are free here and nothing is graded.${sv.paused ? ` Your mission is paused: <b>↩ Back to the mission</b> returns to it.` : ""}</div></div>`;
   }
-  const visible = s.kind === "free" ? sv.jobs.slice(-6) : sv.jobs;
+  const visible = s.kind === "free" || s.kind === "drill" ? sv.jobs.slice(-6) : sv.jobs;
   const list = `<div class="ws-jobs">${visible.map((j, i) => `<button class="ws-job ${j.key === S.jobKey ? "on" : ""} ${j.done ? "done" : ""}" data-k="${j.key}">
       <span class="wj-i">${j.done ? "✅" : j.type === "quiz" ? "❓" : j.type === "fix" ? "🔧" : "✍️"}</span>
       <span class="wj-t">${j.type === "quiz" ? "Quick question" : esc(j.title)}${j.level ? ` <span class="lv">L${j.level}</span>` : ""}</span>
       <span class="wj-s">${j.done && j.score != null ? j.score : ""}</span></button>`).join("")}</div>`;
   let foot = "";
-  if (s.kind === "story") foot = `<button class="primary wide" id="ws-finish" ${sv.mission.complete ? "" : "disabled"}>🏁 Finish mission</button>`;
+  if (s.kind === "story") foot = `<button class="primary wide" id="ws-finish" ${sv.mission.complete ? "" : "disabled"}>🏁 Finish mission</button>
+    <button class="wide ghost" id="ws-practice" title="Pauses this mission - you come back to it exactly where you left off">🔁 Drill these skills</button>`;
+  if (s.kind === "drill") {
+    const cur = sv.jobs[sv.jobs.length - 1];
+    foot = `<button class="${cur.done ? "primary" : ""} wide" id="ws-dnext">${cur.done ? "Next rep ▶" : "Skip this rep ▶"}</button>
+      ${sv.paused ? `<button class="wide ghost" id="ws-dback">↩ Back to the mission</button>` : ""}`;
+  }
+  if (s.kind === "practice" && sv.paused) foot = `<button class="wide primary" id="ws-dback">↩ Back to the mission</button>`;
   if (s.kind === "free") {
     const cur = sv.jobs[sv.jobs.length - 1];
     foot = `<button class="${cur.done ? "primary" : ""} wide" id="ws-next">${cur.done ? "Next task ▶" : "Skip this task ▶"}</button>`;
@@ -61,6 +76,10 @@ function drawSide() {
   $$(".ws-job", box).forEach((b) => b.onclick = () => openJob(b.dataset.k));
   $("#ws-finish", box)?.addEventListener("click", finishMission);
   $("#ws-next", box)?.addEventListener("click", nextFree);
+  $("#ws-dnext", box)?.addEventListener("click", nextRep);
+  $("#ws-dback", box)?.addEventListener("click", () => $("#ctx-leave", S.root)?.click());
+  $("#ws-practice", box)?.addEventListener("click", () => startDrill(s.ref));
+  $$("[data-les]", box).forEach((a) => a.onclick = (e) => { e.preventDefault(); nav("course", { id: a.dataset.les }); });
   $("#ws-chfin", box)?.addEventListener("click", () => $("#ctx-leave", S.root)?.click());
 }
 
@@ -90,6 +109,7 @@ function drawPanel() {
   const t = j.task;
   if (W.tab === "task") {
     body.innerHTML = `<h3>${esc(j.title)}</h3><div class="row wrap tags"><span class="tag">Level ${t.level}</span><span class="tag">${esc(t.topic)}</span>${t.skills.map((x) => `<span class="tag ghost">${esc(x)}</span>`).join("")}</div>
+      ${j.fmt ? fmtNote(j) : ""}
       ${j.type === "fix" ? `<div class="fixnote">🔧 <b>Fix the bug.</b> The script in the editor (${LANGS[j.lang]}) is supposed to do the task below but gives the wrong answer. Run it, compare with the expected output, find the mistake and fix it.</div>` : ""}
       <pre class="prompt">${esc(t.prompt)}</pre>
       ${t.why ? `<div class="why">💼 ${esc(t.why)}</div>` : ""}
@@ -105,16 +125,29 @@ function drawPanel() {
     $$("[data-f]", body).forEach((b) => b.onclick = () => { W.fileSel = b.dataset.f; drawPanel(); });
   } else {
     const allowed = j.hints_allowed;
-    body.innerHTML = `${!allowed ? `<p class="muted">No hints in a Challenge. After the run, Learn ▸ Task guides has every walkthrough.</p>` : ""}
+    body.innerHTML = `${!allowed ? `<p class="muted">${j.fmt === "recall" ? "No hints on a From memory rep - that's the point. Skip if you're stuck; the next reps go back to guided formats." : "No hints in a Challenge. After the run, Learn ▸ Task guides has every walkthrough."}</p>` : ""}
       ${j.hints_shown.length ? `<ol class="steps">${j.hints_shown.map((h, i) => `<li><div>${esc(h.say)}</div>${h.code ? `<pre class="code">${esc(h.code)}</pre>
         <div class="row"><button class="mini" data-copy="${i}">Put this in the editor</button><span class="muted small">${i < j.hints_total - 1 ? "Run it to see what this step prints." : "This is a complete answer."}</span></div>` : ""}</li>`).join("")}</ol>`
-        : allowed ? `<p class="muted">Stuck? Each hint shows the next small step - the code so far plus why. ${S.sess.session.kind === "practice" ? "" : "Each one costs 10 points (max 50)."}</p>` : ""}
+        : allowed ? `<p class="muted">Stuck? Each hint shows the next small step - the code so far plus why. ${S.sess.session.kind === "practice" ? "" : S.sess.session.kind === "drill" ? "Using one means this rep doesn't count as clean." : "Each one costs 10 points (max 50)."}</p>` : ""}
       ${allowed && j.hints_shown.length < j.hints_total ? `<button class="primary" id="wp-hint">💡 Show step ${j.hints_shown.length + 1} of ${j.hints_total}</button>` : ""}
       ${allowed ? `<button class="mini ghost" id="wp-ask">🧑‍🏫 Ask Devi instead</button>` : ""}`;
     $("#wp-hint", body)?.addEventListener("click", hint);
     $("#wp-ask", body)?.addEventListener("click", () => mentorAsk("I'm stuck on this task. What should my next small step be? Don't give me the full answer yet."));
     $$("[data-copy]", body).forEach((b) => b.onclick = () => { S.editor.setValue(j.hints_shown[+b.dataset.copy].code); S.editor.focus(); });
   }
+}
+
+function fmtNote(j) {
+  const n = {
+    example: `📘 <b>Worked example.</b> Below is a solved version of this same job with different numbers. Read it step by step, then write yours in the editor - try it without copying.`,
+    gap: `🧩 <b>Fill the gaps.</b> The editor holds the answer with its key part blanked out (<code>___</code>). Put back what belongs there.`,
+    fix: ``,
+    write: `✍️ <b>Write it.</b> Blank editor. Hints are there if you need them (they just don't count as a clean rep).`,
+    recall: `🧠 <b>From memory.</b> Blank editor, no hints, no answer. Stuck? Skip - your next reps go back to a guided format.`,
+  }[j.fmt];
+  const ex = j.example;
+  return `${n ? `<div class="fixnote">${n}</div>` : ""}${ex ? `<details class="drill-ex" open><summary>📘 Worked example${ex.same ? "" : " (different numbers)"}</summary>
+    <pre class="prompt small">${esc(ex.prompt)}</pre><ol class="steps small">${ex.steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol><pre class="code">${esc(ex.code)}</pre></details>` : ""}`;
 }
 
 const numbered = (t) => esc(t).split("\n").map((l, i) => `<span class="ln">${i + 1}</span>${l}`).join("\n");
@@ -166,7 +199,7 @@ function moreMenu() {
   const b = modal(`<h3>More</h3><div class="col-btns">
     <button id="mm-reset">↺ Reset the editor to the starting code</button>
     <button id="mm-explain">🧑‍🏫 Ask Devi to explain my code</button>
-    ${free && !j.revealed ? `<button id="mm-reveal" class="danger">🏳 Show me the full answer${S.sess.session.kind === "free" ? " (lowers your level a little)" : S.sess.session.kind === "story" ? " (score capped at 30)" : ""}</button>` : ""}
+    ${free && !j.revealed && j.fmt !== "recall" ? `<button id="mm-reveal" class="danger">🏳 Show me the full answer${S.sess.session.kind === "free" ? " (lowers your level a little)" : S.sess.session.kind === "story" ? " (score capped at 30)" : S.sess.session.kind === "drill" ? " (drill level drops one step)" : ""}</button>` : ""}
     ${j.revealed && j.solution ? `<button id="mm-sol">📄 Put the answer in the editor</button>` : ""}
     <button id="mm-guide">🧭 Open this task's full guide (Learn)</button></div>`);
   $("#mm-reset", b).onclick = async () => {
@@ -290,6 +323,12 @@ async function afterPass(r) {
   Object.assign(W, keep);
   drawOut();
   const s = S.sess.session;
+  if (s.kind === "drill") {
+    if (r.drill_level) toast(r.drill_level.to > r.drill_level.from ? "Level up 🔁" : "Easing off", `Drill level: ${r.drill_level.name}`, r.drill_level.to > r.drill_level.from ? "good" : "warn");
+    else toast(r.clean ? "Clean rep ✅" : "Rep done", r.clean ? `${S.sess.drill.streak}/2 clean in a row${S.sess.drill.level >= 5 ? "" : " toward the next step"}.` : "Not a clean rep (hints, the answer, or 3+ submits) - the next one can be.", r.clean ? "good" : "");
+    setTimeout(() => $("#ws-dnext", W.el)?.focus(), 100);
+    return;
+  }
   if (s.kind === "story" && r.mission_complete) toast("Mission objectives done", "Press 🏁 Finish mission when you're ready.", "good");
   else if (s.kind === "story" || s.kind === "challenge") {
     const nxt = S.sess.jobs.find((j) => !j.done);
@@ -327,6 +366,18 @@ async function nextFree() {
   S.sess = await lab("free_next");
   drawCtx();
   S.jobKey = S.sess.jobs[S.sess.jobs.length - 1].key;
+  drawSide();
+  await openJob(S.jobKey);
+}
+
+async function nextRep() {
+  const cur = S.sess.jobs[S.sess.jobs.length - 1];
+  if (!cur.done && !(await confirmBox(cur.fmt === "recall" ? "Skip this rep? From-memory skips move your drill level back one step." : "Skip this rep? Your clean-in-a-row count resets.", "Skip"))) return;
+  if (S.editor) await lab("draft", { key: S.jobKey, code: S.editor.getValue() }).catch(() => {});
+  S.sess = await lab("drill_next");
+  drawCtx();
+  S.jobKey = S.sess.jobs[S.sess.jobs.length - 1].key;
+  W.tab = "task";
   drawSide();
   await openJob(S.jobKey);
 }

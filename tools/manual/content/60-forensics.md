@@ -92,7 +92,7 @@ caption: The case workspace with a deleted file selected.
 
 ### Case notes {#forensics-notes}
 
-**📄 Notes** opens the case paperwork: case number, the item seized, the offence, the suspect, when it was seized, who asked for the examination, and the examiner. It also lists any **hash set** or **search terms** supplied with the case. Read it first - it tells you what you're looking for.
+**📄 Notes** opens the case paperwork: case number, the item seized, the offense, the suspect, when it was seized, who asked for the examination, and the examiner. It also lists any **hash set** or **search terms** supplied with the case. Read it first - it tells you what you're looking for.
 
 ### The tree {#forensics-tree}
 
@@ -204,7 +204,7 @@ Autopsy can't be told to open an image from the command line, so you create the 
 
 **Drills** are short multiple-choice sets. Answer each item, then **Finish** for your score and XP.
 
-| Drill | What you practise |
+| Drill | What you practice |
 |---|---|
 | File signatures | Identify file types from their first bytes. |
 | Order of volatility | Which evidence disappears first. |

@@ -101,7 +101,7 @@ V("fortios_vpn", "Fortinet FortiOS SSL-VPN Path Traversal - credential disclosur
   solution="Upgrade FortiOS (6.0.5+ / 6.4.x). Then reset ALL VPN users' passwords - assume they were stolen - and enforce MFA on the VPN.", cwe="CWE-22")
 V("moveit", "Progress MOVEit Transfer SQL Injection (CVE-2023-34362)", "AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
   [("sw", "moveit", "<", "2023.0.1")], ["upgrade:moveit"], cves=["CVE-2023-34362"], kev=True, web=True, mitig=["acl", "waf"], product="Progress MOVEit Transfer",
-  desc="SQL injection in the MOVEit Transfer web app lets an unauthenticated attacker read and modify the database and deploy a web shell. Mass-exploited by the Cl0p group in 2023 to steal files from thousands of organisations.",
+  desc="SQL injection in the MOVEit Transfer web app lets an unauthenticated attacker read and modify the database and deploy a web shell. Mass-exploited by the Cl0p group in 2023 to steal files from thousands of organizations.",
   solution="Apply the vendor patch (2023.0.1+). Check for the known web shell (human2.aspx) and unexpected admin accounts - patching doesn't remove an attacker already in.", cwe="CWE-89")
 V("proxylogon", "Microsoft Exchange Server SSRF / RCE (ProxyLogon)", "AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
   [("sw", "exchange", "<", "2021.3")], ["upgrade:exchange"], cves=["CVE-2021-26855", "CVE-2021-27065"], kev=True, banner=True, mitig=["acl"], product="Microsoft Exchange Server",
@@ -109,7 +109,7 @@ V("proxylogon", "Microsoft Exchange Server SSRF / RCE (ProxyLogon)", "AV:N/AC:L/
   solution="Install the March 2021 Exchange Security Update (on a supported CU). Then hunt for web shells in the OWA/ECP folders.", cwe="CWE-918")
 V("apache_41773", "Apache HTTP Server 2.4.49 Path Traversal", "AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
   [("sw==", "apache", "2.4.49")], ["upgrade:apache", "os_update"], cves=["CVE-2021-41773"], kev=True, banner=True, web=True, mitig=["waf"], product="Apache HTTP Server",
-  desc="A path normalisation bug in exactly version 2.4.49 lets requests like /cgi-bin/.%2e/.%2e/etc/passwd read files outside the web root - and run commands if CGI is enabled.",
+  desc="A path normalization bug in exactly version 2.4.49 lets requests like /cgi-bin/.%2e/.%2e/etc/passwd read files outside the web root - and run commands if CGI is enabled.",
   solution="Upgrade Apache httpd to 2.4.51 or later (2.4.50's fix was incomplete).", cwe="CWE-22")
 V("apache_old", "Apache HTTP Server 2.4.x < 2.4.52 Multiple Vulnerabilities (mod_lua)", "AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
   [("sw", "apache", "<", "2.4.52")], ["upgrade:apache", "os_update"], cves=["CVE-2021-44790"], banner=True, exploit="Public proof-of-concept", product="Apache HTTP Server",
@@ -135,7 +135,7 @@ V("regresshion", "OpenSSH < 9.8p1 Signal Handler Race RCE (regreSSHion)", "AV:N/
   solution="Install the distribution's patched openssh-server package (many distros backported the fix without changing the version number), or upgrade to 9.8p1+.", cwe="CWE-364")
 V("jquery", "jQuery < 3.5.0 Multiple Cross-Site Scripting", "AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
   [("sw", "jquery", "<", "3.5.0")], ["upgrade:jquery"], cves=["CVE-2020-11022"], web=True, remote=False, exploit="Public proof-of-concept", product="jQuery",
-  desc="Passing untrusted HTML to jQuery's DOM methods can run attacker script even after sanitising. Found by the web application scan in a page's included scripts.",
+  desc="Passing untrusted HTML to jQuery's DOM methods can run attacker script even after sanitizing. Found by the web application scan in a page's included scripts.",
   solution="Upgrade the site's bundled jQuery to 3.5.0+ (a web content change, usually by the web team).", cwe="CWE-79")
 V("chrome", "Google Chrome < 131 Multiple Vulnerabilities", "AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
   [("sw", "chrome", "<", "131")], ["upgrade:chrome"], remote=False, exploit="Public proof-of-concept", product="Google Chrome",
@@ -222,7 +222,7 @@ V("modbus", "Modbus/TCP Unauthenticated Access (OT)", "AV:N/AC:L/PR:N/UI:N/S:U/C
   desc="The controller answers Modbus commands from anyone on its network - Modbus has no authentication by design. Anyone who reaches it can stop or change the process.",
   solution="Modbus can't be 'patched' to have authentication. Segment it: put OT devices on an isolated network reachable only from the HMI/engineering station.", cwe="CWE-306")
 V("headers", "Web Server Missing Security Headers", None, [("flag", "noheaders")], ["config:noheaders"], web=True, remote=False,
-  desc="Content-Security-Policy, Strict-Transport-Security and X-Frame-Options are not set. Informational - defence in depth.",
+  desc="Content-Security-Policy, Strict-Transport-Security and X-Frame-Options are not set. Informational - defense in depth.",
   solution="Add the security headers in the web server configuration.")
 
 BY_ID = {v["id"]: v for v in VULNS}

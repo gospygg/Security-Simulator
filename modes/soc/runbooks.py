@@ -23,7 +23,7 @@ PG = "Analyst workstation scripting (real SOC; the Decoder tool covers decoding 
 MAIL = "Email / ticket to the right team"
 TICKET = "The alert or case (Incident Review / Investigations)"
 REPORT = "Case ▸ Report (Investigations)"
-EDR = "EDR console (Defender / CrowdStrike in a real SOC) - practise it in 🔥 Incident Drills"
+EDR = "EDR console (Defender / CrowdStrike in a real SOC) - practice it in 🔥 Incident Drills"
 FW = "Firewall FW01 / DNS filter - change made by IR or the network team"
 IDP = "Identity provider (Entra ID / Active Directory) - done by IR or the helpdesk"
 PHONE = "Phone or Teams (out-of-band - never the possibly-compromised mailbox)"
@@ -83,7 +83,7 @@ RB("RB-03", "Enrich an indicator (IP, domain, hash, account)",
    ["The indicator", "Asset list / host roles (Network Map)"],
    [S("Internal or external?", "IPs: 10.x, 172.16-31.x and 192.168.x are internal (RFC 1918). 192.0.2.x, 198.51.100.x and 203.0.113.x are the game's 'internet'.",
       TERM, {"python": "import ipaddress\nfor ip in ['10.0.4.12', '203.0.113.7']:\n    print(ip, 'internal' if ipaddress.ip_address(ip).is_private else 'external')"},
-      expect="Each IP labelled internal or external.",
+      expect="Each IP labeled internal or external.",
       gate=("Is the source internal?", "An internal machine is doing this - treat that host as possibly compromised.", "External - check reputation next.")),
     S("Threat-intel lookup", "Look up the indicator in the intel feed: reputation, first seen, related campaigns, hosting provider/ASN.",
       INTEL, expect="Known-bad (malicious), suspicious (new / hosting provider / Tor), or clean / known service.",
@@ -93,13 +93,13 @@ RB("RB-03", "Enrich an indicator (IP, domain, hash, account)",
     S("Seen before?", "Search 30 days for the indicator. Has it fired before, and what was decided?",
       SIEM, {"spl": "index=* (src_ip=203.0.113.7 OR dest_ip=203.0.113.7) earliest=-30d | stats count min(_time) as first max(_time) as last by index"},
       expect="Either a known history (and a past verdict) or 'never seen before'.", record="History: count, first/last seen, past verdicts.")],
-   "Every indicator in the case is labelled internal/external, has an intel verdict and a history.")
+   "Every indicator in the case is labeled internal/external, has an intel verdict and a history.")
 
 RB("RB-04", "Decide the verdict and severity",
    "Turn your evidence into a decision you can defend in one sentence.",
    "After validating and enriching, before acting.",
    ["Your evidence", "Playbooks ▸ Triage procedure", "Playbooks ▸ Severity & SLA matrix"],
-   [S("Pick the verdict", "True positive (malicious), benign true positive (real but authorised), or false positive (rule misfired).",
+   [S("Pick the verdict", "True positive (malicious), benign true positive (real but authorized), or false positive (rule misfired).",
       NOTES, expect="One verdict plus the evidence that proves it.",
       gate=("Can you prove it's harmless (change ticket, owner confirmation, log line)?", "Benign TP / FP - document the proof and close (RB-12).", "Treat it as a true positive.")),
     S("Check for success", "Did the attack WORK? A successful login, a 200 with data, a process that ran, a connection that got out.",
@@ -111,7 +111,7 @@ RB("RB-04", "Decide the verdict and severity",
 
 RB("RB-05", "Escalate to Incident Response",
    "Hand a real incident to IR so they can act immediately without asking you questions.",
-   "Any P1/P2, confirmed compromise, or action you aren't authorised to take.",
+   "Any P1/P2, confirmed compromise, or action you aren't authorized to take.",
    ["Verdict, severity, evidence, indicators (defanged)"],
    [S("Write the escalation", "Use the 7-part format: one-line summary, severity + why, what/where/when (UTC), evidence, IOCs (defanged), what you already did, what you need from them.",
       TICKET + " / " + MAIL, expect="Someone who has never seen the case can act on it.",
@@ -185,7 +185,7 @@ RB("RB-09", "Collect and preserve evidence",
       expect="One 64-character hash per file.", record="File name, SHA-256, collection time."),
     S("Start the chain of custody", "For each item: what it is, where it came from, who collected it, when, where it's stored. Every hand-off gets a new line.",
       NOTES, record="Chain of custody entries."),
-    S("Work on copies only", "Analyse a copy. Store the original read-only. Re-hash before handing over to prove it's unchanged.", TERM,
+    S("Work on copies only", "Analyze a copy. Store the original read-only. Re-hash before handing over to prove it's unchanged.", TERM,
       gate=("Does the re-hash match the original?", "Evidence is intact.", "Stop - document the mismatch and tell IR.")),
     S("Preserve the logs", "Export the relevant log time range from the SIEM before retention deletes it.", SIEM + " ▸ Export",
       record="Exported files and their hashes.")],
@@ -252,7 +252,7 @@ RB("RB-13", "Lessons learned and detection tuning",
    "At least one concrete improvement is written and sent.")
 
 # ================================================================ PLAYBOOK-SPECIFIC RUNBOOKS
-RB("RB-BRUTE-1", "Analyse failed logins and find any success",
+RB("RB-BRUTE-1", "Analyze failed logins and find any success",
    "Find who is attacking, how hard, against which accounts - and whether any attempt worked.",
    "Brute-force / password-spraying alerts or tickets (SSH auth.log, Windows 4625).",
    ["auth.log or the SIEM auth index"],
@@ -282,7 +282,7 @@ RB("RB-BRUTE-1", "Analyse failed logins and find any success",
              "bash": "grep -E 'deploy|sudo|useradd' auth.log | awk '$0 >= \"Nov 20 10:04\"'"})],
    "You have attacker IPs + counts, the accounts targeted, the time window, and a proven yes/no on success.")
 
-RB("RB-PHISH-1", "Analyse a reported email",
+RB("RB-PHISH-1", "Analyze a reported email",
    "Decide whether a reported email is phishing and pull out its indicators - without clicking anything.",
    "A user reports an email, or the gateway flags one.",
    ["The original email as .eml (with full headers)"],
@@ -352,7 +352,7 @@ RB("RB-PS-1", "Decode and assess suspicious PowerShell",
        "bash": "echo 'BASE64HERE' | base64 -d | iconv -f UTF-16LE -t UTF-8"},
       expect="Readable PowerShell. Look for IEX, DownloadString, Invoke-WebRequest, URLs, -w hidden."),
     S("Read what it does", "Download cradle (IEX (New-Object Net.WebClient).DownloadString(...)) = fetches and runs code from the internet. Add-MpPreference -ExclusionPath = disables Defender for a folder.", NOTES,
-      gate=("Does it download or run code / weaken defences?", "Malicious: isolate (RB-06), block URL (RB-07), escalate P2.", "Check whether it's IT's known admin script (change calendar).")),
+      gate=("Does it download or run code / weaken defenses?", "Malicious: isolate (RB-06), block URL (RB-07), escalate P2.", "Check whether it's IT's known admin script (change calendar).")),
     S("Check the parent process", "WINWORD/EXCEL/OUTLOOK → powershell = macro/phishing (very bad). explorer = the user ran it. services/svchost = persistence or IT tooling.", SIEM),
     S("Extract IOCs", "URLs, IPs, file names from the decoded script - defanged.", NOTES, record="Full command, decoded command, parent, IOCs.")],
    "Decoded, understood, parent known, IOCs extracted, decision made.")
@@ -383,12 +383,12 @@ RB("RB-TRAVEL-1", "Investigate an impossible-travel / risky sign-in",
       gate=("Is there an innocent explanation (VPN, travel, mobile)?", "Confirm with the user and close as benign.", "Continue - it may be stolen credentials.")),
     S("Check MFA", "Passed, failed, or not required? 'Passed' from a hosting IP can mean an MFA-fatigue or token-theft attack.", SIEM),
     S("Ask the user out-of-band", "Phone/Teams: 'Did you sign in from X at Y?'", PHONE,
-      gate=("Does the user recognise it?", "Close as benign with their confirmation.", "Compromised: RB-08 and escalate P2.")),
+      gate=("Does the user recognize it?", "Close as benign with their confirmation.", "Compromised: RB-08 and escalate P2.")),
     S("Check what happened after", "New inbox rules, forwarding, MFA method added, password change, mass downloads.", SIEM,
       record="Both sign-ins, explanation or lack of one, user's answer, post-login actions.")],
    "You can say who made the sign-in and what was done with it.")
 
-RB("RB-WEB-1", "Analyse a web attack and prove success or failure",
+RB("RB-WEB-1", "Analyze a web attack and prove success or failure",
    "Find the attack requests in web logs and decide whether any of them worked.",
    "WAF alert, scanner user-agents, SQLi/XSS/traversal strings.",
    ["access.log or the SIEM web index"],
@@ -408,7 +408,7 @@ RB("RB-WEB-1", "Analyse a web attack and prove success or failure",
       {"bash": "grep -E '\\.(php|aspx|jsp)\\?(cmd|c|exec)=' access.log",
        "spl": "index=web uri=*.php?cmd=* OR uri=*.php?c=* | table _time src_ip uri status"},
       gate=("Web shell activity found?", "Server compromised: escalate P2/P1, contain WEB01 with IR approval.", "No foothold found.")),
-    S("Check the server's own behaviour", "Is WEB01 making outbound connections it never made before?", SIEM,
+    S("Check the server's own behavior", "Is WEB01 making outbound connections it never made before?", SIEM,
       {"spl": "index=firewall src_ip=<WEB01 IP> action=allowed earliest=-24h | stats count by dest_ip dest_port"},
       record="Success evidence (or what you checked), web shell yes/no, outbound activity.")],
    "Attack requests found, and a proven answer on whether they worked.")
@@ -426,9 +426,9 @@ RB("RB-SCAN-1", "Assess a port scan",
     S("Did anything get through?", "Look for ALLOWED connections from the scanner, especially to unusual ports.", SIEM,
       {"spl": "index=firewall src_ip=203.0.113.50 action=allowed | stats count by dest_ip dest_port"},
       gate=("Any allowed connection to an unexpected port?", "Investigate that service for exploitation attempts.", "Document and close (block if persistent).")),
-    S("Check the calendar", "Authorised scans (vulnerability scanner, pentest) are on the change calendar.", CAL,
+    S("Check the calendar", "Authorized scans (vulnerability scanner, pentest) are on the change calendar.", CAL,
       record="Source, ports/hosts, allows, internal/external, calendar match.")],
-   "Scan classified as noise, authorised, or a real threat.")
+   "Scan classified as noise, authorized, or a real threat.")
 
 RB("RB-BEACON-1", "Confirm C2 beaconing",
    "Prove that a host is calling home to an attacker on a schedule.",
@@ -545,7 +545,7 @@ RB("RB-VULN-1", "Triage a critical vulnerability",
       gate=("Signs of exploitation?", "Escalate P2 to IR - this is now an incident.", "Vulnerability-management ticket.")),
     S("Ticket the owner", "Patch or mitigation, with a due date that matches the risk.", TICKET,
       record="CVE, CVSS, KEV, affected hosts, exposure, exploitation check, owner, due date.")],
-   "Affected assets known, risk prioritised, exploitation ruled out or escalated.")
+   "Affected assets known, risk prioritized, exploitation ruled out or escalated.")
 
 RB("RB-DDOS-1", "Respond to a service flood",
    "Confirm a DDoS, find what's being hit, and get mitigation in place.",
@@ -591,7 +591,7 @@ RB("RB-WEBPERF-1", "Status-code breakdown for a slow or erroring site",
    "A numbers-based answer and the right owner.")
 
 RB("RB-IOC-1", "Prepare indicators for sharing or blocking",
-   "Turn raw indicators into a clean, safe, labelled list.",
+   "Turn raw indicators into a clean, safe, labeled list.",
    "Sending IOCs to a blocklist, another team, a report or a partner.",
    ["The raw indicators"],
    [S("Deduplicate and sort", "Unique values; IPs sorted numerically.", TERM,
@@ -605,7 +605,7 @@ RB("RB-IOC-1", "Prepare indicators for sharing or blocking",
        "bash": "sed 's/http/hxxp/; s/\\./[.]/g' iocs.txt"}),
     S("Label with TLP", "TLP:RED named people only · AMBER+STRICT your org only · AMBER your org + clients · GREEN community · CLEAR public.", NOTES),
     S("Add context", "What each indicator is, where seen, first/last seen, confidence.", NOTES, record="Final list, TLP, exclusions and why.")],
-   "A defanged, deduplicated, labelled list with context.")
+   "A defanged, deduplicated, labeled list with context.")
 
 
 # ================================================================ validation helpers

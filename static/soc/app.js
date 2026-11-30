@@ -1,5 +1,6 @@
 // SOC Analyst mode - frame, navigation, home hub and the live tick. Mounted by the shell; owns nothing outside #root.
 import { $, $$, esc, toast, modal, closeModal, confirmBox, missionBack, doneMission } from "/static/core.js";
+import { toolStrip } from "/static/tools.js";
 import { S, soc, refreshSession } from "./ctx.js";
 import * as siem from "./siem.js";
 import * as learn from "./learn.js";
@@ -80,6 +81,8 @@ export async function go(page, arg = null) {
     console.error(e);
     el.innerHTML = `<div class="pad"><h2>Something went wrong</h2><p class="bad">${esc(e.message)}</p></div>`;
   }
+  const SIEM = new Set(["overview", "incidents", "search", "cases", "intel", "calendar", "assets", "detections"]);
+  if (page !== "th" && page !== "pk") toolStrip(el, SIEM.has(page) ? "splunk" : { decoder: "cyberchef", pk: "wireshark", drills: "edr" }[page] || null, SIEM.has(page) ? page : null);
   const LEARN_PAGES = new Set(["learn", "playbooks", "decoder", "detections"]);
   if (!LEARN_PAGES.has(page) && page !== "home") S.lastWork = page;
   const _s = S.sess?.session;

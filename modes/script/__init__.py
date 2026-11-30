@@ -5,6 +5,8 @@ Sessions (one at a time)
   free       Free Roam: endless jobs that adapt to how you're doing (no timers)
   challenge  timed tier runs - the only place with pressure; no hints
   practice   one task from Learn > Task guides, just for practice (nothing is graded)
+  drill      Drill: one story mission: endless fresh reps of that mission's tasks (new data and numbers each
+             time), in formats that move from a worked example to writing it from memory as you get it right
 """
 import glob
 import json
@@ -54,6 +56,8 @@ def _load():
         d.setdefault("stats", {"runs": 0, "submits": 0, "passed": 0, "first_try": 0, "hints": 0, "fixes": 0, "quizzes": 0,
                                "by_lang": {"python": 0, "bash": 0, "powershell": 0}})
         d.setdefault("session", None)
+        d.setdefault("drill", {})          # mission id -> practice record (reps, clean, streak, level...)
+        d.setdefault("drill_return", None)  # a story mission paused while you drill it or practice a task guide
         d.setdefault("last_seen", time.time())
         _data = d
         runner.configure(d["tools"])
@@ -132,6 +136,8 @@ def _find(key):
 def _starter(j, lang):
     if j["type"] == "fix":
         return T.bug(j["tid"], j["lang"], j["params"])[0]
+    if j.get("fmt") == "gap":
+        return _gap_code(j, lang)
     files = ", ".join(sorted(T.case(j["tid"], j["params"], j["seed"])["files"]))
     c = {"python": "#", "bash": "#", "powershell": "#"}[lang]
     return f"{c} {LANG_LABEL[lang]} - files in the current folder: {files}\n{c} Write your script below. Run tries it on the sample; Submit also runs hidden tests.\n\n"
@@ -158,6 +164,11 @@ def job_public(j, s=None):
     out.update(task=t, title=t["title"], level=t["level"])
     if j["type"] == "fix":
         out["title"] = "Fix: " + t["title"]
+    if j.get("fmt"):
+        out["fmt"] = j["fmt"]
+        out["fmt_label"] = DRILL_FORMATS[j["fmt"]][0]
+        if j["fmt"] != "fix":
+            out["title"] = DRILL_FORMATS[j["fmt"]][1] + t["title"]
     return out
 
 
@@ -165,7 +176,7 @@ def job_view(key):
     s, j = _find(key)
     pref = _load()["lang"]
     if j["type"] == "write" and not j["done"] and not j["drafts"] and j["lang"] != pref and runner.tool_path(pref) \
-            and not (s["kind"] == "free" and pref not in s.get("langs", [pref])) and s["kind"] != "challenge":
+            and not (s["kind"] in ("free", "drill") and pref not in s.get("langs", [pref])) and s["kind"] != "challenge":
         j["lang"] = pref                # untouched task: follow the language you're using now
     out = job_public(j, s)
     if j["type"] == "quiz":
@@ -176,8 +187,9 @@ def job_view(key):
     n = j["hints"].get(lang, 0)
     out.update(files=T.file_view(c["files"]), expected=c["expected"], args=c.get("args"),
                code=j["drafts"].get(lang) or _starter(j, lang),
-               hints_shown=steps[:n], hints_total=len(steps), hints_allowed=s["kind"] != "challenge",
+               hints_shown=steps[:n], hints_total=len(steps), hints_allowed=s["kind"] != "challenge" and j.get("fmt") != "recall",
                solution=T.solution(j["tid"], lang, j["params"]) if j["revealed"] else None,
+               example=_example(j, lang) if j.get("fmt") == "example" else None,
                tools=runner.available())
     return out
 
@@ -282,6 +294,8 @@ def do_hint(body):
     s, j = _find(body.get("key"))
     if s["kind"] == "challenge":
         raise ModeError("No hints in a Challenge - that's what makes it a challenge. Learn > Task guides has every walkthrough.")
+    if j.get("fmt") == "recall":
+        raise ModeError("This rep is 'from memory' - no hints. Give it your best shot; if you're stuck, Skip and the next reps go back to guided formats.")
     lang = j["lang"]
     steps = _hint_steps(j, lang)
     n = j["hints"].get(lang, 0)
@@ -298,6 +312,8 @@ def do_reveal(body):
     s, j = _find(body.get("key"))
     if s["kind"] == "challenge":
         raise ModeError("No answers in a Challenge.")
+    if j.get("fmt") == "recall":
+        raise ModeError("This rep is 'from memory' - no answers. Skip it and the next reps go back to guided formats.")
     j["revealed"] = True
     j["hints"][j["lang"]] = len(_hint_steps(j, j["lang"]))
     if s["kind"] == "free" and not j.get("penalised"):
@@ -329,6 +345,7 @@ def do_quiz(body):
 def _begin(s):
     d = _load()
     d["session"] = s
+    d["drill_return"] = None            # a paused mission is only kept while you drill / practice (see _pause)
     _save()
     return session_view()
 
@@ -438,6 +455,167 @@ def free_next():
     return session_view()
 
 
+# ---------------------------------------------------------------- Drill - one mission's skills, on repeat
+# Every rep is the same CONCEPT with fresh data and fresh numbers. The format climbs as you get it right:
+#   worked example -> fill the gaps -> fix the bug -> write it -> from memory (no hints).
+# Two clean reps in a row (no hints, no answer, at most 2 submits) move you up a level; leaning on the answer moves you down.
+# A drill never changes story stars, Free Roam level or Challenge tiers - it only adds a little XP.
+DRILL_FORMATS = {"example": ("Worked example", "Study it, then write it: "), "gap": ("Fill the gaps", "Fill the gaps: "),
+                 "fix": ("Fix the bug", "Fix: "), "write": ("Write it", "Write it: "), "recall": ("From memory", "From memory: ")}
+DRILL_LEVELS = ["New", "Guided", "Getting it", "Solid", "Strong", "Locked in"]
+_GAP_SKIP = {"}", "{", "done", "fi", "esac", "else", "else:", "try:", "})", ")", "do", "then", "end", "except:", "finally:"}
+
+
+def _drill_tids(mid):
+    out = []
+    for o in story.BY_ID[mid]["objectives"]:
+        if o["type"] != "quiz" and o["tid"] not in out:
+            out.append(o["tid"])
+    return out
+
+
+def _drill_rec(d, mid):
+    return d["drill"].setdefault(mid, {"level": 0, "streak": 0, "reps": 0, "clean": 0, "best": 0, "last": 0})
+
+
+def _drill_fmt(level, rng):
+    """Which format the next rep uses. Mostly the format for your level, sometimes one step easier for variety."""
+    ladder = {0: [("example", 1)], 1: [("gap", 1)], 2: [("gap", 3), ("fix", 2)], 3: [("write", 3), ("fix", 1)],
+              4: [("write", 3), ("recall", 2), ("fix", 1)], 5: [("recall", 4), ("write", 1), ("fix", 1)]}
+    if level > 0 and rng.random() < 0.15:
+        level -= 1
+    opts = ladder[level]
+    return rng.choices([f for f, _ in opts], [w for _, w in opts])[0], level
+
+
+def _gap_code(j, lang):
+    """The answer with the key line(s) blanked out (or one word, for a one-line answer)."""
+    sol = T.solution(j["tid"], lang, j["params"]).rstrip("\n").split("\n")
+    rng = random.Random(f"{j['seed']}/{lang}")
+    cands = [i for i, l in enumerate(sol) if l.strip() and not l.strip().startswith("#") and l.strip() not in _GAP_SKIP and len(l.strip()) > 4]
+    head = "# Fill the gaps: replace each ___ with the code that belongs there. Everything else is already right.\n"
+    n = j.get("gaps", 1)
+    if len(cands) <= 1:
+        i = cands[0] if cands else 0
+        toks = [m for m in re.finditer(r'"[^"]*"|\'[^\']*\'|\S+', sol[i])][1:]
+        names = set(T.case(j["tid"], j["params"], j["seed"])["files"])
+        toks = [m for m in toks if re.fullmatch(r'"[^"]*"|\'[^\']*\'|[-\w.$/:]+', m.group()) and m.group().strip("\"'") not in names]
+        if not toks:
+            sol[i] = "___"
+        for m in sorted(rng.sample(toks, min(n, len(toks))), key=lambda m: -m.start()):
+            sol[i] = sol[i][:m.start()] + "___" + sol[i][m.end():]
+        return head + "\n".join(sol) + "\n"
+    rng.shuffle(cands)
+    picked = []
+    for i in cands:
+        if len(picked) < n and all(abs(i - k) > 1 for k in picked):
+            picked.append(i)
+    for i in picked:
+        ind = sol[i][:len(sol[i]) - len(sol[i].lstrip())]
+        sol[i] = ind + "# ___ fill in this line ___"
+    return head + "\n".join(sol) + "\n"
+
+
+def _example(j, lang):
+    """A full worked example of the same task with DIFFERENT numbers/words - study it, then write yours."""
+    ep = j["params"]
+    for k in range(1, 8):
+        ep = T.new_params(j["tid"], random.Random(j["seed"] + k))
+        if ep != j["params"]:
+            break
+    return {"steps": [x["say"] for x in T.steps(j["tid"], lang, ep)], "code": T.solution(j["tid"], lang, ep),
+            "prompt": T.public(j["tid"], ep)["prompt"], "same": ep == j["params"]}
+
+
+def _drill_job(d, s):
+    rec = _drill_rec(d, s["ref"])
+    rng = random.Random()
+    tids = s["tids"]
+    pool = [t for t in tids if t != s.get("last_tid")] or tids
+    tid = rng.choice(pool)
+    lang = rng.choice(s["langs"])
+    fmt, at = _drill_fmt(rec["level"], rng)
+    p = T.new_params(tid, rng)
+    if fmt == "fix" and not T.bug(tid, lang, p):
+        fmt = "gap" if at < 3 else "write"
+    s["last_tid"] = tid
+    kind = "fix" if fmt == "fix" else "write"
+    return _job(kind, tid, p, None, lang, fmt=fmt, gaps=2 if at >= 2 else 1)
+
+
+def _pause(d):
+    """The story mission to keep paused while a drill or a task-guide practice runs (None if there isn't one)."""
+    cur = d["session"]
+    if cur and cur["kind"] == "challenge":
+        raise ModeError("Finish the Challenge first - it's timed.")
+    if cur and cur["kind"] == "free" and cur["jobs"] and not cur["jobs"][-1]["done"]:
+        d["free"]["attempted"] += 1
+    return cur if cur and cur["kind"] == "story" else (d["drill_return"] if cur and cur["kind"] in ("drill", "practice") else None)
+
+
+def drill_start(body):
+    d = _load()
+    mid = str(body.get("id"))
+    if mid not in story.BY_ID:
+        raise ModeError("Unknown mission.")
+    if not _unlocked(mid):
+        raise ModeError("The drill opens once you reach this mission.")
+    if not _drill_tids(mid):
+        raise ModeError("This mission has no scripting tasks to drill.")
+    ret = _pause(d)
+    langs = [l for l in body.get("langs") or [d["lang"]] if l in T.LANGS] or [d["lang"]]
+    m = story.BY_ID[mid]
+    s = {"kind": "drill", "ref": mid, "title": f"Drill: Mission {mid} - {m['title']}", "tids": _drill_tids(mid), "langs": langs,
+         "jobs": [], "t0": time.time()}
+    s["jobs"].append(_drill_job(d, s))
+    _begin(s)
+    d["drill_return"] = ret
+    _save()
+    return session_view()
+
+
+def drill_next():
+    d = _load()
+    s = _sess()
+    if s["kind"] != "drill":
+        raise ModeError("No drill is running.")
+    cur = s["jobs"][-1]
+    rec = _drill_rec(d, s["ref"])
+    if not cur["done"]:
+        rec["streak"] = 0
+        if cur.get("fmt") == "recall":
+            rec["level"] = max(0, rec["level"] - 1)
+    s["jobs"] = (s["jobs"] + [_drill_job(d, s)])[-10:]
+    _save()
+    return session_view()
+
+
+def _drill_pass(d, s, j):
+    rec = _drill_rec(d, s["ref"])
+    h = sum(j["hints"].values())
+    clean = not j["revealed"] and not h and j["attempts"] <= 2
+    rec["reps"] += 1
+    rec["last"] = time.time()
+    out = {}
+    before = rec["level"]
+    if clean:
+        rec["clean"] += 1
+        rec["streak"] += 1
+        if rec["streak"] >= 2 and rec["level"] < 5:
+            rec["level"] += 1
+            rec["streak"] = 0
+    else:
+        rec["streak"] = 0
+        if j["revealed"] or h >= 3:
+            rec["level"] = max(0, rec["level"] - 1)
+    rec["best"] = max(rec["best"], rec["level"])
+    if rec["level"] != before:
+        out["drill_level"] = {"from": before, "to": rec["level"], "name": DRILL_LEVELS[rec["level"]]}
+    out["clean"] = clean
+    out["xp"] = _xp(3 + 2 * before if clean else 1)
+    return out
+
+
 # ---------------------------------------------------------------- Challenge
 def challenge_start(body):
     d = _load()
@@ -508,6 +686,8 @@ def _on_pass(s, j):
         out["mission_complete"] = all(x["done"] for x in s["jobs"])
     elif s["kind"] == "challenge":
         out["challenge_complete"] = all(x["done"] for x in s["jobs"])
+    elif s["kind"] == "drill":
+        out.update(_drill_pass(d, s, j))
     return out
 
 
@@ -517,7 +697,8 @@ def session_view():
     s = d["session"]
     if not s:
         return {"session": None}
-    out = {"session": {"kind": s["kind"], "ref": s["ref"], "title": s["title"]}, "jobs": [job_public(j, s) for j in s["jobs"]]}
+    out = {"session": {"kind": s["kind"], "ref": s["ref"], "title": s["title"]}, "jobs": [job_public(j, s) for j in s["jobs"]],
+           "paused": d["drill_return"]["title"] if s["kind"] in ("drill", "practice") and d.get("drill_return") else None}
     if s["kind"] == "story":
         m = story.BY_ID[s["ref"]]
         out["mission"] = {"id": m["id"], "chapter": m["chapter"], "title": m["title"], "who": story.PEOPLE[m["who"]], "brief": m["brief"],
@@ -530,6 +711,15 @@ def session_view():
     elif s["kind"] == "challenge":
         out["challenge"] = {"tier": s["tier"], "tier_name": TIERS[s["tier"] - 1][0], "remaining": max(0, round(s["ends"] - time.time())),
                             "lang": s["lang"]}
+    elif s["kind"] == "drill":
+        m = story.BY_ID[s["ref"]]
+        rec = _drill_rec(d, s["ref"])
+        ret = d.get("drill_return")
+        out["drill"] = {"mission": m["id"], "title": m["title"], "level": rec["level"], "level_name": DRILL_LEVELS[rec["level"]],
+                        "streak": rec["streak"], "reps": rec["reps"], "clean": rec["clean"], "langs": s["langs"],
+                        "tasks": list(dict.fromkeys(k for t in s["tids"] for k in T.TASKS[t]["skills"]))[:8], "levels": DRILL_LEVELS,
+                        "paused": ret["title"] if ret else None,
+                        "learn": [l for l in learn.course() if l["id"] in m["learn"]]}
     return out
 
 
@@ -543,8 +733,10 @@ def hub():
             if m["chapter"] != n:
                 continue
             st = done.get(m["id"])
+            dr = d["drill"].get(m["id"])
             ms.append({"id": m["id"], "title": m["title"], "status": "done" if st else ("open" if _unlocked(m["id"]) else "locked"),
-                       "stars": st["stars"] if st else 0})
+                       "stars": st["stars"] if st else 0, "practice": bool(_drill_tids(m["id"])),
+                       "drill": {"level": dr["level"], "name": DRILL_LEVELS[dr["level"]], "reps": dr["reps"]} if dr else None})
         chapters.append({"n": n, "title": title, "blurb": blurb, "missions": ms, "complete": all(x["status"] == "done" for x in ms)})
     f = d["free"]
     s = d["session"]
@@ -553,7 +745,8 @@ def hub():
                      "attempted": f["attempted"], "best_streak": f["best_streak"]},
             "challenge": {"unlocked": d["challenge"]["unlocked"], "best": d["challenge"]["best"],
                           "tiers": [{"n": i + 1, "name": t[0], "minutes": t[1], "jobs": t[2], "levels": t[3]} for i, t in enumerate(TIERS)]},
-            "session": {"kind": s["kind"], "title": s["title"]} if s else None, "tools": runner.available(), "stats": d["stats"]}
+            "session": {"kind": s["kind"], "title": s["title"]} if s else None,
+            "paused": d["drill_return"]["title"] if d.get("drill_return") else None, "tools": runner.available(), "stats": d["stats"]}
 
 
 def leave():
@@ -565,6 +758,11 @@ def leave():
         cur = s["jobs"][-1] if s["jobs"] else None
         if cur and not cur["done"]:
             d["free"]["attempted"] += 1
+    if s and s["kind"] in ("drill", "practice") and d.get("drill_return"):
+        d["session"] = d["drill_return"]
+        d["drill_return"] = None
+        _save()
+        return {"ok": True, "resumed": d["session"]["title"]}
     d["session"] = None
     _save()
     return {"ok": True}
@@ -710,14 +908,22 @@ def _api(action, body):
         return challenge_start(body)
     if action == "challenge_finish":
         return {"result": challenge_finish()}
+    if action == "drill_start":
+        return drill_start(body)
+    if action == "drill_next":
+        return drill_next()
     if action == "practice_start":
         tid = str(body.get("tid"))
         if tid not in T.TASKS:
             raise ModeError("Unknown task.")
         d = _load()
         lang = body.get("lang") if body.get("lang") in T.LANGS else d["lang"]
-        return _begin({"kind": "practice", "ref": tid, "title": "Practice: " + T.generic_title(tid),
-                       "jobs": [_job("write", tid, T.new_params(tid, random.Random()), None, lang)], "t0": time.time()})
+        ret = _pause(d)
+        _begin({"kind": "practice", "ref": tid, "title": "Practice: " + T.generic_title(tid),
+                "jobs": [_job("write", tid, T.new_params(tid, random.Random()), None, lang)], "t0": time.time()})
+        d["drill_return"] = ret
+        _save()
+        return session_view()
     if action == "job":
         return job_view(body.get("key"))
     if action == "lang":
@@ -797,7 +1003,8 @@ def stats():
                 "extra": {"Scripts that passed": st["passed"], "Passed first try (no hints)": st["first_try"], "Runs": st["runs"],
                           "Bugs fixed": st["fixes"], "Python / Bash / PowerShell passes": " / ".join(str(st["by_lang"].get(l, 0)) for l in T.LANGS),
                           "Free Roam level": f"{f['rating']} ({LEVEL_NAMES[max(1, min(10, round(f['rating'])))]})",
-                          "Challenge tier unlocked": f"{d['challenge']['unlocked']} / {len(TIERS)}"}}
+                          "Challenge tier unlocked": f"{d['challenge']['unlocked']} / {len(TIERS)}",
+                          "Drill reps (clean)": f"{sum(r['reps'] for r in d['drill'].values())} ({sum(r['clean'] for r in d['drill'].values())})"}}
 
 
 def persona():
@@ -828,9 +1035,15 @@ def mentor_context(ctx):
                 if j["type"] == "fix":
                     parts.append("This is a 'fix the bug' task. The bug: " + T.bug(j["tid"], j["lang"], j["params"])[1] +
                                  " (don't reveal this directly - guide them to it).")
+                if j.get("fmt"):
+                    parts.append(f"This is a Drill (repetition of one mission's skills). This rep's format: {DRILL_FORMATS[j['fmt']][0]}." +
+                                 (" It's a FROM-MEMORY rep: the game gives no hints here, so don't write code for them - ask what they remember "
+                                  "and nudge with a concept, one question at a time." if j["fmt"] == "recall" else
+                                  " The editor started with the answer's key lines blanked out (___); they fill them in." if j["fmt"] == "gap" else ""))
                 if s["kind"] != "challenge":
                     st = T.steps(j["tid"], j["lang"], j["params"])
-                    parts.append(K.block([x["say"] for x in st], "A working solution:\n```\n" + T.solution(j["tid"], j["lang"], j["params"]).strip() + "\n```"))
+                    sol = "" if j.get("fmt") == "recall" else "A working solution:\n```\n" + T.solution(j["tid"], j["lang"], j["params"]).strip() + "\n```"
+                    parts.append(K.block([x["say"] for x in st], sol))
                 lr = j.get("last_run")
                 if lr:
                     parts.append(f"Their last run: {'PASSED' if lr['passed'] else 'did not match'}.\nOutput (end):\n{lr['stdout'][-1500:]}\nErrors:\n{lr['stderr'][-1200:]}")
@@ -870,6 +1083,21 @@ def selftest():
                 print(f"  FAIL mission {m['id']}: unknown lesson {l}")
                 fails += 1
     print(f"  Story: {len(story.MISSIONS)} missions ok")
+    df = 0
+    for m in story.MISSIONS:
+        for tid in _drill_tids(m["id"]):
+            for lang in T.LANGS:
+                for g in (1, 2):
+                    j = {"tid": tid, "params": T.new_params(tid, random.Random(g)), "seed": 11 * g, "gaps": g}
+                    gc = _gap_code(j, lang)
+                    if "___" not in gc or gc.split("\n", 1)[1] == T.solution(tid, lang, j["params"]):
+                        print(f"  FAIL practice {m['id']}/{tid}/{lang}: fill-the-gaps code has no gap")
+                        df += 1
+                if not _example(j, lang)["code"].strip():
+                    print(f"  FAIL practice {m['id']}/{tid}/{lang}: no worked example")
+                    df += 1
+    print(f"  Practice: {len(story.MISSIONS)} missions" + (" ok" if not df else " - problems above"))
+    fails += df
     lf = 0
     for les in learn.LESSONS:
         files = learn.sample_files(les["sample"])

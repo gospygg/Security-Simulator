@@ -7,7 +7,7 @@ META = {"id": "a5", "n": 7, "title": "Know Your Enemy", "desk": "form", "where":
         "from": "Nadia Brennan, Security Operations Manager", "role": "Threat intelligence analyst (for the morning)",
         "brief": "Three days in, Kestrel has seen a lot of BRACKISH TIDE. Nadia wants it turned into intelligence the whole company can act on - mapped to "
                  "MITRE ATT&CK, laid out on the Diamond Model, and shared properly: with the right people, at the right TLP.",
-        "objectives": ["Read the ISAC bulletin and Kestrel's own findings", "Map each behaviour to its ATT&CK technique", "Fill in the Diamond Model",
+        "objectives": ["Read the ISAC bulletin and Kestrel's own findings", "Map each behavior to its ATT&CK technique", "Fill in the Diamond Model",
                        "Decide who can see the TLP:AMBER bulletin", "Choose how Kestrel shares its indicators back", "Write the intel note"]}
 TECH = ["T1566.001 Phishing: Spearphishing Attachment", "T1566.002 Phishing: Spearphishing Link", "T1566.004 Phishing: Spearphishing Voice",
         "T1621 Multi-Factor Authentication Request Generation", "T1114.003 Email Collection: Email Forwarding Rule",
@@ -33,8 +33,8 @@ SHARE = [("soc", "Kestrel's SOC team"), ("itops", "Kestrel IT Operations (they r
          ("linkedin", "A LinkedIn post warning the industry"), ("press", "A reporter from the Houston Chronicle who called asking about it")]
 SHARE_OK = {"soc", "itops", "finance", "client"}
 TLP = ["TLP:CLEAR - anyone at all, including the public and the press", "TLP:GREEN - the wider community (ISAC members and peers), not publicly",
-       "TLP:AMBER - recipients' own organisations and clients, need-to-know", "TLP:RED - only the named recipients, in the room, nobody else"]
-FIELDS = ([F_head("1. Map each behaviour to MITRE ATT&CK")] + [F_select(bid, text, TECH) for bid, text, _t in BEHAV]
+       "TLP:AMBER - recipients' own organizations and clients, need-to-know", "TLP:RED - only the named recipients, in the room, nobody else"]
+FIELDS = ([F_head("1. Map each behavior to MITRE ATT&CK")] + [F_select(bid, text, TECH) for bid, text, _t in BEHAV]
           + [F_head("2. The Diamond Model")] + [F_select("d_" + k, k.capitalize(), D_OPTS) for k in DIAMOND]
           + [F_head("3. Sharing"),
              F_checks("share", "The ISAC's bulletin GCML-2026-114 is TLP:AMBER. Who can you share it with? (Select all that apply)", SHARE),
@@ -55,7 +55,7 @@ DOCS = [
         "4. Calls to service desks impersonating managers to obtain password resets or MFA removal.\n"
         "5. At two members, the group returned weeks later with data theft and ransomware, timed for peak operational pressure.\n\n"
         "Calcasieu Freight (Lake Charles) reported the same phishing on 30 September.\n\n"
-        "TLP:AMBER - recipients may share this with members of their own organisation and its clients, on a need-to-know basis, to protect themselves. "
+        "TLP:AMBER - recipients may share this with members of their own organization and its clients, on a need-to-know basis, to protect themselves. "
         "Not for public release."},
     {"title": "Kestrel's findings so far (case BT-001)", "kind": "table", "cols": ["When (CDT)", "What we saw"], "rows": [
         ["Fri 2 Oct 14:02", f"22 phishing e-mails from {W.PHISH_FROM}: 17 with a link to {W.HARVEST_DOMAIN}, 5 with an ISO to Finance"],
@@ -83,7 +83,7 @@ def grade(st, F):
     items = [g_eq(f"ATT&CK: {text[:60]}…", a.get(bid), tech, 5, tech) for bid, text, tech in BEHAV]
     items += [g_eq(f"Diamond Model: {k}", a.get("d_" + k), v, 5, v) for k, v in DIAMOND.items()]
     items.append(g_checks("Who can see a TLP:AMBER bulletin", a.get("share"), SHARE_OK, [s[0] for s in SHARE], 15,
-                          "AMBER: your own organisation and your clients, need-to-know. Never public - and not to the press."))
+                          "AMBER: your own organization and your clients, need-to-know. Never public - and not to the press."))
     items.append(g_eq("TLP for Kestrel's indicators", a.get("tlp_out"), TLP[1], 10, "GREEN lets the whole community pass it on, but not publicly."))
     items.append(g_keywords("Intel note", a.get("note"), [["financ", "money", "invoice", "fraud"], ["phish", "mfa", "push"], ["ransom", "data theft", "steal", "return"]], 15,
                             "Who they are (financially motivated), how they got in (phishing, MFA fatigue), what's next (data theft and ransomware, per the ISAC)."))

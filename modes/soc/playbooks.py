@@ -1,6 +1,6 @@
 """SOC Playbooks (with runbooks), severity matrix, escalation and reporting procedures.
 
-Modelled on how real SOCs write runbooks: trigger -> triage questions -> investigation steps
+Modeled on how real SOCs write runbooks: trigger -> triage questions -> investigation steps
 (with commands) -> decide (true/false positive) -> contain -> escalate -> document.
 MITRE ATT&CK IDs and Windows Event IDs are real.
 """
@@ -36,7 +36,7 @@ PROCEDURES = {
         "text": """WHEN to escalate (any one is enough):
   * Anything confirmed compromised (host, account, data)                 -> Incident Response (Sam Okoro)
   * Anything P1/P2 (see Severity matrix)                                 -> IR, copy SOC Lead (Maya Torres)
-  * You need to block/contain something you're not authorised to touch   -> IR
+  * You need to block/contain something you're not authorized to touch   -> IR
   * New indicator worth tracking (IP, domain, hash) / attribution        -> Threat Intel (Leo Park)
   * Business impact question (can we shut WEB01 down?)                   -> SOC Lead -> business owner
   * You're stuck past half the SLA                                       -> SOC Lead. Escalating early is not failure.
@@ -66,7 +66,7 @@ HOW: ticket first (it's the record), then a chat/phone ping for P1/P2. Never esc
   RECOMMENDATIONS Concrete: "Disable password auth on WEB01 SSH; add fail2ban" - not "improve security".
   MITRE ATT&CK   Technique IDs, e.g. T1110.001 Password Guessing.
 
-Rules: facts vs. assumptions are labelled. No blame language. UTC timestamps. Numbers, not adjectives
+Rules: facts vs. assumptions are labeled. No blame language. UTC timestamps. Numbers, not adjectives
 ("412 failed logins in 9 minutes", not "a lot of failed logins").""",
     },
     "spl": {
@@ -127,7 +127,7 @@ INTERVIEW TIP: be able to explain stats vs table, why you filter in the base sea
     "triage": {
         "title": "Triage: true positive or false positive?",
         "text": """TRUE POSITIVE         The alert is right and it's malicious.             -> contain / escalate
-BENIGN TRUE POSITIVE  The alert is right, but it's authorised/expected.  -> close, document, maybe tune
+BENIGN TRUE POSITIVE  The alert is right, but it's authorized/expected.  -> close, document, maybe tune
                       (the pentest team, IT's scheduled admin script, the backup job)
 FALSE POSITIVE        The rule fired on something that isn't what it looks for. -> close, request tuning
 FALSE NEGATIVE        Something malicious the rules MISSED - you find these while hunting.

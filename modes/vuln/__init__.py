@@ -1,4 +1,4 @@
-"""Vuln Management mode: run Tidemark Logistics' vulnerability management program - inventory, scan, validate, prioritise,
+"""Vuln Management mode: run Tidemark Logistics' vulnerability management program - inventory, scan, validate, prioritize,
 remediate (or mitigate + exception), verify, report.
 
 Sessions: story (missions) · free (endless, adaptive) · challenge (timed patch sprints, no hints) · practice (sandbox).
@@ -613,7 +613,7 @@ def _free_task(d):
             w["assets"][a]["backport"].discard(vid)
         W.run_scan(w, {"type": "network", "groups": ["DMZ"], "name": "Monday external scan"}, days_ago=1, record=False)
         o = story.VAL(f"The external scan flags '{VD.BY_ID[vid]['title']}' on {a}. Validate it and set the right status.", f"{a}|{vid}",
-                      ["Read the evidence: banner or installed file?", "Validate (credentialed package check).", "Real → keep it open (and prioritise). Back-ported → False positive with a note."])
+                      ["Read the evidence: banner or installed file?", "Validate (credentialed package check).", "Real → keep it open (and prioritize). Back-ported → False positive with a note."])
     elif kind == "pick":
         vid = rng.choice(["log4shell", "zerologon", "chrome", "default_creds", "tls_old"])
         cands = [p for p in POOL if p[2] == vid]
@@ -1045,7 +1045,7 @@ emergency = P1 only; patch/upgrade/config/compensating controls), Intel (CISA KE
 Tidemark's priority policy: severity points (Critical 4, High 3, Medium 2, Low 1) + KEV +2 or public exploit +1 + exposure (internet +2, internet behind
 WAF +1, internal 0, restricted -1, isolated -2) + asset criticality (4-5 +1, 1-2 -1). >=7 P1 (48 h), 5-6 P2 (14 d), 3-4 P3 (30 d), <=2 P4 (90 d).
 Teach the WHY, point to the exact tool and step, relate to CySA+ (Domain 2) and real jobs. Guide toward answers on graded tasks rather than handing them
-over unless they're clearly stuck. Stress: credentialed scans, validating before acting, risk-based prioritisation, safe OT scanning, verifying fixes by
+over unless they're clearly stuck. Stress: credentialed scans, validating before acting, risk-based prioritization, safe OT scanning, verifying fixes by
 rescan, documented time-limited exceptions. Keep it short and practical."""
 
 

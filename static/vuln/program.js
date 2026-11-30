@@ -155,7 +155,7 @@ async function detail(el, key, refresh) {
   };
   $("#fd-notes", box).oninput = debounce((ev) => vm("finding_set", { key, notes: ev.target.value }), 600);
   $("#fd-plan", box).onclick = () => go("remediation", { asset: e.asset });
-  $("#fd-ask", box).onclick = () => mentorAsk(`Explain this finding for me: what it means, whether the evidence proves it, and how you'd prioritise it: ${v.title} on ${e.asset}.`);
+  $("#fd-ask", box).onclick = () => mentorAsk(`Explain this finding for me: what it means, whether the evidence proves it, and how you'd prioritize it: ${v.title} on ${e.asset}.`);
   $("#fd-exc", box).onclick = () => exceptionForm(key, a, v, () => { refresh(); detail(el, key, refresh); });
 }
 

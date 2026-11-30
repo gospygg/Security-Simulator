@@ -1,6 +1,6 @@
-"""Act 4, beat 33 - Restore Points (Python). The backup catalogue, after the attack: pick, for each server, the newest restore point taken before
-the attackers arrived that is still usable. What's in the catalogue depends on c8_prep (an immutable copy) and d1_offline (Tuesday's tape).
-Marked on the real catalogue and a hidden one. Sets d5_ok, d5_rpo_hours (how much data RouteMaster's SQL server loses)."""
+"""Act 4, beat 33 - Restore Points (Python). The backup catalog, after the attack: pick, for each server, the newest restore point taken before
+the attackers arrived that is still usable. What's in the catalog depends on c8_prep (an immutable copy) and d1_offline (Tuesday's tape).
+Marked on the real catalog and a hidden one. Sets d5_ok, d5_rpo_hours (how much data RouteMaster's SQL server loses)."""
 import csv
 import io
 from datetime import datetime
@@ -13,11 +13,11 @@ META = {"id": "d5", "n": 33, "title": "Restore Points", "desk": "script", "where
         "brief": "Mike has exported everything the backup system still knows about: every restore point, where it lives, and whether it's usable. Restoring "
                  "from a point taken after the attackers got in would restore them too. He needs a script that picks, for each server, the newest point that's "
                  "safe to use - and says plainly which servers have none.",
-        "objectives": ["Read the task and the catalogue", "Write a Python script that picks each server's restore point", "Run it until the output is right",
+        "objectives": ["Read the task and the catalog", "Write a Python script that picks each server's restore point", "Run it until the output is right",
                        "Answer two questions about the recovery"]}
 CUTOFF = "2026-11-04T21:58:00"
 
-TASK = f"""The backup catalogue is in **catalog.csv**, with the columns `server`, `time`, `location` and `status`.
+TASK = f"""The backup catalog is in **catalog.csv**, with the columns `server`, `time`, `location` and `status`.
 
 `time` looks like `2026-11-03T05:00:00` (Houston time). `status` is `ok`, `failed` or `deleted`.
 
@@ -36,7 +36,7 @@ If two usable points for a server have the same time, take the one whose `locati
 
 Every server in the file appears in the output exactly once. Comparing the time strings directly works, because they're all in the same format - or use `datetime.fromisoformat()`.
 
-Your script is run on this catalogue, then on a hidden one in the same format."""
+Your script is run on this catalog, then on a hidden one in the same format."""
 
 STARTER = '''import csv
 
@@ -83,7 +83,7 @@ def visible(F):
     if safe:
         rows.append(("SQL01", "2026-11-04T21:00:00", "immutable", "ok"))         # SQL01 also has hourly log copies
         rows.append(("SQL01", "2026-11-04T22:00:00", "immutable", "ok"))
-    rows.append(("KST-RTE-01", "2026-11-04T01:00:00", "disk", "deleted"))        # the route optimiser: only ever backed up to disk
+    rows.append(("KST-RTE-01", "2026-11-04T01:00:00", "disk", "deleted"))        # the route optimizer: only ever backed up to disk
     rows.sort()
     return {"catalog.csv": _csv(rows)}
 
@@ -186,10 +186,10 @@ def grade(st, F):
     _r2, got2, want2, ok2 = _check(code, HIDDEN)
     a = st.get("answers") or {}
     q1 = _questions(F)[0]["options"][0]
-    items = [("Correct output on the real catalogue", 35 if ok1 else 0, 35, "Every server once: its restore point, or MISSING, then the total." if ok1
+    items = [("Correct output on the real catalog", 35 if ok1 else 0, 35, "Every server once: its restore point, or MISSING, then the total." if ok1
               else f"Expected: {', '.join(want)}. Got: {', '.join(got)[:250] or 'nothing'}."),
-             ("Correct output on the hidden catalogue", 35 if ok2 else 0, 35, "The cutoff second, a tie, failed and deleted points, a server with nothing - handled." if ok2
-              else "The hidden catalogue has a point at exactly the cutoff, a tie on time, failed and deleted points, a server with none and one after the attack. Expected: "
+             ("Correct output on the hidden catalog", 35 if ok2 else 0, 35, "The cutoff second, a tie, failed and deleted points, a server with nothing - handled." if ok2
+              else "The hidden catalog has a point at exactly the cutoff, a tie on time, failed and deleted points, a server with none and one after the attack. Expected: "
                    + ", ".join(want2)),
              g_eq("The RPO", a.get("q1"), q1, 15, f"SQL01's safe point is {rpo_hours(F)} hours before the attack."),
              g_eq("Reading the PowerShell", a.get("q2"), Q2[0], 15, "A hash proves the restore file is the one that was backed up - not altered, not corrupted.")]

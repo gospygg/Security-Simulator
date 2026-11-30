@@ -1,5 +1,6 @@
 // Vuln Management mode - frame, navigation, home hub, drawer (tasks / mentor / notes). Owns nothing outside #root.
 import { $, $$, esc, toast, modal, closeModal, confirmBox, mentorPanel, notesPanel, missionBack, doneMission } from "/static/core.js";
+import { toolStrip } from "/static/tools.js";
 import { S, vm, refreshSession, stars, mmss } from "./ctx.js";
 import * as tasks from "./tasks.js";
 import * as P from "./program.js";
@@ -58,6 +59,8 @@ export async function go(page, arg = null) {
   el.innerHTML = `<div class="loading">Loading…</div>`;
   try { await PAGES[page](el, arg); }
   catch (e) { console.error(e); el.innerHTML = `<div class="pad"><h2>Something went wrong</h2><p class="bad">${esc(e.message)}</p></div>`; }
+  const VMP = new Set(["assets", "findings", "remediation", "intel", "reports"]);
+  toolStrip(el, VMP.has(page) ? "vmplatform" : page === "scanner" ? "nessus" : null, VMP.has(page) ? page : null);
   const LEARN_PAGES = new Set(["library", "guides", "vulndb", "drills"]);
   if (!LEARN_PAGES.has(page) && page !== "home") S.lastWork = page;
   const _s = S.sess?.session;
@@ -171,7 +174,7 @@ async function drawHome(el) {
   const s = h.session;
   const nextLim = h.rank.next;
   el.innerHTML = `<div class="pad vm-home">
-    <div class="vh-head"><div><h1>🩹 Vulnerability Management</h1><div class="muted">Tidemark Logistics - freight and port logistics. Inventory, scan, validate, prioritise by risk, fix (or mitigate and document), verify, report.</div></div>
+    <div class="vh-head"><div><h1>🩹 Vulnerability Management</h1><div class="muted">Tidemark Logistics - freight and port logistics. Inventory, scan, validate, prioritize by risk, fix (or mitigate and document), verify, report.</div></div>
       <div class="vh-rank"><b>${esc(h.rank.name)}</b><div class="muted">${h.xp} XP${nextLim ? ` · next rank at ${nextLim}` : ""}</div>
         <span class="bar"><i style="width:${nextLim ? Math.min(100, Math.round(100 * h.xp / nextLim)) : 100}%"></i></span></div></div>
     ${s ? `<div class="vh-resume"><span>▶ In progress: <b>${esc(s.title)}</b></span><button class="primary" id="vh-resume">Continue</button></div>` : ""}
@@ -195,7 +198,7 @@ async function drawHome(el) {
           }).join("")}</div></div>
         <div class="vh-card sand"><h2>🧰 Practice sandbox</h2><p class="muted">The whole network with a random set of problems (and a shadow-IT box). Every tool, nothing graded.</p>
           <button id="vh-sand">${s?.kind === "practice" ? "Continue" : "Open the sandbox"}</button></div>
-        <div class="vh-card lrn"><h2>🎓 Learn</h2><p class="muted">The VM lifecycle, scan types, CVSS, KEV/EPSS, prioritisation, remediation, exceptions, OT, reporting - plus a CVSS calculator.</p>
+        <div class="vh-card lrn"><h2>🎓 Learn</h2><p class="muted">The VM lifecycle, scan types, CVSS, KEV/EPSS, prioritization, remediation, exceptions, OT, reporting - plus a CVSS calculator.</p>
           <div class="row wrap"><button id="vh-lib">Library</button><button id="vh-drills">Drills & calculator</button><button id="vh-ref">Vuln reference</button></div></div>
       </div></div></div>`;
   $("#vh-resume", el)?.addEventListener("click", () => go("tasks"));

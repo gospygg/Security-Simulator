@@ -1,6 +1,6 @@
 # Vuln Management {#vuln}
 
-In Vuln Management you run the vulnerability management program for **Tidemark Logistics**, a freight and port logistics company. The job is the whole lifecycle: know what you have, scan it, validate what the scanner says, prioritise by real risk, fix it (or mitigate it and document why you can't), verify the fix, and report the numbers to leadership.
+In Vuln Management you run the vulnerability management program for **Tidemark Logistics**, a freight and port logistics company. The job is the whole lifecycle: know what you have, scan it, validate what the scanner says, prioritize by real risk, fix it (or mitigate it and document why you can't), verify the fix, and report the numbers to leadership.
 
 | Part | What it is | Pressure |
 |---|---|---|
@@ -74,7 +74,7 @@ Tasks and the Program pages need something running; Learn works any time. The nu
 | 1 | Know what you have | Asset inventory, discovery, and the device nobody owns |
 | 2 | Your first scan | Scan the internet-facing DMZ, read a finding properly, fix your first critical |
 | 3 | Credentials matter | Network vs. credentialed scans, false positives from back-ported patches, and the dangerous false negative |
-| 4 | Prioritise like a pro | CVSS by hand, CISA KEV, exposure and asset criticality |
+| 4 | Prioritize like a pro | CVSS by hand, CISA KEV, exposure and asset criticality |
 | 5 | Fix it right | Patches, configuration changes, change management - and verifying the fix worked |
 | 6 | When you can't patch | Legacy and vendor-locked systems, OT safety, compensating controls, risk exceptions |
 | 7 | Fire drills | Log4Shell, MOVEit, ProxyLogon: find every affected asset, contain, patch, verify - fast |
@@ -191,7 +191,7 @@ Filter by text (asset, CVE, title), range, severity, and Open / All / Closed. Cl
 
 **Fix options** lists what fixes it and what compensating controls reduce its risk. **🛠️ Plan a change** opens Remediation for that asset; **📝 Request risk exception** files an [exception](#vuln-exceptions).
 
-### Tidemark's prioritisation policy {#vuln-policy}
+### Tidemark's prioritization policy {#vuln-policy}
 
 Priority comes from **risk points**, not severity alone:
 
@@ -320,17 +320,17 @@ Each finding is worth risk points by its priority: **P1 = 8, P2 = 4, P3 = 2, P4 
 
 ## Practice sandbox {#vuln-sandbox}
 
-**🧰 Open the sandbox** gives you Tidemark's network with six random problems and an unknown host hidden somewhere - shadow IT that nobody put in the inventory. Every tool works and nothing is graded. A good way to practise the whole lifecycle:
+**🧰 Open the sandbox** gives you Tidemark's network with six random problems and an unknown host hidden somewhere - shadow IT that nobody put in the inventory. Every tool works and nothing is graded. A good way to practice the whole lifecycle:
 
 1. A discovery scan of all ranges - spot the host that isn't in the inventory.
 2. A credentialed scan (exclude the PLC, or use safe checks).
-3. In Findings: validate, and prioritise with the policy.
+3. In Findings: validate, and prioritize with the policy.
 4. In Remediation: changes, compensating controls, exceptions.
 5. Rescan to verify, and watch the numbers move in Reports.
 
 ## Library {#vuln-library}
 
-**Learn ▸ Library** has 14 lessons in five groups: **Start here** (the VM lifecycle; asset inventory and attack surface), **Scanning** (scan types; CVE, CVSS, CWE and CPE - reading a finding; false positives, false negatives and validation), **Prioritisation** (CVSS v3.1 explained; KEV, EPSS and SSVC; Tidemark's risk-based policy), **Remediation** (remediation options; patch and change management; risk exceptions; inhibitors to remediation; OT/ICS and fragile devices) and **Reporting** (VM metrics and reporting). **🧑‍🏫 Quiz me on this** asks Rafael to check your understanding.
+**Learn ▸ Library** has 14 lessons in five groups: **Start here** (the VM lifecycle; asset inventory and attack surface), **Scanning** (scan types; CVE, CVSS, CWE and CPE - reading a finding; false positives, false negatives and validation), **Prioritization** (CVSS v3.1 explained; KEV, EPSS and SSVC; Tidemark's risk-based policy), **Remediation** (remediation options; patch and change management; risk exceptions; inhibitors to remediation; OT/ICS and fragile devices) and **Reporting** (VM metrics and reporting). **🧑‍🏫 Quiz me on this** asks Rafael to check your understanding.
 
 ## Mission guides {#vuln-guides}
 

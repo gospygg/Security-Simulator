@@ -94,7 +94,7 @@ Regex tips for validators:
 - Be specific: `\\d{5}` not `\\d+`. Escape literal dots: `\\.`.
 - Avoid nested quantifiers like `(a+)+` - they can hang the server (ReDoS).
 
-Validation is not a replacement for output encoding or parameterised queries - free text (comments, names like O'Brien) still needs those.""")
+Validation is not a replacement for output encoding or parameterized queries - free text (comments, names like O'Brien) still needs those.""")
 
 A("sqli", "Injection", "SQL injection", "Still one of the most damaging bugs: full database read, login bypass, sometimes server takeover.", """
 **Cause:** building SQL by joining strings with user input:
@@ -112,7 +112,7 @@ Input `admin'--` turns it into `... username = 'admin'--' AND password = ...` - 
 
 **Finding it:** add `'` and watch for errors or changed results; compare `AND 1=1` vs `AND 1=2`.
 
-**The fix:** parameterised queries (prepared statements) - the database receives code and data separately:
+**The fix:** parameterized queries (prepared statements) - the database receives code and data separately:
 ```python
 db.execute("SELECT * FROM users WHERE username = ? AND password = ?", (u, p))
 ```
@@ -134,9 +134,9 @@ A("xss", "Injection", "Cross-site scripting (XSS)", "XSS runs the attacker's Jav
 
 A("access", "Access control", "Broken access control: IDOR, admin pages, files, redirects", "#1 on the OWASP Top 10. The server must check *every* request is allowed.", """
 - **IDOR** (Insecure Direct Object Reference) - `/account?id=2`: change the id, see someone else's data. Fix: check the object belongs to the logged-in user. Random ids only *hide* the bug.
-- **Client-side authorisation** - `role=user` cookie, hidden admin buttons, `isAdmin` in local storage. Anything the client holds can be changed. Fix: decide on the server from the session.
-- **Forced browsing** - protecting `/admin` but not `/admin/export`. Fix: every endpoint enforces authorisation (deny by default).
-- **Path traversal** - `/download?file=../../etc/passwd`. Fix: don't take paths from users (use an id → file lookup); if you must, canonicalise (realpath) and check the result is still inside the folder. Removing `../` once is bypassed by `....//`.
+- **Client-side authorization** - `role=user` cookie, hidden admin buttons, `isAdmin` in local storage. Anything the client holds can be changed. Fix: decide on the server from the session.
+- **Forced browsing** - protecting `/admin` but not `/admin/export`. Fix: every endpoint enforces authorization (deny by default).
+- **Path traversal** - `/download?file=../../etc/passwd`. Fix: don't take paths from users (use an id → file lookup); if you must, canonicalize (realpath) and check the result is still inside the folder. Removing `../` once is bypassed by `....//`.
 - **Open redirect** - `/goto?url=https://evil.example` lends your domain to phishers. Fix: allowlist destinations or only allow relative paths (`/` but not `//`).""")
 
 A("sessions", "Sessions & auth", "Sessions, cookies and JWTs", "Whoever holds the session token IS the user. Protect it accordingly.", """
@@ -156,7 +156,7 @@ Fix: pin the algorithm on the server, long random secrets (or asymmetric keys), 
 
 A("auth", "Sessions & auth", "Authentication: brute force and lockouts", "Weak passwords + unlimited guesses = account takeover.", """
 - **Brute force / credential stuffing** - try many passwords (or leaked username:password pairs). Without limits it's only a matter of time.
-- **Defences:** MFA (the big one), rate limiting, progressive delays, lockout (careful - attackers can lock users out on purpose), breached-password checks, monitoring.
+- **Defenses:** MFA (the big one), rate limiting, progressive delays, lockout (careful - attackers can lock users out on purpose), breached-password checks, monitoring.
 - **Rate limits must key on something the attacker can't change.** `X-Forwarded-For` is set by the client unless your own proxy overwrites it - trusting it lets attackers appear as a new IP on every request.
 - Don't reveal which part was wrong ('unknown user' vs 'wrong password') - that lets attackers enumerate usernames.""")
 
@@ -197,12 +197,12 @@ A("misconfig", "Server-side", "Misconfiguration and information leaks", "Easy to
 A("sast", "Testing", "SAST: secure code review", "Finding bugs in source code before they ship - by hand and with tools.", """
 **Method (follow the data):**
 1. Find the **sources** - where user input enters (request params, headers, cookies, files, JSON).
-2. Find the **sinks** - dangerous functions: SQL execution, shell commands, file paths, HTML output, redirects, deserialisers, outbound HTTP, XML parsers.
-3. Does input reach a sink **without** the right control (parameterisation, encoding, allowlist, ownership check)?
+2. Find the **sinks** - dangerous functions: SQL execution, shell commands, file paths, HTML output, redirects, deserializers, outbound HTTP, XML parsers.
+3. Does input reach a sink **without** the right control (parameterization, encoding, allowlist, ownership check)?
 
-**SAST tools** (Semgrep, SonarQube, CodeQL, Bandit...) automate pattern matching. They're fast but produce **false positives** (safe code that looks risky - a parameterised query, encoded output) and **false negatives** (logic bugs like missing ownership checks). Triage means confirming each finding with the code, marking FPs with a reason, and tuning rules.
+**SAST tools** (Semgrep, SonarQube, CodeQL, Bandit...) automate pattern matching. They're fast but produce **false positives** (safe code that looks risky - a parameterized query, encoded output) and **false negatives** (logic bugs like missing ownership checks). Triage means confirming each finding with the code, marking FPs with a reason, and tuning rules.
 
-Common review findings: string-built SQL, unencoded output, shell calls, path joins, hard-coded secrets, MD5/SHA1 for passwords, pickle/Java deserialisation, client-side role checks, secrets in logs.""")
+Common review findings: string-built SQL, unencoded output, shell calls, path joins, hard-coded secrets, MD5/SHA1 for passwords, pickle/Java deserialization, client-side role checks, secrets in logs.""")
 
 A("dast", "Testing", "DAST: scanning a running app", "Black-box testing at scale - and why you still verify by hand.", """
 DAST tools (OWASP ZAP, Burp Scanner, Nikto...) crawl the running app and send attack payloads, then judge the responses.
@@ -228,7 +228,7 @@ LABS = {
              "low": ["Login: username admin'-- and any password.", "Search: x' UNION SELECT username, password FROM users--", "API: /api/products?id=1 OR 1=1"],
              "medium": ["The filter removes '--' and ' or ' (with spaces); search removes 'UNION' (uppercase).", "Login: username admin'/*  password */OR'1'='1",
                         "Search: x' union SELECT username, password FROM users--  (lowercase union)"],
-             "high": "Parameterised queries everywhere (db.execute(sql, params)). Quotes are just characters in the data now.",
+             "high": "Parameterized queries everywhere (db.execute(sql, params)). Quotes are just characters in the data now.",
              "secure": 'db.execute("SELECT * FROM users WHERE username = ? AND password = ?", (u, pw))'},
     "xss": {"where": "/search?q= (reflected), /support (stored)",
             "low": ["Search for <script>alert(1)</script>", "Sign in and post <script>alert('x')</script> on Support."],

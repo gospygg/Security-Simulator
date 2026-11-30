@@ -1,5 +1,6 @@
 // Help Desk mode - frame, navigation, home hub, drawer (mission / mentor / notes / KB). Owns nothing outside #root.
 import { $, $$, esc, md, toast, modal, closeModal, confirmBox, mentorPanel, notesPanel, missionBack, doneMission } from "/static/core.js";
+import { toolStrip } from "/static/tools.js";
 import { S, hd, refreshSession, stars, mmss, nav } from "./ctx.js";
 import * as tickets from "./tickets.js";
 import * as dir from "./directory.js";
@@ -60,6 +61,7 @@ export async function go(page, arg = null) {
   el.innerHTML = `<div class="loading">Loading…</div>`;
   try { await PAGES[page](el, arg); }
   catch (e) { console.error(e); el.innerHTML = `<div class="pad"><h2>Something went wrong</h2><p class="bad">${esc(e.message)}</p></div>`; }
+  if (page !== "remote" && page !== "admin") toolStrip(el, { tickets: "itsm", directory: "aduc", m365: "m365" }[page] || null);   // Remote & Admin name their own tab
   const LEARN_PAGES = new Set(["library", "guides", "kb", "drills", "commands"]);
   if (!LEARN_PAGES.has(page) && page !== "home") S.lastWork = page;
   const _s = S.sess?.session;

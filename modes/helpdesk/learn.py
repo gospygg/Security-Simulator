@@ -12,7 +12,7 @@ def A(aid, cat, title, why, body):
 A("start", "Start here", "What a service desk does", "Help desk is the most common first job in IT and security - and the front door attackers knock on.", """
 A **service desk** (help desk) is the single point of contact between staff and IT. At Harbor Point Health you'll:
 - **Fix** common problems directly: passwords, lockouts, printers, Outlook, network basics, software.
-- **Fulfil requests**: access, software, new hires, shared mailboxes.
+- **Fulfill requests**: access, software, new hires, shared mailboxes.
 - **Escalate** what's beyond your level - with notes good enough that nobody has to call the user again.
 - **Protect** the company: every account change is a chance for an attacker to trick you.
 
@@ -23,7 +23,7 @@ A **service desk** (help desk) is the single point of contact between staff and 
 **Your tools in this mode**
 - 🎫 **Tickets** - the queue, the ticket, the caller conversation and the resolution form.
 - 👥 **Directory** - users, groups, computers, BitLocker keys (Active Directory).
-- ☁️ **Microsoft 365** - licences, MFA, sign-in logs, sessions, mailboxes.
+- ☁️ **Microsoft 365** - licenses, MFA, sign-in logs, sessions, mailboxes.
 - 🖥️ **Remote Support** - take over the user's PC: command prompt, services, Task Manager, printers, storage, apps, network, Event Viewer, browser, security.
 - 🏢 **Admin** - devices, security (EDR), and L2 consoles (DNS, DHCP, servers).
 - 📘 **Knowledge Base** - the company's procedures. Search it from any ticket.
@@ -33,7 +33,7 @@ A **service desk** (help desk) is the single point of contact between staff and 
 A("itil", "Start here", "Tickets: incidents, requests, priority (ITIL basics)", "Every company uses some version of this. Interviewers ask about it constantly.", """
 **ITIL** is the common framework for IT service management. The words you'll use daily:
 - **Incident** - something that worked is broken or degraded. *"Outlook is frozen."* Goal: restore service fast.
-- **Service request** - something new is wanted, nothing is broken. *"I need access to the billing drive."* Goal: fulfil it correctly (with approval).
+- **Service request** - something new is wanted, nothing is broken. *"I need access to the billing drive."* Goal: fulfill it correctly (with approval).
 - **Problem** - the underlying cause of one or more incidents. *"The print server keeps crashing because of a bad driver."* Goal: stop it happening again.
 - **Change** - a planned modification (a server migration). Badly done changes cause incidents - "what changed?" is the best question there is.
 
@@ -133,17 +133,17 @@ A("access", "Accounts & access", "Access requests and least privilege", "Who can
 
 **Why group changes 'don't work' right away:** Windows reads your group memberships into a **logon token** when you sign in. Until a fresh sign-in (or `klist purge`), the PC uses the old list.""")
 
-A("offboarding", "Accounts & access", "Onboarding and offboarding", "Accounts of people who left are a favourite way in for attackers.", """
-**Onboarding:** HR creates the account (disabled). On day one: enable → role template groups → licence → temporary password (must change) → confirm they can sign in.
+A("offboarding", "Accounts & access", "Onboarding and offboarding", "Accounts of people who left are a favorite way in for attackers.", """
+**Onboarding:** HR creates the account (disabled). On day one: enable → role template groups → license → temporary password (must change) → confirm they can sign in.
 
 **Offboarding (KB0049):** disable → reset password → **revoke sessions** (otherwise phones stay signed in) → remove VPN → convert the mailbox to shared for the manager → retire company phones. Don't delete - retention rules.
 **Involuntary terminations** happen while the person is in the HR meeting - access must be gone before they leave the room.""")
 
-A("m365", "Accounts & access", "Microsoft 365: licences, sessions, mailboxes", "Most companies' email, Teams and identity live here.", """
-- **Licences** - Office stops editing ('Unlicensed Product') without one. E3 for office workers, F3 for frontline staff.
+A("m365", "Accounts & access", "Microsoft 365: licenses, sessions, mailboxes", "Most companies' email, Teams and identity live here.", """
+- **Licenses** - Office stops editing ('Unlicensed Product') without one. E3 for office workers, F3 for frontline staff.
 - **Sign-in logs** - every sign-in: time, app, IP, location, client, MFA result. Unfamiliar location + odd client (Linux/Python) right after a phish = attacker.
 - **Revoke sessions** - kills refresh tokens everywhere. Needed after a compromise or termination; a password reset alone doesn't kick out an existing session.
-- **Shared mailboxes** - no licence, accessed by groups (Full Access + Send As). Automapping adds them to Outlook within an hour.
+- **Shared mailboxes** - no license, accessed by groups (Full Access + Send As). Automapping adds them to Outlook within an hour.
 - **Inbox rules** - users make them; attackers love them (forward + delete = hide replies). Odd names like '..' are a red flag.""")
 
 A("remote", "Endpoints", "Remote Support etiquette and tools", "You're working on someone's computer while they watch.", """
@@ -155,7 +155,7 @@ A("remote", "Endpoints", "Remote Support etiquette and tools", "You're working o
 
 A("software", "Endpoints", "Software: installs, requests and why 'free' is dangerous", "Software requests are daily work - and the easiest way malware gets in.", """
 - **Software Center** - the company catalog: approved, licensed, safe. Install from there (users can self-serve).
-- **Not in the catalog:** don't install it. Find the actual need; usually an approved app already does it. Otherwise a software request (security review, licence, approval).
+- **Not in the catalog:** don't install it. Find the actual need; usually an approved app already does it. Otherwise a software request (security review, license, approval).
 - **'Free' utilities** from search results often bundle adware/browser hijackers.
 - Never uninstall or disable security software (the EDR agent) - it's tamper-protected and doing so is a serious policy breach.""")
 
@@ -206,7 +206,7 @@ A("dhcp", "Network", "DHCP and APIPA", "Why PCs get 169.254 addresses.", """
 - Devices needing a fixed IP get a **reservation** - never a hand-typed static IP on a client (conflicts).""")
 
 A("gpo", "Level 2", "Group Policy, OUs and logon tokens", "How Windows settings, drives and printers get to thousands of PCs.", """
-- **Active Directory** organises users and computers into **OUs** (organizational units).
+- **Active Directory** organizes users and computers into **OUs** (organizational units).
 - **Group Policy Objects (GPOs)** are linked to OUs and apply to everything inside them: drive maps, printers, security settings.
 - A computer in the wrong OU gets the wrong policies (e.g. new builds left in **Staging**).
 - `gpresult /r` shows the computer's OU and the GPOs that applied. `gpupdate /force` re-applies now.
@@ -231,7 +231,7 @@ A("escalation", "Level 2", "Escalation done right", "Escalating isn't failing - 
 **Security incidents** (phishing with credentials entered, ransomware, impersonation calls, compromised mailboxes, stolen devices) always go to **Security Operations** - after you've done the first-response steps you're allowed to do.""")
 
 A("social", "Security", "Social engineering and vishing", "Attackers call the help desk because it works.", """
-**Vishing** = voice phishing. Typical script: "I'm the CFO, I'm travelling, I'm locked out, the deal closes in an hour, reset my password and text it to my personal phone."
+**Vishing** = voice phishing. Typical script: "I'm the CFO, I'm traveling, I'm locked out, the deal closes in an hour, reset my password and text it to my personal phone."
 **Red flags:** urgency · authority · flattery or anger · requests to skip process · personal phone numbers/emails · "don't tell anyone".
 **Your response:** polite, calm, immovable. Follow verification; callback to the number on file exposes it instantly. Document everything and escalate to Security - the real person is a target.
 Other tricks: pretending to be IT calling a user ("I need your MFA code"), 'new employee' with no ID, a 'vendor' asking for remote access.""")
@@ -290,7 +290,7 @@ COMMANDS = [
     ("Get-Service · Restart-Service <name>", "PowerShell service control", "Same, PowerShell style"),
     ("Get-Printer · Get-PrintJob", "Printers and their queues", "Printing problems"),
     ("systeminfo", "OS, boot time, domain, logon server", "Uptime, which DC"),
-    ("sfc /scannow", "Check Windows system files", "Odd Windows behaviour"),
+    ("sfc /scannow", "Check Windows system files", "Odd Windows behavior"),
     ("chkdsk", "Check the disk (read-only without /f)", "Disk errors - careful on failing drives"),
     ("shutdown /r /t 0", "Restart now", "Pending updates, leaks"),
 ]

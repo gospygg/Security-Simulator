@@ -116,12 +116,12 @@ async function drawHome(el) {
   const objs = Object.keys(h.objectives);
   el.innerHTML = `<div class="pad ep-home">
     <div class="hero"><div><h1>📝 CySA+ readiness</h1><p class="muted">Each tile is one exam objective. Its score blends your last answers on that objective's questions with your latest PBQ results.
-      Grey = not practised yet. Aim for green across the board before booking the exam.</p></div>
+      Gray = not practiced yet. Aim for green across the board before booking the exam.</p></div>
       <div class="hero-btns"><button class="primary" id="eh-mock">⏱ Mock exam</button><button id="eh-prac">🎯 Practice set</button>
       <button id="eh-weak">🔁 Weak spots <span class="ep-pill">${h.weak}</span></button></div></div>
     ${[1, 2, 3, 4].map((dn) => `<div class="label">${dn}.0 ${esc(h.domains[dn].name)} · ${h.domains[dn].weight}% of the exam</div>
       <div class="ep-ready">${objs.filter((o) => o[0] === String(dn)).map((o) => { const r = h.readiness[o]; const c = h.counts[o] || {};
-        return `<button class="rt t-${tone(r.score)}" data-obj="${o}" title="Practise objective ${o}"><span class="ro">${o}</span><span class="rn">${esc(h.objectives[o])}</span>
+        return `<button class="rt t-${tone(r.score)}" data-obj="${o}" title="Practice objective ${o}"><span class="ro">${o}</span><span class="rn">${esc(h.objectives[o])}</span>
         <span class="rs">${r.score == null ? "—" : r.score + "%"}</span><span class="rd muted small">${r.mcq != null ? `MCQ ${r.mcq}%` : ""}${r.mcq != null && r.pbq != null ? " · " : ""}${r.pbq != null ? `PBQ ${r.pbq}%` : ""}
         ${r.mcq == null && r.pbq == null ? `${(c.exam || 0) + (c.lesson || 0) + (c.game || 0)} questions available` : ""}</span></button>`; }).join("")}</div>`).join("")}
     <div class="ep-grid">

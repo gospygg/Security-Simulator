@@ -9,7 +9,7 @@ from . import soc
 
 META = {"id": "d2", "n": 30, "title": "Landfall", "desk": "soc", "where": "SOC - ransomware", "clock": "Thu 5 Nov · 01:30 CST",
         "from": "Nadia Brennan, Security Operations Manager", "role": "On-call SOC analyst (working from Dallas)",
-        "brief": f"{W.STORM} came ashore at 23:10. Houston has lost power in places; Kestrel's data centre is on generator. At 00:52 EDR started "
+        "brief": f"{W.STORM} came ashore at 23:10. Houston has lost power in places; Kestrel's data center is on generator. At 00:52 EDR started "
                  "screaming: files being renamed on servers, shadow copies deleted. Nadia is on the phone from her car. Find out what's happening, how "
                  "they got in, how far it's gone - and stop it spreading.",
         "objectives": ["Find how they got in", "Find what's being encrypted, and since when", "Find out what happened to the backups",
@@ -128,7 +128,7 @@ ACTIONS = [
     ("block", f"Block {W.CONTRACTOR_IP} and drop all VPN sessions from it", "The attackers' link in is cut."),
     ("backup", "Disconnect BKP01 and the backup storage from the network", "Whatever backups are left can't be reached."),
     ("irp", "Activate the incident response plan: call Ironbark and Dana, and log it", "The IR retainer and the CISO are on the bridge by 02:00."),
-    ("poweroff", "Power off every server in the data centre now", "Everything stops - including memory, and anything not yet encrypted that was fine."),
+    ("poweroff", "Power off every server in the data center now", "Everything stops - including memory, and anything not yet encrypted that was fine."),
     ("reimage", "Start reimaging the encrypted servers immediately", "Evidence on them is overwritten before anyone looks."),
     ("contact", "E-mail the address in the ransom note to ask what they want", "The attackers now know someone is awake - and who."),
 ]
@@ -154,8 +154,8 @@ KEYS = {f["id"] for f in REPORT}
 
 def view(st, F, d):
     a = {"id": "IR-2026-011", "title": f"Mass file renames ({W.EXT}) and shadow copy deletion on several hosts", "severity": "Critical", "time": W.cst(W.THU4, "00:52"),
-         "rule": "EDR: ransomware behaviour", "user": "-",
-         "detail": "Starting 00:52 CST, hosts are renaming thousands of files and deleting shadow copies. Kestrel's data centre is on generator power."}
+         "rule": "EDR: ransomware behavior", "user": "-",
+         "detail": "Starting 00:52 CST, hosts are renaming thousands of files and deleting shadow copies. Kestrel's data center is on generator power."}
     idx = "index=edr (processes, file activity) · index=backup (VaultKeeper audit) · index=vpn · index=sgweb · index=wineventlog"
     return soc.desk(st, a, [["Now", "Thu 5 Nov 01:30 CST - Hurricane Odette made landfall at 23:10"], ["Window", "Last 24 hours"], ["Log sources", idx]],
                     {"title": "From the ISAC (GCML-2026-152)", "text": "TideLock, in the order it usually happens:", "rows": [

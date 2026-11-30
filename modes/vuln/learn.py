@@ -16,7 +16,7 @@ Vulnerability management (VM) is a **continuous cycle**, not a scan:
 1. **Identify assets** - know what exists, who owns it, how critical it is, where it's exposed.
 2. **Scan / assess** - find vulnerabilities (network, credentialed, agent, web scans).
 3. **Validate** - weed out false positives; confirm what's real.
-4. **Prioritise** - by RISK, not just severity: exploitation (KEV/EPSS), exposure, business criticality.
+4. **Prioritize** - by RISK, not just severity: exploitation (KEV/EPSS), exposure, business criticality.
 5. **Remediate** - patch, reconfigure, upgrade... or mitigate with compensating controls and document an exception.
 6. **Verify** - rescan with a scan that can actually see the fix.
 7. **Report** - metrics that show whether risk is going down.
@@ -27,7 +27,7 @@ Then back to 1 - new assets, new CVEs every day (~100+ a day are published).
 
 > CySA+ CS0-004 Domain 2 (Vulnerability Management) is about a third of the exam - this mode covers it end to end.""")
 
-A("assets", "Start here", "Asset inventory and attack surface", "You can't protect - or scan, or prioritise - what you don't know about.", """
+A("assets", "Start here", "Asset inventory and attack surface", "You can't protect - or scan, or prioritize - what you don't know about.", """
 An **asset inventory** records every system with: owner, business **criticality** (how much the business depends on it), **exposure** (internet-facing / internal / isolated), OS and software, location.
 - **Criticality** here: 1 (nice to have) - 5 (the business stops without it).
 - **Exposure**: internet-facing assets are attacked constantly; internal ones need an attacker inside first; isolated ones are hardest to reach.
@@ -59,7 +59,7 @@ A("cve_cvss", "Scanning", "CVE, CVSS, CWE, CPE - reading a finding", "Every find
 
 Severity bands (CVSS v3): 0.1-3.9 **Low** · 4.0-6.9 **Medium** · 7.0-8.9 **High** · 9.0-10.0 **Critical** · 0 = Info.""")
 
-A("cvss", "Prioritisation", "CVSS v3.1 explained", "CySA+ expects you to read a vector and know what each part means.", """
+A("cvss", "Prioritization", "CVSS v3.1 explained", "CySA+ expects you to read a vector and know what each part means.", """
 **Base metrics** (the vector):
 - **AV** Attack Vector - N network (remote) · A adjacent (same LAN/Bluetooth) · L local (needs a session on the box) · P physical.
 - **AC** Attack Complexity - L low (reliable) · H high (needs special conditions, races, timing).
@@ -74,7 +74,7 @@ The worst combination: AV:N/AC:L/PR:N/UI:N - remote, easy, no login, no user. Ad
 
 CVSS 4.0 (2023) adds attack requirements and splits impact into the vulnerable vs subsequent systems - same idea, finer grain. Use the CVSS calculator drill in Learn ▸ Drills.""")
 
-A("exploitation", "Prioritisation", "Exploitation: KEV, EPSS, SSVC", "Severity says how bad. These say how LIKELY - which matters more.", """
+A("exploitation", "Prioritization", "Exploitation: KEV, EPSS, SSVC", "Severity says how bad. These say how LIKELY - which matters more.", """
 - **CISA KEV** (Known Exploited Vulnerabilities) - CVEs with reliable evidence of exploitation in the wild. US federal agencies must fix them by a due date (BOD 22-01). For everyone: KEV = top of the list.
 - **EPSS** (Exploit Prediction Scoring System, by FIRST) - probability (0-1) that a CVE will be exploited in the next 30 days. Only a few % of CVEs are ever exploited; EPSS helps find them early.
 - **SSVC** (Stakeholder-Specific Vulnerability Categorization, CISA) - a decision tree: exploitation status → exposure → automatable → mission/well-being impact → Track / Track* / Attend / Act.
@@ -82,7 +82,7 @@ A("exploitation", "Prioritisation", "Exploitation: KEV, EPSS, SSVC", "Severity s
 
 Rule of thumb: **exploited (KEV) + reachable (internet) + important (criticality)** = act now.""")
 
-A("prioritization", "Prioritisation", "Risk-based prioritisation (Tidemark policy)", "The policy every triage task in this mode is graded on - and close to how real programs work.", """
+A("prioritization", "Prioritization", "Risk-based prioritization (Tidemark policy)", "The policy every triage task in this mode is graded on - and close to how real programs work.", """
 **Risk = likelihood × impact.** Tidemark turns that into points:
 
 | Factor | Points |
@@ -139,7 +139,7 @@ A **risk exception** documents a decision to leave a vulnerability unfixed for n
 
 Exceptions that auto-renew forever become invisible permanent risk. Review them quarterly.""")
 
-A("inhibitors", "Remediation", "Inhibitors to remediation", "A CySA+ favourite: why real organisations don't 'just patch'.", """
+A("inhibitors", "Remediation", "Inhibitors to remediation", "A CySA+ favorite: why real organizations don't 'just patch'.", """
 - **Legacy systems** - out of support, no patches exist (Windows 7/2008/2012).
 - **Proprietary / vendor-locked systems** - the vendor certifies one build; patching voids support (medical devices, scale systems, ICS).
 - **Business process interruption** - downtime during critical periods (month-end close, peak season).
@@ -173,7 +173,7 @@ BY_ID = {a["id"]: a for a in ARTICLES}
 # ------------------------------------------------------------------ threat intel advisories
 ADVISORIES = {
     "log4shell": ("Apache Log4j 'Log4Shell' mass exploitation", "Attackers are spraying ${jndi:ldap://...} strings at every internet-facing service. Any Java application using log4j-core 2.0-beta9 to 2.17.0 is at risk - including inside third-party products.",
-                  "Find every log4j-core < 2.17.1 (inventory + credentialed scans). Upgrade; WAF rules as a stop-gap. Prioritise internet-facing."),
+                  "Find every log4j-core < 2.17.1 (inventory + credentialed scans). Upgrade; WAF rules as a stop-gap. Prioritize internet-facing."),
     "fortios_vpn": ("Fortinet SSL-VPN credential dump published", "A list of ~87,000 FortiGate SSL-VPN credentials harvested via CVE-2018-13379 has been posted on a criminal forum.",
                     "Upgrade FortiOS; reset ALL VPN users' passwords; enforce MFA."),
     "moveit": ("MOVEit Transfer zero-day exploited by Cl0p", "Mass exploitation of MOVEit Transfer (CVE-2023-34362) to steal stored files. Web shell 'human2.aspx' observed.",

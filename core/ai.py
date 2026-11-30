@@ -186,7 +186,7 @@ def ensure_running(wait=20.0, log=print):
         return False
     # Start the server itself (ollama.exe serve), not the tray app. The tray app opens a PowerShell window and starts the server in a way
     # whose helpers (GPU checks, llama-server model runners) each pop up a console window. Started here with a hidden console, every helper
-    # inherits that hidden console, so nothing shows. A tray app path saved in settings ('ollama_path') is still honoured.
+    # inherits that hidden console, so nothing shows. A tray app path saved in settings ('ollama_path') is still honored.
     servers = [e for e in exes if not e.lower().endswith("ollama app.exe")]
     exe = exes[0] if (exes[0].lower().endswith("ollama app.exe") and _forced_path()) or not servers else servers[0]
     log("Starting Ollama...")

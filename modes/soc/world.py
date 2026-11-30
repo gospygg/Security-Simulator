@@ -13,7 +13,7 @@ ORG = "Kestrel Logistics"
 DOMAIN = "kestrellogistics.example"
 AD_DOMAIN = "KESTREL"
 OFFICE_IP = "192.0.2.10"        # HQ internet egress (Houston)
-VPN_IP = "192.0.2.50"           # VPN concentrator egress (Dallas data centre)
+VPN_IP = "192.0.2.50"           # VPN concentrator egress (Dallas data center)
 
 SERVERS = {
     "FW01":   {"ip": "10.0.0.1",   "role": "Perimeter firewall", "owner": "Network team", "crit": "Critical", "os": "PAN-OS", "zone": "Edge"},
@@ -26,7 +26,7 @@ SERVERS = {
     "APP01":  {"ip": "10.10.2.40", "role": "Dispatch / routing application", "owner": "Dispatch IT", "crit": "High", "os": "Windows Server 2019", "zone": "Servers"},
     "BKP01":  {"ip": "10.10.3.30", "role": "Backup server (nightly off-site backup)", "owner": "IT", "crit": "High", "os": "Windows Server 2022", "zone": "Servers"},
     "SCCM01": {"ip": "10.10.3.40", "role": "Endpoint management (patches, software deploys)", "owner": "IT", "crit": "High", "os": "Windows Server 2022", "zone": "Servers"},
-    "VULN01": {"ip": "10.10.5.20", "role": "Vulnerability scanner (weekly authorised scans)", "owner": "Security team", "crit": "Medium", "os": "Ubuntu 22.04", "zone": "Security"},
+    "VULN01": {"ip": "10.10.5.20", "role": "Vulnerability scanner (weekly authorized scans)", "owner": "Security team", "crit": "Medium", "os": "Ubuntu 22.04", "zone": "Security"},
     "DNS01":  {"ip": "10.10.0.53", "role": "Internal DNS resolver", "owner": "IT", "crit": "High", "os": "Ubuntu 22.04", "zone": "Servers"},
     "PROXY01": {"ip": "10.10.0.80", "role": "Web proxy", "owner": "Network team", "crit": "High", "os": "Appliance", "zone": "Edge"},
 }
@@ -277,7 +277,7 @@ def background(minute, seed, profile=None):
 
     profile: dict like DEFAULT_NOISE - 'level' scales volume (0.2 quiet ... 3 very busy); each source can be switched off;
              'weird' adds benign-but-suspicious-looking activity (admin scripts, scanners, travel, backups) that real
-             SOCs see every day and must learn to recognise as normal.
+             SOCs see every day and must learn to recognize as normal.
     """
     p = {**DEFAULT_NOISE, **(profile or {})}
     lvl = float(p["level"])
@@ -405,13 +405,13 @@ def weird(out, rng, base, local, lvl):
     # nightly backup: big transfer to the off-site provider
     if local in (1, 2, 3) and rng.random() < 0.6:
         out.append(ev_fw(T(), "allowed", hip("BKP01"), "192.0.2.200", 443, bytes_out=rng.randint(400_000_000, 900_000_000), bytes_in=rng.randint(20000, 90000), rule="allow-backup-offsite"))
-    # weekly authorised vulnerability scan (Tuesday nights, local 22-24)
+    # weekly authorized vulnerability scan (Tuesday nights, local 22-24)
     wd = time.gmtime(base - 6 * 3600).tm_wday
     if wd == 1 and local in (22, 23) and rng.random() < 0.9:
         for _ in range(rng.randint(5, 15)):
             dst = rng.choice(list(HOSTS))
             out.append(ev_fw(T(), "allowed", hip("VULN01"), hip(dst), rng.choice([21, 22, 23, 25, 80, 135, 139, 443, 445, 1433, 3306, 3389, 5985, 8080]), rule="allow-internal"))
-    # travelling sales staff sign in from other cities
+    # traveling sales staff sign in from other cities
     if rng.random() < 0.05 * lvl:
         u = rng.choice(["fliu", "lbrooks"])
         out.append(ev_signin(T(), u, benign_ip(rng), rng.choice(["Chicago", "Atlanta", "Denver", "Phoenix"]), "US", isp=rng.choice(["T-Mobile USA", "Hotel WiFi (Hilton)", "AT&T Wireless"])))
@@ -446,7 +446,7 @@ for _ip in POOL_BENIGN[:10]:
     intel_add(_ip, "ip", "clean", "Residential ISP address - no reports")
 intel_add("192.0.2.200", "ip", "clean", "Kestrel's off-site backup provider (contracted)")
 intel_add("192.0.2.10", "ip", "clean", "Kestrel HQ internet egress")
-intel_add("192.0.2.50", "ip", "clean", "Kestrel VPN egress (Dallas data centre)")
+intel_add("192.0.2.50", "ip", "clean", "Kestrel VPN egress (Dallas data center)")
 
 
 def lookup(ioc, extra=None):

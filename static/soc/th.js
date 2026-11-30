@@ -1,5 +1,6 @@
 // SOC mode - Threat Intel & Hunting: ATT&CK mapping, IOC pivoting, hypothesis-driven hunts, detection rules and YARA.
 // Lives inside the SOC tab only. All calls go to the SOC API as th_<action>.
+import { toolStrip } from "/static/tools.js";
 import { $, $$, esc, toast, modal, closeModal, confirmBox, md, missionBack, doneMission } from "/static/core.js";
 import { S, soc, nav } from "./ctx.js";
 
@@ -34,6 +35,7 @@ export async function draw(el, arg) {
     if (b.dataset.t === "work" && !T.view.session) { toast("Nothing open", "Start a mission, Free Roam or a Challenge first.", "warn"); return; }
     T.tab = b.dataset.t; draw(el);
   });
+  toolStrip(el, { work: "hunting", attack: "attack" }[T.tab] || null);
   const page = $("#th-page", el);
   try {
     await ({ home: drawHome, work: drawWork, attack: drawAttack, learn: drawLearn, drills: drawDrills }[T.tab])(page, arg);

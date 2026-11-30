@@ -65,7 +65,7 @@
 .ws-row:hover { filter: brightness(1.25); }
 .ws-row.sel { background: #3b82f6 !important; color: #fff !important; box-shadow: inset 0 0 0 1px #bfdbfe; }
 .ws-row .c-no, .ws-head .c-no, .ws-row .c-l, .ws-head .c-l { text-align: right; }
-/* Wireshark's default colouring rules, dark-adapted */
+/* Wireshark's default coloring rules, dark-adapted */
 .col-tcp { background: #2a2740; }
 .col-synfin { background: #3a3a3a; }
 .col-rst { background: #5c1111; color: #ffe9a8; }

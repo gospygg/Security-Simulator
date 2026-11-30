@@ -33,7 +33,7 @@ def login():
         session["uid"] = row[0]
         return redirect("/home")
     return "Bad login", 401''', [5], "SQL injection",
-  [("Use a parameterised query: db.execute(\"... WHERE name = ? AND pw_hash = ?\", (user, hash_pw(pw)))", True),
+  [("Use a parameterized query: db.execute(\"... WHERE name = ? AND pw_hash = ?\", (user, hash_pw(pw)))", True),
    ("Strip single quotes from user with user.replace(\"'\", \"\")", False), ("Limit the username to 20 characters", False)],
   "The username goes straight into the SQL text, so  admin'--  ends the string and comments out the password check.",
   '''sql = "SELECT id FROM users WHERE name = ? AND pw_hash = ?"
@@ -225,9 +225,9 @@ def product(pid):
     if not row:
         abort(404)
     return render_template("product.html", name=row[0], price=row[1])''', [], "No vulnerability",
-  [("Nothing to fix - it's parameterised, typed (<int:pid>) and the template auto-escapes", True), ("Escape quotes in pid", False),
+  [("Nothing to fix - it's parameterized, typed (<int:pid>) and the template auto-escapes", True), ("Escape quotes in pid", False),
    ("Switch to an ORM", False)],
-  "A SAST tool might flag 'SQL built in a request handler', but the query is parameterised and pid is forced to an int. This is a false positive.",
+  "A SAST tool might flag 'SQL built in a request handler', but the query is parameterized and pid is forced to an int. This is a false positive.",
   '''(already secure)''', "-")
 
 R("php_safe_output", 1, "Comment list", "php", '''

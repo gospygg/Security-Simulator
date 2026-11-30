@@ -1,6 +1,6 @@
 """Vuln Management story: you join Tidemark Logistics' security team (freight + port logistics, Houston / Galveston) as its
 first vulnerability analyst. Nine chapters, following the vulnerability management lifecycle:
-identify assets -> scan -> validate -> prioritise -> remediate -> verify -> report.
+identify assets -> scan -> validate -> prioritize -> remediate -> verify -> report.
 
 Objective kinds (see __init__.py for how each is checked)
   SCAN(text, type, groups, safe)    run a scan of that type covering those ranges (safe = without crashing fragile OT)
@@ -21,7 +21,7 @@ CHAPTERS = [
     (1, "Know what you have", "You can't protect what you don't know exists. Asset inventory, discovery, and the device nobody owns."),
     (2, "Your first scan", "Scan the internet-facing DMZ, read a finding properly, and fix your first critical."),
     (3, "Credentials matter", "Network vs credentialed scans, false positives from back-ported patches, and the dangerous false negative."),
-    (4, "Prioritise like a pro", "CVSS by hand, CISA KEV, exposure and asset criticality - the policy that decides what gets fixed first."),
+    (4, "Prioritize like a pro", "CVSS by hand, CISA KEV, exposure and asset criticality - the policy that decides what gets fixed first."),
     (5, "Fix it right", "Patches, configuration changes, change management - and verifying the fix actually worked."),
     (6, "When you can't patch", "Legacy and vendor-locked systems, OT safety, compensating controls and risk exceptions."),
     (7, "Fire drills", "A new actively-exploited flaw drops. Find every affected asset, contain, patch, verify - fast."),
@@ -85,7 +85,7 @@ M("1-1", 1, "Welcome to Tidemark", "rafael",
   "Rafael here - welcome. Tidemark moves freight through the Port of Houston and Galveston, and until today nobody did vulnerability management full-time. "
   "Before we scan anything: read 'The vulnerability management lifecycle' and 'Asset inventory' in Learn, then look at Assets.",
   [QZ("What's the FIRST step of the vulnerability management lifecycle?", ["Identify / inventory assets", "Run a scan", "Patch everything", "Write a report"],
-      "Identify / inventory assets", "You can't scan, prioritise or protect what you don't know exists."),
+      "Identify / inventory assets", "You can't scan, prioritize or protect what you don't know exists."),
    ANS("Assets page: how many assets are in Tidemark's inventory?", "dyn:inventory_count", "Every scan, priority and report starts from this list - keep it accurate.",
        ["Open Assets - the count is at the top."]),
    ANS("Which asset has the highest business criticality AND faces the internet, and handles customer shipment tracking? (asset name)", ["TML-TRACK01"],
@@ -185,7 +185,7 @@ M("4-2", 4, "KEV, EPSS and friends", "rafael", "Read 'Exploitation: KEV, EPSS an
       "It's on CISA KEV and internet-facing", "Exploited + reachable is about as real as risk gets.")],
   "Now let's use all of it together on our own estate.", learn=["exploitation"])
 M("4-3", 4, "Triage the servers", "rafael",
-  "Last Sunday's scheduled credentialed scan is in. Use Tidemark's risk policy (Learn ▸ 'Risk-based prioritisation') to set a priority on every open server finding.",
+  "Last Sunday's scheduled credentialed scan is in. Use Tidemark's risk policy (Learn ▸ 'Risk-based prioritization') to set a priority on every open server finding.",
   [TRI("Set the right priority (P1-P4) on every open finding in the Servers range - or mark it False positive.", ["Servers"],
        ["Findings ▸ filter Range = Servers, Status = open.", "For each: severity points (Crit 4, High 3, Med 2, Low 1) + KEV (+2) or public exploit (+1) + exposure (internet +2, internal 0, restricted -1, isolated -2) + criticality (4-5 +1, 1-2 -1).",
         "≥7 = P1 · 5-6 = P2 · 3-4 = P3 · ≤2 = P4. The 'Why this priority' panel shows the policy maths once you've set yours.", "Submit the triage from Tasks."])],
@@ -312,8 +312,8 @@ M("9-1", 9, "Audit week", "monica",
   "The auditors' note says 'mature, risk-based vulnerability management with evidence'. You built that. Well done.", learn=["lifecycle", "reporting"],
   inject=[("TML-VPN01", "sw=fortios:6.0.4"), ("TML-TRACK01", "sw=log4j:2.14.1"), ("TML-MAIL01", "flag=tls10")])
 M("9-2", 9, "Final review", "rafael", "Last questions before your review with Monica.",
-  [QZ("A scanner reports 1,200 findings. What do you do FIRST?", ["Prioritise by risk (KEV, exposure, criticality) and validate the top ones", "Fix them in the order listed", "Fix all Criticals by CVSS", "Ask for a bigger team"],
-      "Prioritise by risk (KEV, exposure, criticality) and validate the top ones", "Risk-based prioritisation is the whole job."),
+  [QZ("A scanner reports 1,200 findings. What do you do FIRST?", ["Prioritize by risk (KEV, exposure, criticality) and validate the top ones", "Fix them in the order listed", "Fix all Criticals by CVSS", "Ask for a bigger team"],
+      "Prioritize by risk (KEV, exposure, criticality) and validate the top ones", "Risk-based prioritization is the whole job."),
    QZ("Best evidence a vulnerability is fixed?", ["A rescan that can see the fix (credentialed) no longer reports it", "The admin's email", "The change ticket is closed", "The CVSS went down"],
       "A rescan that can see the fix (credentialed) no longer reports it", "Verify with evidence."),
    QZ("You can't patch a system. The right sequence is…", ["Compensating controls → documented, time-limited exception → replacement plan", "Ignore it", "Mark it False positive", "Turn off the scanner"],

@@ -383,7 +383,7 @@ def _stars(pct):
 def aar(s, sm, grade=None):
     sc = SC.SCENARIOS[s["scen"]]
     v = s["vars"]
-    lines = [f"# After-Action Report - {s['title']}", "", f"**Organisation:** Kestrel Logistics (training exercise)  ",
+    lines = [f"# After-Action Report - {s['title']}", "", f"**Organization:** Kestrel Logistics (training exercise)  ",
              f"**Scenario:** {sc['title']} - {fill(sc['blurb'], v)}  ", f"**Date of exercise:** {time.strftime('%Y-%m-%d')}  ",
              f"**Score:** {sm['earned']}/{sm['possible']} ({sm['pct']}%){f' - grade {grade}' if grade else ''}  ", "", "## Final incident metrics", "",
              "| Metric | Score | Meaning |", "|---|---|---|"]

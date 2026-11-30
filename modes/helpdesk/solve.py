@@ -140,7 +140,7 @@ def selftest():
     D.talk(w, t, "temp_pw")
     r = D.grade(w, t, good_form(t))
     if next(x for x in r["rows"] if x["part"] == "Security & policy")["pts"] >= 20:
-        print("  FAIL reset without verification was not penalised")
+        print("  FAIL reset without verification was not penalized")
         fails += 1
     w = W.build(6)
     t = D.new_ticket(w, "vishing_exec", random.Random(6), {}, "L1")

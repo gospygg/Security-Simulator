@@ -4,7 +4,7 @@ run(w, c, line)          one command line (cmd or PowerShell style) -> text outp
 act(w, c, action, args)  the Remote Support panels (services, processes, printers, disk, apps, network, browser, security)
 net(w, c)                what the network looks like from this PC (used by every check)
 
-Behaviour follows real Windows closely enough that the same troubleshooting steps work here and on a real PC:
+Behavior follows real Windows closely enough that the same troubleshooting steps work here and on a real PC:
 nslookup asks the DNS server directly (it ignores the local cache - ping doesn't), group changes need a fresh logon token
 (sign out/in, or klist purge + gpupdate), Kerberos breaks when the clock is >5 minutes off, a stuck print job only clears
 after the spooler restarts, a DHCP renew fails when the scope is full, and so on.
@@ -1001,7 +1001,7 @@ def a_printer_cancel(w, c, a):
     W.audit(w, "printer_cancel", c["name"], p["name"])
     if stuck:
         return _ok("Cancel sent. One job is stuck in 'Error - Deleting' - the spooler is holding it. (Restarting the Print Spooler service clears jobs like this.)")
-    return _ok("All documents cancelled.")
+    return _ok("All documents canceled.")
 
 
 def a_printer_add(w, c, a):
@@ -1095,7 +1095,7 @@ def a_app_install(w, c, a):
         cat[name] = ("5.4", 48)
     if name not in cat:
         W.audit(w, "app_install_denied", c["name"], name)
-        return _no(f"{name} isn't in Software Center - it isn't approved. Software outside the catalog needs a software request (security review + licence) - not a remote install.")
+        return _no(f"{name} isn't in Software Center - it isn't approved. Software outside the catalog needs a software request (security review + license) - not a remote install.")
     if name != "Harbor VPN Client 5.4" and not domain_ok(w, c):
         return _no("Software Center can't reach the distribution point (no network / not on the company network). Only cloud-pushed packages work from here.")
     if c["disk"]["free"] < cat[name][1] / 1024 + 1:
@@ -1238,7 +1238,7 @@ def a_edr_scan(w, c, a):
     c["edr_scan"] = {"t": time.time(), "found": [x["name"] for x in bad]}
     W.audit(w, "edr_scan", c["name"])
     if c.get("ransom"):
-        return _ok("Harbor EDR: ⚠ CRITICAL - ransomware behaviour detected (mass file renames, ransom note). Isolate the device and escalate to Security now.")
+        return _ok("Harbor EDR: ⚠ CRITICAL - ransomware behavior detected (mass file renames, ransom note). Isolate the device and escalate to Security now.")
     if bad:
         return _ok("Harbor EDR scan found: " + ", ".join(x["name"] for x in bad) + ". Remove them, and escalate to Security if anything ran or connected out.")
     return _ok("Harbor EDR scan complete - no threats found.")

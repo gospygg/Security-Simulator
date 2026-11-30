@@ -20,7 +20,7 @@ Every mission, ticket and shift runs as either a **Level 1 analyst** or a **Leve
 
 | | Level 1 (chapters 1-6) | Level 2 (chapters 7-9) |
 |---|---|---|
-| Accounts, groups, passwords, MFA, licences | Yes | Yes |
+| Accounts, groups, passwords, MFA, licenses | Yes | Yes |
 | Remote Support on users' PCs | Yes | Yes |
 | Device lock / retire, EDR isolate and scan | Yes | Yes |
 | DNS, DHCP, servers, print server | 🔒 Escalate | Yes |
@@ -98,7 +98,7 @@ Tickets and the four Tools pages need something running. Learn works any time.
 | 4 | Access & printing | L1 | Stuck print queues, new printers, drive access through groups, a new hire's first day |
 | 5 | Network basics | L1 | Cables, APIPA, Guest Wi-Fi, stale DNS, IP conflicts and VPN errors - one ipconfig at a time |
 | 6 | Security on the front line | L1 | Phishing, adware, BitLocker, a dying disk, your first outage - and ransomware |
-| 7 | Promoted to Level 2 | L2 | Lockout sources, Kerberos time skew, licences, VPN access and Group Policy OUs |
+| 7 | Promoted to Level 2 | L2 | Lockout sources, Kerberos time skew, licenses, VPN access and Group Policy OUs |
 | 8 | Infrastructure | L2 | Print servers, DNS records, DHCP scopes - and an urgent termination |
 | 9 | The worst Monday | L2 | Business e-mail compromise (BEC), a stolen laptop, a busy queue, and a final review |
 
@@ -265,7 +265,7 @@ caption: A user in the Directory.
 ::: figure helpdesk-m365
 shot: helpdesk-m365
 caption: A user in Microsoft 365, with their sign-in log.
-1 | .ud .label >> nth=0 | Licence
+1 | .ud .label >> nth=0 | License
 2 | .ud .label >> nth=1 | MFA methods
 3 | .scroll-s | Sign-in log - failures and odd locations stand out
 :::
@@ -274,16 +274,16 @@ caption: A user in Microsoft 365, with their sign-in log.
 
 | Section | What you can do |
 |---|---|
-| Licence | See it, assign one (E3 for office workers, F3 for frontline staff). No licence means Office is read-only. |
+| License | See it, assign one (E3 for office workers, F3 for frontline staff). No license means Office is read-only. |
 | Authentication methods (MFA) | See registered phones and apps. **Reset MFA** clears them so the user registers again at next sign-in - verify identity first. |
 | Sessions | **⛔ Revoke all sessions** signs them out everywhere. **Block sign-in** (Level 2). |
 | Sign-in log | Time, app, IP, location, client, result and MFA. Failures and sign-ins from outside the US are highlighted. |
 | Mailbox | Forwarding (an unexpected external forward is a red flag - **Remove**), inbox rules (**Remove**), and **Convert to shared mailbox** for leavers, optionally giving their manager access. |
 | Devices | The phones and PCs they use. |
 
-**Shared mailboxes** - each with its owner and who has Full Access; grant access to a user. Shared mailboxes have no licence and no password.
+**Shared mailboxes** - each with its owner and who has Full Access; grant access to a user. Shared mailboxes have no license and no password.
 
-**Licences** - how many of each are used and free. Running out means a purchase request for IT management.
+**Licenses** - how many of each are used and free. Running out means a purchase request for IT management.
 
 ## Remote Support {#helpdesk-remote}
 
@@ -409,7 +409,7 @@ A shift is Help Desk's Challenge: a queue of tickets against the clock, with no 
 
 **Learn ▸ Drills** is quick-fire, ungraded multiple choice. Pick one on the left; the running score for this session is shown underneath.
 
-| Drill | What you practise |
+| Drill | What you practice |
 |---|---|
 | Priority matrix | Impact and urgency to priority. |
 | Incident or request? | Which type a ticket is. |

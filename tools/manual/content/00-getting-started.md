@@ -6,7 +6,7 @@ This section covers everything that isn't one particular mode: installing and st
 
 Security Simulator is a training game that runs entirely on your own PC. It teaches the day-to-day work of entry-level security and IT jobs by putting you in them: you work alerts in a SOC, write scripts against real log files, attack a practice web app, run a help desk, manage vulnerabilities, examine seized disk images, lead incident response, and prepare for the CompTIA CySA+ exam.
 
-Every job is a separate **mode** with its own tab. Modes never share progress, files or chat history, so you can practise one without affecting another. Most of the game takes place at **Kestrel Logistics**, a fictional trucking and warehousing company on the Gulf Coast. Every company, person, IP address and domain in the game is made up.
+Every job is a separate **mode** with its own tab. Modes never share progress, files or chat history, so you can practice one without affecting another. Most of the game takes place at **Kestrel Logistics**, a fictional trucking and warehousing company on the Gulf Coast. Every company, person, IP address and domain in the game is made up.
 
 | Mode | What you do |
 |---|---|
@@ -17,7 +17,7 @@ Every job is a separate **mode** with its own tab. Modes never share progress, f
 | 🩹 Vuln Management | Run a vulnerability management program: assets, scans, findings, remediation and reports |
 | 🔍 Digital Forensics | Examine seized disk images in an Autopsy-style workspace |
 | 🚨 Incident Response | Lead tabletop exercises through multi-day breaches |
-| 📝 Exam Prep | Practise for CySA+ (CS0-004): practice sets, a full mock exam, weak-spot review, PBQs and hands-on labs |
+| 📝 Exam Prep | Practice for CySA+ (CS0-004): practice sets, a full mock exam, weak-spot review, PBQs and hands-on labs |
 | 🎯 Pentest | Planned for the future - the tab shows "SOON". See [Pentest (coming soon)](#pentest) |
 
 > [!note] Security Simulator is a practice tool. It never attacks real systems, and the "malware", phishing e-mails and exploits in it are harmless training material.
@@ -60,7 +60,7 @@ There are two ways to start, and they open the same game:
 1. **The desktop shortcut (recommended).** Run `Create Desktop Shortcut.bat` once. It creates **Security Simulator** on your desktop. Double-click it: the game opens in its own window, like a normal program, with no console window.
 2. **`start.bat`.** Double-click it. A console window opens (leave it open) and the game opens in your browser.
 
-The game window remembers its size and position, and whether it was maximised, and reopens the same way next time. It also reopens the mode you used last.
+The game window remembers its size and position, and whether it was maximized, and reopens the same way next time. It also reopens the mode you used last.
 
 If the game is already running, starting it again just brings up a window for the running game. If you've updated the game's files since it started, the old copy is closed and the new one starts automatically.
 
@@ -206,7 +206,7 @@ The first time you use **Paste** from the menu, the game asks to read your clipb
 
 > [!note] Security Simulator runs in a browser window without the browser around it, and behaves like a desktop app: the mouse's back and forward buttons and **Alt+←/→** do nothing, and browser shortcuts such as saving or printing the page are switched off. You move around with the game's own buttons.
 
-## How every mode is organised {#gs-modes}
+## How every mode is organized {#gs-modes}
 
 Each mode has its own layout, but they share the same building blocks. Once you know them in one mode, you'll find your way in the others.
 
@@ -251,7 +251,48 @@ Every mode has its own **AI mentor**, a character who knows what's on your scree
 
 ### Real tool mode
 
-Packet Lab and Digital Forensics can hand their evidence to the real professional tools (Wireshark and Autopsy) so you can practise in them too. See [Real tools](#gs-realtools).
+Packet Lab and Digital Forensics can hand their evidence to the real professional tools (Wireshark and Autopsy) so you can practice in them too. See [Real tools](#gs-realtools). Every other tool in the game is a simulated copy of a real one, and the strip above it names it. See [Which tool am I using?](#gs-tools).
+
+## Which tool am I using? {#gs-tools}
+
+Every tool screen has a strip at the top that names the **real-world tool** it is, or copies, so you learn the names you'll hear on the job. A tab inside the tool is named too, for example **Burp Suite ▸ Repeater**.
+
+::: figure gs-tools
+shot: gs-tools
+caption: The tool strip above AppSec's Proxy.
+1 | .toolstrip .ts-n | The real tool's name, and the part of it you're in
+2 | .toolstrip .ts-k | SIMULATED, REAL or NO TOOL
+3 | .toolstrip .ts-i | What the tool is, who uses it, and how to get the real one
+:::
+
+| Label | Meaning |
+|---|---|
+| **SIMULATED** | A training copy built into the game: the same ideas, layout and names as the real tool, with nothing to install. |
+| **REAL** | The real program running on your PC (Script Lab's languages, the campaign's Python, and Wireshark or Autopsy in [Real tool mode](#gs-realtools)). |
+| **NO TOOL** | Work that isn't done in a software tool, like a tabletop exercise or a written report. |
+
+**ⓘ About this tool** explains what the tool does, how it's used on the job, and how to get the real one, often for free. It also lists each part of the tool and marks the one you're in.
+
+| Mode | Screen | Real-world tool |
+|---|---|---|
+| SOC Analyst | Overview, Incident Review, Search, Investigations, Threat Intel, Change Calendar, Assets & Identities, Detections | Splunk Enterprise Security (a SIEM) |
+| SOC Analyst | Decoder | CyberChef |
+| SOC Analyst | Packet Lab | Wireshark (simulated, or the real one in Real tool mode) |
+| SOC Analyst | Intel & Hunting ▸ Workbench / ATT&CK | Threat hunting workbench (SIEM + ATT&CK + YARA) / MITRE ATT&CK |
+| SOC Analyst | Incident Drills | An EDR console, like Microsoft Defender for Endpoint or CrowdStrike Falcon |
+| Script Lab | Workbench, Playground | Python 3, Git Bash and Windows PowerShell (real) |
+| AppSec | Proxy | Burp Suite: Browser, Proxy (HTTP history, Intercept), Repeater, Intruder, Decoder, Scanner, Exploit server |
+| Help Desk | Tickets | IT service desk ticketing (an ITSM tool), like ServiceNow or Jira Service Management |
+| Help Desk | Directory (AD) | Active Directory Users and Computers (ADUC) |
+| Help Desk | Microsoft 365 | Microsoft 365 admin center and Microsoft Entra admin center |
+| Help Desk | Remote Support | A remote support tool, like Quick Assist, with the user's own Windows tools inside (Command Prompt, Task Manager, Services, Event Viewer...) |
+| Help Desk | Admin | Microsoft Intune, Defender for Endpoint, DNS Manager, DHCP, Server Manager, Print Management |
+| Vuln Management | Assets, Findings, Remediation, Intel, Reports | A vulnerability management platform, like Tenable or Qualys VMDR |
+| Vuln Management | Scanner | Nessus |
+| Digital Forensics | Case | Autopsy (simulated, or the real one in Real tool mode) |
+| Incident Response | War Room | A tabletop exercise (no tool) |
+| Exam Prep | Lab PBQs | An analyst workstation terminal (whois, nslookup, dig, ping, nmap), or Autopsy |
+| Campaign | Each beat's desk | The tool of that desk: ticketing, Splunk, Wireshark, Python, Burp Suite Repeater, ADUC... |
 
 ## The AI mentor {#gs-mentor}
 
@@ -260,7 +301,7 @@ Every mode has a mentor: a character who coaches you through what's on your scre
 ::: figure gs-mentor
 shot: mentor
 caption: The mentor panel (here in Incident Response).
-1 | #mn-dot | Green: ready to answer. Grey: loading. Red: not available
+1 | #mn-dot | Green: ready to answer. Gray: loading. Red: not available
 2 | #mn-model | Who you're talking to and what's answering (built-in AI, Ollama or the offline guide)
 3 | #mn-save | **Save**: keeps this conversation in your notes
 4 | #mn-clear | **New**: starts a new conversation
@@ -412,7 +453,7 @@ caption: The Settings page with the built-in AI installed.
 
 | Control | What it does |
 |---|---|
-| **Who answers** | **Built-in AI**, **Ollama** or **Offline guide only**. A choice is greyed out until it's ready (downloaded, or Ollama running with a model picked). See [Who answers](#gs-mentor-brains). |
+| **Who answers** | **Built-in AI**, **Ollama** or **Offline guide only**. A choice is grayed out until it's ready (downloaded, or Ollama running with a model picked). See [Who answers](#gs-mentor-brains). |
 | **Built-in AI** and **Ollama** headings | Click a heading (or its ▸ arrow) to fold that part away or open it. Each heading shows at a glance whether its model is loaded: a green dot means loaded and ready. |
 | **Built-in AI ▸ Download** | Downloads that size of the built-in AI, with a progress bar. **Pause** stops it; **Download** resumes. See [The built-in AI](#gs-builtin-ai). |
 | **Use this** / **Remove** | Switches the built-in AI to another downloaded size, or deletes one. |
@@ -431,15 +472,15 @@ Some modes have extra options in their row. The campaign has **Restart Act …**
 
 ### Themes
 
-Every section of the game has its own colour theme: the home, stats and settings screens, and each mode. The Themes panel is on the right of Settings:
+Every section of the game has its own color theme: the home, stats and settings screens, and each mode. The Themes panel is on the right of Settings:
 
-1. **Pick a section** from the row of section buttons at the top. Each button has a stripe in that section's current accent colour. The one you picked is highlighted, and the preview below switches to it.
-2. **Choose its theme** from the list under the buttons: **Default** (the section's own), the other sections' themes, and more - 26 in all. The strip next to the list shows the theme's colours.
-3. Or click **🎨 Customise…** for a colour picker: background, panels, borders, text, quiet text, two accents, and the good, warning and danger colours. **Start from** fills the pickers from any theme, and the preview shows the result as you go. **Use these colours** saves them as that section's **Custom colours**.
+1. **Pick a section** from the row of section buttons at the top. Each button has a stripe in that section's current accent color. The one you picked is highlighted, and the preview below switches to it.
+2. **Choose its theme** from the list under the buttons: **Default** (the section's own), the other sections' themes, and more - 26 in all. The strip next to the list shows the theme's colors.
+3. Or click **🎨 Customize…** for a color picker: background, panels, borders, text, quiet text, two accents, and the good, warning and danger colors. **Start from** fills the pickers from any theme, and the preview shows the result as you go. **Use these colors** saves them as that section's **Custom colors**.
 
 Changes apply straight away and are saved with your settings. Choosing **Default** puts a section back to its own look.
 
-**The preview** under the theme list is the real section, shrunk to fit. Picking a theme, or changing colours in **🎨 Customise…**, shows in it immediately, so you can try themes without leaving Settings. The preview is only for looking: you can't click anything in it. On a narrow window the Themes panel moves below the other settings.
+**The preview** under the theme list is the real section, shrunk to fit. Picking a theme, or changing colors in **🎨 Customize…**, shows in it immediately, so you can try themes without leaving Settings. The preview is only for looking: you can't click anything in it. On a narrow window the Themes panel moves below the other settings.
 
 ### About
 
@@ -527,7 +568,7 @@ What is **never** uploaded (listed in the [[.gitignore]] file):
 
 ## Real tools: Wireshark and Autopsy {#gs-realtools}
 
-Two modes can also use the real professional tools. They're **optional**: the built-in Wireshark-style and Autopsy-style screens cover every mission, so you only need them to practise in the real programs.
+Two modes can also use the real professional tools. They're **optional**: the built-in Wireshark-style and Autopsy-style screens cover every mission, so you only need them to practice in the real programs.
 
 | Tool | Used by | What it does there |
 |---|---|---|

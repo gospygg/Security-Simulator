@@ -16,7 +16,7 @@ Autopsy (and this lab) shows a case in three areas:
 Deleted files show with a red X. Carved files appear under **$CarvedFiles**. Unallocated space is listed as **$Unalloc**.
 """),
     "handling": ("Evidence handling: hashes, write blockers, chain of custody", """
-**Before you analyse anything:**
+**Before you analyze anything:**
 1. **Write blocker** - acquire the device through a hardware (or software) write blocker so nothing on the original changes.
 2. **Image it** - make a bit-for-bit copy (dd / raw, E01). Work on the copy, never the original.
 3. **Hash it** - MD5 and/or SHA-256 of the original and the image. Matching hashes prove the copy is exact.

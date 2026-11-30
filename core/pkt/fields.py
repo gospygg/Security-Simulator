@@ -8,7 +8,7 @@ PROTOCOLS = {
     "ntp": "Network Time Protocol", "http": "Hypertext Transfer Protocol", "tls": "Transport Layer Security (HTTPS etc.)",
     "ssh": "Secure Shell", "ftp": "File Transfer Protocol (control channel)", "ftp-data": "FTP data channel (the files themselves)",
     "smtp": "Simple Mail Transfer Protocol", "imf": "Internet Message Format (the email itself)", "telnet": "Telnet",
-    "data": "Payload no dissector recognised", "smb2": "Server Message Block v2", "urlencoded-form": "HTML form submitted with POST",
+    "data": "Payload no dissector recognized", "smb2": "Server Message Block v2", "urlencoded-form": "HTML form submitted with POST",
 }
 
 F = {

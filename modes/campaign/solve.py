@@ -670,7 +670,7 @@ def run():
         if ("denied" in res) != bool(F.get("c8_prep")):
             fail(f"d2: the immutable copy should refuse deletion only if the backups were hardened ({res})")
     if d5.reference(d5.HIDDEN) != ["AAA-1 2026-11-04T21:57:59 disk", "SRV-A 2026-11-04T20:00:00 immutable", "SRV-C 2026-10-31T23:59:59 vault", "MISSING: SRV-B", "TOTAL: 3"]:
-        fail("d5: the hidden catalogue's expected output changed")
+        fail("d5: the hidden catalog's expected output changed")
     if c4.reference(c4.HIDDEN) != ["eve 123.5", "ann 50.0", "bob 50.0", "TOTAL: 3"]:
         fail("c4: the hidden log's expected output changed")
     h = b4.handle(b4.TEMPLATES[0]["raw"])
