@@ -103,7 +103,7 @@ caption: A lesson: the reading with runnable examples on the left, the exercises
 
 Every example in a lesson that has a **▶ Run** button is a small editor: change the code and run it again as often as you like. **↺ Reset** puts the original back. Nothing is graded and nothing can break - it's your sandbox. Examples that read files or talk to the network (Units 8 and 13) are shown as plain code instead, because they need an exercise's files or practice network.
 
-At the end of each lesson, **🔑 Key points** sums it up; the same points go on your [Cheat sheet](#academy-reference). **← / →** at the bottom move between lessons. The next lesson's button lights up once you've passed every exercise here.
+At the end of each lesson, **🔑 Key points** sums it up; the same points go on your [Cheat sheet](#academy-reference). **← / →** at the bottom move between lessons. The next lesson's button lights up once you've passed every exercise here. At that point a **Lesson N →** button (or **🛠️ Unit N project →** at the end of a unit) also appears beside the exercise tabs and under the check you just passed, so you don't have to scroll back through the reading.
 
 ### Exercises {#academy-exercises}
 

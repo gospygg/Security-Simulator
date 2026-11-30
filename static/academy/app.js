@@ -324,6 +324,26 @@ async function drawLesson(el, id) {
   $("#ln-proj", el)?.addEventListener("click", () => go("project", L.unit.id));
   $$("[data-x]", el).forEach((b) => b.onclick = () => { saveDraftNow(); S.exIdx = +b.dataset.x; (S.exPick ||= {})[L.id] = S.exIdx; drawExTabs(el); showEx($("#ac-exbox", el), S.lesson.exercises[S.exIdx]); });
   showEx($("#ac-exbox", el), L.exercises[S.exIdx]);
+  drawNextBtn(el, L);
+}
+
+// once every exercise in the lesson is passed, a "next" button sits beside the exercise tabs
+function nextTarget(L) {
+  if (!L.exercises.every((x) => x.done)) return null;
+  if (L.next && L.next_open) return { label: `Lesson ${L.next} →`, go: () => go("lesson", L.next) };
+  if (!L.next && L.project_open) return { label: `🛠️ Unit ${L.unit.n} project →`, go: () => go("project", L.unit.id) };
+  return null;
+}
+
+function drawNextBtn(el, L) {
+  $("#ex-nextles", el)?.remove();
+  const t = nextTarget(L);
+  if (!t) return;
+  const b = document.createElement("button");
+  b.id = "ex-nextles"; b.className = "mini primary"; b.textContent = t.label;
+  b.title = "Every exercise here is passed - on to the next one";
+  b.onclick = t.go;
+  $(".ac-extabs", el).appendChild(b);
 }
 
 function drawExTabs(el) {
@@ -347,6 +367,15 @@ async function afterPass(r, x) {
     $(".ac-extabs .muted", el).textContent = `${L.exercises.filter((e) => e.done).length}/${L.exercises.length} passed`;
     if (L.next_open) { const n = $("#ln-next", el); if (n) { n.disabled = false; n.className = "primary"; n.title = ""; } }
     if (L.project_open) { const n = $("#ln-proj", el); if (n) { n.disabled = false; n.className = "primary"; } }
+    drawNextBtn(el, L);
+    const t = nextTarget(L);
+    if (t && $("#x-res", el) && !$("#x-nextbig", el)) {
+      const d = document.createElement("div");
+      d.id = "x-nextbig"; d.className = "ac-nextbig";
+      d.innerHTML = `<span>🎉 Every exercise in this lesson is passed.</span><button class="primary">${esc(t.label)}</button>`;
+      $("button", d).onclick = t.go;
+      $("#x-res", el).appendChild(d);
+    }
     if (r.lesson_done) {
       const nx = L.next ? `Lesson ${L.next} is open.` : `The Unit ${L.unit.n} project is open.`;
       setTimeout(() => toast("Lesson complete 🎉", nx, "good"), 300);
