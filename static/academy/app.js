@@ -8,6 +8,7 @@ const ac = modeApi("academy");
 const S = {
   page: "home", arg: null, root: null, hub: null, lesson: null, cur: null, ed: null, view: null,
   drawer: localStorage.getItem("ac.drawer") || "mentor", drawerOpen: localStorage.getItem("ac.drawerOpen") !== "0",
+  navMin: localStorage.getItem("ac.navMin") === "1", readMin: localStorage.getItem("ac.readMin") === "1",
   font: +(localStorage.getItem("ac.font") || 14),
 };
 const NAV = [["home", "🏠", "Home"], ["lesson", "📖", "Lesson"], ["project", "🛠️", "Project"], ["drill", "🔁", "Drill"], ["quiz", "🎯", "Test-out"],
@@ -22,16 +23,30 @@ export async function mount(root) {
     await new Promise((r) => { l.onload = r; l.onerror = r; });
   }
   S.root = root;
-  root.innerHTML = `<div class="ac ${S.drawerOpen ? "" : "no-drawer"}">
-    <aside class="ac-nav"><div class="ac-brand">🐍 <b>Python Academy</b><span>Copperline Energy<br>Security Engineering</span></div>
-      ${NAV.map(([id, ic, l]) => `<button class="nav-it" data-p="${id}"><span class="ni">${ic}</span><span>${l}</span></button>`).join("")}
+  root.innerHTML = `<div class="ac ${S.drawerOpen ? "" : "no-drawer"} ${S.navMin ? "nav-min" : ""}">
+    <aside class="ac-nav"><div class="ac-brand"><button class="mini ghost ac-navtog" id="ac-navtog"></button>🐍 <b>Python Academy</b><span>Copperline Energy<br>Security Engineering</span></div>
+      ${NAV.map(([id, ic, l]) => `<button class="nav-it" data-p="${id}" title="${l}"><span class="ni">${ic}</span><span class="nl">${l}</span></button>`).join("")}
       <div class="nav-foot small muted">Read it. Run it. Break it. Fix it. Repeat it.</div></aside>
     <section class="ac-main"><div class="ac-ctx" id="ac-ctx"></div><div class="ac-page" id="ac-page"></div></section>
     <aside class="ac-drawer" id="ac-drawer"></aside></div>`;
   $$(".ac-nav .nav-it", root).forEach((b) => b.onclick = () => go(b.dataset.p));
+  const navTog = $("#ac-navtog", root);
+  const navLabel = () => { navTog.textContent = S.navMin ? "»" : "«"; navTog.title = S.navMin ? "Expand the side bar" : "Collapse the side bar"; };
+  navLabel();
+  navTog.onclick = () => {
+    S.navMin = !S.navMin;
+    localStorage.setItem("ac.navMin", S.navMin ? "1" : "0");
+    $(".ac", root).classList.toggle("nav-min", S.navMin);
+    navLabel(); refreshEditors();
+  };
   S.hub = await ac("hub");
   drawDrawer();
   go("home");
+}
+
+// CodeMirror needs a nudge after its box changes size
+function refreshEditors() {
+  setTimeout(() => $$(".CodeMirror", S.root).forEach((c) => c.CodeMirror?.refresh()), 30);
 }
 
 export function unmount() {
@@ -273,8 +288,9 @@ async function drawLesson(el, id) {
   const parts = lessonBody(L.body);
   const first = L.exercises.findIndex((x) => !x.done);
   S.exIdx = S.exPick?.[L.id] ?? (first === -1 ? 0 : first);
-  el.innerHTML = `<div class="ac-split">
-    <div class="ac-read"><div class="muted small">Unit ${L.unit.n} · ${esc(L.unit.title)}</div><h1>${L.id} ${esc(L.title)}</h1>
+  el.innerHTML = `<div class="ac-split ${S.readMin ? "read-min" : ""}">
+    <button class="ac-readopen" id="ac-readopen" title="Show the lesson">📖<span>Show lesson ▶</span></button>
+    <div class="ac-read"><div class="row ac-readhead"><div class="muted small grow">Unit ${L.unit.n} · ${esc(L.unit.title)}</div><button class="mini ghost" id="ac-readmin" title="Hide the lesson so the exercise gets the whole width">◀ Hide lesson</button></div><h1>${L.id} ${esc(L.title)}</h1>
       ${parts.map((p, i) => p.md !== undefined ? `<div class="md">${md(p.md)}</div>` : `<div class="ac-ex-run" data-i="${i}"><div class="ex-ed"></div>
         <div class="row"><button class="mini primary ex-run">▶ Run</button><button class="mini ghost ex-reset">↺ Reset</button><span class="muted small">Change it and run it again - try things.</span></div><div class="ex-out"></div></div>`).join("")}
       ${L.key.length ? `<div class="ac-key"><div class="label">🔑 Key points</div><ul>${L.key.map((k) => `<li>${esc(k)}</li>`).join("")}</ul></div>` : ""}
@@ -284,6 +300,14 @@ async function drawLesson(el, id) {
     <div class="ac-work"><div class="ac-extabs">${L.exercises.map((x, i) => `<button class="${i === S.exIdx ? "on" : ""} ${x.done ? "done" : ""}" data-x="${i}" title="${esc(KIND[x.kind][1])}">
         ${x.done ? "✅" : KIND[x.kind][0]} ${i + 1}</button>`).join("")}<span class="grow"></span><span class="muted small">${L.exercises.filter((x) => x.done).length}/${L.exercises.length} passed</span></div>
       <div class="ac-exbox" id="ac-exbox"></div></div></div>`;
+  const readTog = (min) => {
+    S.readMin = min;
+    localStorage.setItem("ac.readMin", min ? "1" : "0");
+    $(".ac-split", el).classList.toggle("read-min", min);
+    refreshEditors();
+  };
+  $("#ac-readmin", el).onclick = () => readTog(true);
+  $("#ac-readopen", el).onclick = () => readTog(false);
   // runnable examples
   for (const box of $$(".ac-ex-run", el)) {
     const code = parts[+box.dataset.i].code;

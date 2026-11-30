@@ -902,7 +902,7 @@ def _ir_room(page):
 
 # ------------------------------------------------------------------------------------------------ Python Academy
 def ac_page(page, name, arg_js="null", setup=None):
-    shell(page, "localStorage.setItem('ac.drawerOpen','0');localStorage.setItem('ac.font','14');")
+    shell(page, "localStorage.setItem('ac.drawerOpen','0');localStorage.setItem('ac.font','14');localStorage.setItem('ac.navMin','0');localStorage.setItem('ac.readMin','0');")
     try:
         api(page, "academy", "leave")
     except Exception:

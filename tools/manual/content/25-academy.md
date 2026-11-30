@@ -37,6 +37,8 @@ Each unit card lists its lessons with a status and how many of their exercises y
 | 🔒 | Locked - finish what comes before it first |
 | 🛠️ / 🏆 | The unit's project: open / built |
 
+**«** at the top of the side bar collapses it to icons only, so the page gets more room; **»** expands it again. The game remembers your choice.
+
 A finished unit shows **Complete** (or **Tested out** if you skipped it with a [test-out](#academy-quiz)). Clicking a project you've already built offers **Review last run** or **Play again** ([Review last run](#gs-modes)).
 
 ### How unlocking works {#academy-unlocking}
@@ -92,6 +94,10 @@ caption: A lesson: the reading with runnable examples on the left, the exercises
 4 | .ac-exbox .ac-exh | The exercise you're on
 5 | .toolstrip | Your code runs in the real Python 3
 :::
+
+### More room for the exercise {#academy-room}
+
+**◀ Hide lesson** (top right of the reading) folds the reading away, so the exercise gets the whole width. **📖 Show lesson ▶**, the narrow strip on the left, brings it back. Collapse the side bar (**«**) and hide the mentor (**🧑‍🏫**) too for the biggest editor. The game remembers each choice.
 
 ### Runnable examples {#academy-examples}
 
