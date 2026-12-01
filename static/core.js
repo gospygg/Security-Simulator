@@ -148,8 +148,10 @@ export function mentorPanel(root, mode, getContext, opts = {}) {
       for (;;) {
         await new Promise((r2) => setTimeout(r2, 350));
         const p = await api("/api/ai/poll", { job, mode });
+        // follow the answer only while you're at the bottom: scroll up to read the start and it stays put
+        const following = log.scrollHeight - log.scrollTop - log.clientHeight < 48;
         out.innerHTML = p.text ? md(p.text) : `<span class="muted">${esc(p.note || "thinking…")} ${p.secs || 0}s</span>`;
-        log.scrollTop = log.scrollHeight;
+        if (following) log.scrollTop = log.scrollHeight;
         if (p.done) {
           if (p.error) out.innerHTML = `<span class="bad">${esc(p.error)}</span>`;
           if (p.changed) window.dispatchEvent(new CustomEvent("ss-notes", { detail: { mode } }));

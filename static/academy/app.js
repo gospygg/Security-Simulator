@@ -48,6 +48,17 @@ export async function mount(root) {
   else go("home");
 }
 
+// Put the typing cursor where the answer goes, without scrolling the page away from the task you're reading
+function focusAnswer(target) {
+  if (!target) return;
+  setTimeout(() => {
+    if (target.getInputField) {                                   // a code editor: cursor at the end of the starting code
+      target.setCursor(target.lineCount(), 0);
+      target.getInputField().focus({ preventScroll: true });
+    } else target.focus({ preventScroll: true });
+  }, 60);
+}
+
 // CodeMirror needs a nudge after its box changes size
 function refreshEditors() {
   setTimeout(() => $$(".CodeMirror", S.root).forEach((c) => c.CodeMirror?.refresh()), 30);
@@ -439,6 +450,7 @@ async function showEx(box, x, opts = {}) {
         <button class="ghost" id="x-show">👁 Show the answer</button></div><div id="x-res"></div>
       ${x.solution ? `<div class="label">Answer</div><pre class="ac-out">${esc(x.solution)}</pre>` : ""}`;
     await editor($("#x-code", box), x.code, { readOnly: true });
+    focusAnswer($("#x-ans", box));
     $("#x-check", box).onclick = async () => {
       const r = await ac("check", { ex: x.id, answer: $("#x-ans", box).value });
       $("#x-res", box).innerHTML = r.passed ? `<div class="ac-ok">✅ Exactly right.</div>` : `<div class="ac-no">${esc(r.why)}</div>${diffHtml(r.diff)}`;
@@ -475,6 +487,7 @@ async function showEx(box, x, opts = {}) {
     onChange: () => { clearTimeout(draftTimer); draftTimer = setTimeout(() => { draftTimer = null; ac("draft", { ex: x.id, code: ed.getValue() }).catch(() => {}); }, 800); },
   });
   S.ed = ed;
+  focusAnswer(ed);
   if (x.solution) await editor($("#x-sol", box), x.solution.replace(/\n$/, ""), { readOnly: true });
   const res = $("#x-res", box);
   const run = async () => {
@@ -563,6 +576,7 @@ async function drawDrill(el) {
       <textarea id="dr-ans" class="mono ac-ans" rows="5" spellcheck="false" placeholder="Type the output here"></textarea>
       ${d.solution ? `<div class="label">Answer</div><pre class="ac-out">${esc(d.solution)}</pre>` : ""}`;
     await editor($("#dr-code", body), d.code.replace(/\n$/, ""), { readOnly: true });
+    focusAnswer($("#dr-ans", body));
     bar.innerHTML = `<button class="primary go" id="dr-check">✓ Check</button><button class="ghost" id="dr-show">👁 Show answer</button>${nextBtn}`;
   } else {
     const gl = d.given ? d.given.split("\n").length - 1 : 0;
@@ -574,6 +588,7 @@ async function drawDrill(el) {
       onChange: () => { clearTimeout(draftTimer); draftTimer = setTimeout(() => { draftTimer = null; ac("drill_draft", { code: ed.getValue() }).catch(() => {}); }, 800); },
     });
     S.ed = ed;
+    focusAnswer(ed);
     bar.innerHTML = `<button class="primary" id="dr-run">▶ Run</button><button class="primary go" id="dr-check">✓ Check</button>
       ${d.fmt !== "recall" ? `<button class="ghost" id="dr-hint" ${d.hints.length >= d.hints_total ? "disabled" : ""}>💡 Hint</button><button class="ghost" id="dr-show">👁 Show answer</button>` : ""}
       ${nextBtn}`;
@@ -638,7 +653,7 @@ async function drawQuiz(el) {
     ${it.type === "predict" ? `<div class="ac-ro" id="qz-code"></div><textarea id="qz-ans" class="mono ac-ans" rows="5" spellcheck="false" placeholder="Type the output here"></textarea>`
       : `<div class="ac-opts">${it.options.map((o, i) => `<label class="ac-opt"><input type="radio" name="qz" value="${i}"> <span>${md(o).replace(/^<p>|<\/p>$/g, "")}</span></label>`).join("")}</div>`}
     <div class="row"><button class="primary" id="qz-go">Answer</button></div><div id="qz-res"></div></div>`;
-  if (it.type === "predict") await editor($("#qz-code", el), it.code.replace(/\n$/, ""), { readOnly: true });
+  if (it.type === "predict") { await editor($("#qz-code", el), it.code.replace(/\n$/, ""), { readOnly: true }); focusAnswer($("#qz-ans", el)); }
   $("#qz-go", el).onclick = async () => {
     let answer;
     if (it.type === "predict") answer = $("#qz-ans", el).value;

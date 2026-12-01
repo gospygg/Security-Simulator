@@ -329,6 +329,8 @@ caption: The mentor panel (here in Incident Response).
 9 | #mn-send | Sends it
 :::
 
+While an answer is still being written, the conversation follows it as long as you're at the bottom. Scroll up to read the start and it stays where you put it; scroll back to the bottom to follow again.
+
 How to use it:
 
 1. Type in the box at the bottom and press **Ask** (or Enter), or click a quick question. Shift+Enter starts a new line.

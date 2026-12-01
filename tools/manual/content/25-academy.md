@@ -138,7 +138,7 @@ caption: A Write it exercise after a check that didn't pass.
 | **👁 Show answer** | Shows the model answer. You still need to pass the check yourself, for less XP |
 | **🔁 Drill this** | Starts a [Drill](#academy-drill) on this exercise |
 
-Your code is saved as you type, so you can leave and come back. **Tab** finishes a name that's already in your code or in the gray box ([Tab completion](#gs-complete)); anywhere else it indents. After you pass, **Compare with the model answer** shows another way to write it.
+When an exercise opens, the typing cursor is already in your editor (or the answer box), so you can read the task and start typing. Your code is saved as you type, so you can leave and come back. **Tab** finishes a name that's already in your code or in the gray box ([Tab completion](#gs-complete)); anywhere else it indents. After you pass, **Compare with the model answer** shows another way to write it.
 
 ### How your code is checked {#academy-checking}
 
