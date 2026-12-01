@@ -3,7 +3,7 @@
 // Owns nothing outside #root and talks only to /api/academy/.
 import { $, $$, esc, toast, modal, closeModal, confirmBox, md, mentorPanel, notesPanel, modeApi, doneMission, showRun, debounce, jump, takeHandoff } from "/static/core.js";
 import { toolStrip } from "/static/tools.js";
-import { tabComplete, listNames } from "/static/complete.js";
+import { tabComplete, listNames, quoteKeys } from "/static/complete.js";
 
 const ac = modeApi("academy");
 const S = {
@@ -184,6 +184,7 @@ async function editor(el, value, opts = {}) {
     viewportMargin: Infinity, firstLineNumber: opts.firstLine || 1, lineWrapping: !!opts.wrap,
   });
   cm.getWrapperElement().style.fontSize = S.font + "px";
+  cm.addKeyMap(quoteKeys);                                 // quotes: checked before the editor's own bracket-closing rules
   cm.ssExtraNames = opts.extraNames || "";                 // the gray box's names complete too
   if (opts.onChange) cm.on("change", () => opts.onChange(cm.getValue()));
   setTimeout(() => cm.refresh(), 0);

@@ -1,6 +1,6 @@
 // Script Lab - CodeMirror 5 (bundled offline) loader and a small editor factory.
 import { S } from "./ctx.js";
-import { tabComplete, listNames } from "/static/complete.js";
+import { tabComplete, listNames, quoteKeys } from "/static/complete.js";
 
 let loading = null;
 export function loadCM() {
@@ -52,6 +52,7 @@ export async function makeEditor(el, opts = {}) {
     readOnly: !!opts.readOnly, lineWrapping: !!opts.wrap, viewportMargin: Infinity, dragDrop: false,
   });
   cm.getWrapperElement().style.fontSize = (S.prefs.font || 14) + "px";
+  cm.addKeyMap(quoteKeys);                                 // quotes: checked before the editor's own bracket-closing rules
   if (opts.height) cm.setSize(null, opts.height);
   if (opts.onChange) cm.on("change", () => opts.onChange(cm.getValue()));
   setTimeout(() => cm.refresh(), 0);

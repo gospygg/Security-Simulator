@@ -70,3 +70,31 @@ export function listNames(cm) {
   const list = p.word ? matches(cm, p) : names(cm, -1, -1).sort();
   if (list.length) popup(cm, p, list);
 }
+
+// Typing a closing quote steps over the one the editor already put there - also in f-strings, where the editor's own
+// rule gets confused (it reads the quote after {name} as the start of a new string and inserts a pair instead).
+// Step over when the next character is that same quote and there's an odd number of them before the cursor on this line
+// (so a string is open). Otherwise the editor's normal behavior runs.
+function stepOverQuote(q) {
+  return (cm) => {
+    if (cm.somethingSelected() || cm.getOption("readOnly")) return window.CodeMirror.Pass;
+    const c = cm.getCursor(), line = cm.getLine(c.line);
+    const before = line.slice(0, c.ch), next = line.charAt(c.ch);
+    // Python's string prefixes (f'', r'', b'', rf''...): pair the quote like any other. The editor's own rule sees a letter
+    // before the quote and treats it as an apostrophe ("don't"), so the closing quote you type later would start a new pair.
+    if (cm.getMode().name === "python" && /(^|[^\w])(?:[fFrRbBuU]|[fFrRbB][rRfFbB])$/.test(before) && !/[\w'"]/.test(next)) {
+      cm.replaceSelection(q + q);
+      cm.setCursor({ line: c.line, ch: c.ch + 1 });
+      return;
+    }
+    if (next !== q) return window.CodeMirror.Pass;
+    let n = 0;
+    for (let i = 0; i < c.ch; i++) {
+      if (line[i] === "\\") { i++; continue; }
+      if (line[i] === q) n++;
+    }
+    if (n % 2 === 0) return window.CodeMirror.Pass;
+    cm.setCursor({ line: c.line, ch: c.ch + 1 });
+  };
+}
+export const quoteKeys = { "'\''": stepOverQuote("'"), "'\"'": stepOverQuote('"') };
