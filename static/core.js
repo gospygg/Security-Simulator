@@ -190,6 +190,7 @@ export function mentorPanel(root, mode, getContext, opts = {}) {
   };
   root.querySelectorAll("[data-q]").forEach((b) => b.onclick = () => ask(b.dataset.q));
   load();
+  CTX.mentor = { ask, root };                       // the newest panel: right-click "Ask your mentor" sends to it
   return { ask, reload: load };
 }
 
@@ -346,6 +347,34 @@ export function installAppFeel(doc = document) {
   doc.addEventListener("scroll", () => closeCtx(), true);
 }
 
+// ---------------- right-click "Ask your mentor about this": works in every section, whether its mentor is showing or not
+const shown = (el) => !!el && el.offsetParent !== null;
+function mentorVisible() { return CTX.mentor && document.contains(CTX.mentor.root) && shown(CTX.mentor.root.querySelector("#mn-q")); }
+function mentorRoute() {
+  if (mentorVisible()) return "visible";
+  const tab = [...document.querySelectorAll('[data-t="mentor"]')].find(shown);              // drawer open on another tab
+  if (tab) return tab;
+  const tog = [...document.querySelectorAll('[data-d="mentor"]')].find(shown)               // a "🧑‍🏫 Mentor" button
+    || [...document.querySelectorAll("#ctx-drawer, #ctx-dr, #cx-dr")].find(shown);           // a drawer toggle
+  return tog || null;
+}
+export async function askMentorAbout(text, how = "explain") {
+  const q = how === "code"
+    ? `Can you explain this code, line by line?\n\n${text}`
+    : `Can you explain this: "${text}"`;
+  let r = mentorRoute();
+  if (!r) { toast("No mentor here", "Open a section to ask its mentor.", "warn"); return; }
+  if (r !== "visible") {
+    r.click();
+    for (let i = 0; i < 30 && !mentorVisible(); i++) {
+      await new Promise((ok) => setTimeout(ok, 60));
+      if (i === 8 && !mentorVisible()) [...document.querySelectorAll('[data-t="mentor"]')].find(shown)?.click();   // opened on the Notes tab
+    }
+  }
+  if (!mentorVisible()) { toast("Couldn't open the mentor", "Open it with 🧑‍🏫 and try again.", "warn"); return; }
+  CTX.mentor.ask(q);
+}
+
 function closeCtx() { if (CTX.menu) { CTX.menu.remove(); CTX.menu = null; } }
 
 const EDIT_TYPES = new Set(["text", "search", "url", "email", "tel", "password", "number", ""]);
@@ -363,10 +392,13 @@ async function clipText() {
 }
 const copyText = (t) => navigator.clipboard.writeText(t).then(() => toast("Copied", t.length > 80 ? t.slice(0, 80) + "…" : t, "good", 1600)).catch(() => {});
 
+const askItem = (text, how) => (text && text.trim() && mentorRoute() ? [{ label: "🧑‍🏫 Ask your mentor about this", run: () => askMentorAbout(text.trim().slice(0, 2000), how) }, "-"] : []);
+
 function editItems(ed, doc) {
   if (ed.cm) {
     const cm = ed.cm, has = cm.somethingSelected();
-    return [{ label: "Undo", key: "Ctrl+Z", run: () => cm.undo() }, { label: "Redo", key: "Ctrl+Y", run: () => cm.redo() }, "-",
+    return [...askItem(has ? cm.getSelection() : "", "code"),
+      { label: "Undo", key: "Ctrl+Z", run: () => cm.undo() }, { label: "Redo", key: "Ctrl+Y", run: () => cm.redo() }, "-",
       { label: "Cut", key: "Ctrl+X", disabled: !has, run: () => { copyText(cm.getSelection()); cm.replaceSelection(""); } },
       { label: "Copy", key: "Ctrl+C", disabled: !has, run: () => copyText(cm.getSelection()) },
       { label: "Paste", key: "Ctrl+V", run: async () => { const t = await clipText(); if (t != null) { cm.replaceSelection(t); cm.focus(); } } }, "-",
@@ -375,7 +407,8 @@ function editItems(ed, doc) {
   const el = ed.el;
   const has = el.isContentEditable ? !!doc.getSelection().toString() : el.selectionStart !== el.selectionEnd;
   const cmd = (c) => () => { el.focus(); doc.execCommand(c); };
-  return [{ label: "Undo", key: "Ctrl+Z", run: cmd("undo") }, { label: "Redo", key: "Ctrl+Y", run: cmd("redo") }, "-",
+  const picked = el.isContentEditable ? doc.getSelection().toString() : (el.value || "").slice(el.selectionStart, el.selectionEnd);
+  return [...(el.id === "mn-q" ? [] : askItem(picked, "explain")), { label: "Undo", key: "Ctrl+Z", run: cmd("undo") }, { label: "Redo", key: "Ctrl+Y", run: cmd("redo") }, "-",
     { label: "Cut", key: "Ctrl+X", disabled: !has, run: cmd("cut") }, { label: "Copy", key: "Ctrl+C", disabled: !has, run: cmd("copy") },
     { label: "Paste", key: "Ctrl+V", run: async () => { const t = await clipText(); if (t != null) { el.focus(); doc.execCommand("insertText", false, t); } } }, "-",
     { label: "Select all", key: "Ctrl+A", run: () => { el.focus(); el.select ? el.select() : doc.execCommand("selectAll"); } }];
@@ -418,8 +451,8 @@ async function openCtx(e, doc) {
     if (sel) {
       const g = [{ label: "Copy", key: "Ctrl+C", run: () => copyText(sel) }];
       const top = window.top;
-      const ask = top.document.querySelector("#mn-q");
-      if (ask && ask.offsetParent !== null) g.push({ label: "Ask your mentor about this", run: () => { ask.value = `Can you explain this: "${sel.slice(0, 400)}"`; ask.focus(); } });
+      const inCode = !!t.closest?.("pre, code, .mono");
+      if (mentorRoute()) g.unshift({ label: "🧑‍🏫 Ask your mentor about this", run: () => askMentorAbout(sel.slice(0, 2000), inCode && sel.includes("\n") ? "code" : "explain") });
       const ga = await glossaryAnchor(sel);
       if (ga && top.SSHelp) g.push({ label: `Look up "${sel}" in the glossary`, run: () => top.SSHelp.open(ga) });
       groups.push(g);

@@ -195,11 +195,13 @@ Right-click only does something where there's something useful to do with what y
 
 | Where you right-click | What the menu offers |
 |---|---|
-| A text box or the code editor | Undo, Redo, Cut, Copy, Paste, Select all |
-| Selected text | **Copy**; **Ask your mentor about this** (puts the text in the mentor's question box, if the mentor panel is open); **Look up in the glossary**, when the text is a glossary term |
+| A text box or the code editor | Undo, Redo, Cut, Copy, Paste, Select all; with text or code selected, also **🧑‍🏫 Ask your mentor about this** |
+| Selected text | **🧑‍🏫 Ask your mentor about this**; **Copy**; **Look up in the glossary**, when the text is a glossary term |
 | A table row, cell, log line or block of code | **Copy row**, **Copy cell** or **Copy text** - handy for pasting evidence into your notes |
 | A link to a website | **Copy link address** |
 | A beat on the campaign map | **Play**, **Replay for practice** or **Read its debrief** |
+
+**🧑‍🏫 Ask your mentor about this** sends the selected text straight to the current section's [mentor](#gs-mentor) as a question ("Can you explain this: …"). Selected code is sent as "explain this code, line by line". If the mentor is hidden, or the drawer is on Notes, it opens first. It's offered in every section, not on Home, Stats or Settings, which have no mentor.
 
 Press **Esc** or click anywhere else to close a menu.
 
