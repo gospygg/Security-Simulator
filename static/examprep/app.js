@@ -225,6 +225,7 @@ function drawSet(el) {
   $("#x-end", el).onclick = () => openNav(true);
   $("#x-flag", el).onclick = async () => { await saveCur(); const r = await ep("set_flag", { i }); S.set.nav[i].flag = r.flags.includes(i); drawSet(el); };
   $$(".ep-dot", el).forEach((d) => d.onclick = () => goItem(+d.dataset.k));
+  clearInterval(S.timer);                  // one clock only: each redraw replaces the last one instead of adding another
   if (s.remaining != null) {
     const end = Date.now() + s.remaining * 1000;
     const tick = () => { const c = $("#x-clock"); if (!c) return; const l = Math.max(0, Math.round((end - Date.now()) / 1000)); c.textContent = `⏱ ${hm(l)}`;
@@ -425,6 +426,7 @@ function drawRun(el) {
     const start = Date.now() - (q.elapsed || 0) * 1000;
     const tick = () => { const c = $("#rn-clock"); if (c) { const s = Math.round((Date.now() - start) / 1000); c.textContent = `⏱ ${fmt(s)} / ~${q.minutes}:00`; c.classList.toggle("warn", s > q.minutes * 60); } };
     tick();
+    clearInterval(S.timer);
     S.timer = setInterval(tick, 1000);
   }
 }
