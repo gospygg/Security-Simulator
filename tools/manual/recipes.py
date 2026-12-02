@@ -963,9 +963,10 @@ def _ac_drill(page):
 def _ac_quiz(page):
     def setup():
         api(page, "academy", "quiz_start", {"unit": "u6"})
-        for _ in range(2):                           # the two Read & explain questions come first; answer them to reach a code one
-            if (api(page, "academy", "quiz_view").get("quiz") or {}).get("item", {}).get("type") == "mcq":
-                api(page, "academy", "quiz_answer", {"answer": 1})
+        for _ in range(5):                           # answer any Read & explain questions until a pick-the-output one is up
+            if (api(page, "academy", "quiz_view").get("quiz") or {}).get("item", {}).get("type") != "mcq":
+                break
+            api(page, "academy", "quiz_answer", {"answer": 0})
     ac_page(page, "quiz", setup=setup)
     page.wait_for_selector("#qz-code .CodeMirror")
 

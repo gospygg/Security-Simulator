@@ -47,6 +47,7 @@ A finished unit shows **Complete** (or **Tested out** if you skipped it with a [
 - When every lesson of a unit is done, the unit's **project** opens.
 - Building the project (or passing the unit's test-out) finishes the unit and opens the **next unit**.
 - Lessons you've reached stay open for good, so you can go back and read or redo them any time.
+- **New content never locks anything.** When the course grows, lessons you'd already finished stay finished and new lessons you'd already moved past count as done. Their new exercises show **✨** (on the lesson in Home and on the exercise's tab), to do whenever you like.
 
 ### Ranks {#academy-ranks}
 
@@ -64,10 +65,10 @@ A finished unit shows **Complete** (or **Tested out** if you skipped it with a [
 
 | Unit | Lessons | Project |
 |---|---|---|
-| 1. First steps | print(), comments and reading errors, variables, numbers and math, types and converting | Alert card printer |
-| 2. Strings | quotes and len(), indexing and slicing, string methods, split() and join(), f-strings, searching with in | IOC defanger |
-| 3. Decisions | comparisons, if and else, elif, and / or / not, truthiness and lists of values, nested decisions and guard checks | Severity classifier |
-| 4. Loops | for loops, range(), counting and totals, while / break / continue, looping over log lines | Brute-force detector |
+| 1. First steps | print(), comments and reading errors, variables, numbers and math, types and converting, unit review | Alert card printer |
+| 2. Strings | quotes and len(), indexing and slicing, string methods, split() and join(), f-strings, searching with in, unit review | IOC defanger |
+| 3. Decisions | comparisons, if and else, elif, and / or / not, truthiness and lists of values, nested decisions and guard checks, unit review | Severity classifier |
+| 4. Loops | for loops, range(), counting and totals, while / break / continue, looping over log lines, nested loops, unit review | Brute-force detector |
 | 5. Lists and tuples | list basics, building lists in a loop, sorting and sum/min/max, slicing and top N, tuples / enumerate / zip, list comprehensions | Top talkers |
 | 6. Dictionaries and sets | dictionaries, .get() and counting, ranking by count, grouping, sets, set math on indicator lists | Login report with threat-feed check |
 | 7. Functions | defining functions, parameters and defaults, yes/no checks, returning several values | IP validator toolkit |
@@ -115,7 +116,6 @@ At the end of each lesson, **🔑 Key points** sums it up; the same points go on
 |---|---|
 | ✍️ Write it | write code that does what the task says |
 | 🔧 Fix the bug | get code that's almost right working |
-| 🔮 Predict the output | read code and type exactly what it prints |
 | 🧠 Read & explain | pick what a piece of code does - the way CySA+ asks about scripts |
 
 ::: figure academy-check
@@ -158,7 +158,6 @@ Error messages show line numbers that match your editor, labeled **(your code)**
 | What | XP |
 |---|---|
 | Write it / Fix the bug passed | 10 |
-| Predict the output passed | 6 |
 | Read & explain passed | 5 |
 | A project built | 60 |
 | A unit test-out passed | 40 |
@@ -213,9 +212,9 @@ Each rep uses one of five formats; which one depends on your drill level for tha
 
 | Level | Name | Formats |
 |---|---|---|
-| 0 | New | **Read it**: read the code, type what it prints |
-| 1 | Guided | **Fill the gaps**: the answer with a key line or word blanked out (`___`) |
-| 2 | Getting it | Fill the gaps (two blanks), sometimes Fix the bug or Read it |
+| 0 | New | **Fill the gaps**: the answer with one key line or word blanked out (`___`) |
+| 1 | Guided | Fill the gaps |
+| 2 | Getting it | Fill the gaps (two blanks), sometimes **Fix the bug** |
 | 3 | Solid | **Write it** from a blank editor (hints allowed), sometimes Fix the bug |
 | 4 | Strong | Write it, or **From memory** (blank editor, no hints, no answer) |
 | 5 | Locked in | Mostly From memory |
@@ -233,14 +232,16 @@ Drills never change whether a lesson is finished; they only add a little XP. The
 
 ## Test-outs {#academy-quiz}
 
-Already know a unit? **🎯 Test out of Unit N** on Home gives you six questions - two Read & explain and four "what does this code print?" - with no hints. Get **5 of 6** right and the unit counts as done, so the next unit opens. The lessons and project stay available any time.
+Already know a unit? **🎯 Test out of Unit N** on Home gives you six questions with no hints: two **Read & explain**, and four **pick the output** - read a piece of the unit's code and pick exactly what it prints. Get **5 of 6** right and the unit counts as done, so the next unit opens. The lessons and project stay available any time.
+
+The wrong answers in a pick-the-output question are what the **same code with the same data** prints after one typical slip - `>` instead of `>=`, an index off by one, a forgotten `.strip()`, `and` instead of `or`. So you can't spot the right one by its numbers or its length: you have to read the code. (A unit whose code needs the practice network uses more Read & explain questions instead.)
 
 ::: figure academy-quiz
 shot: academy-quiz
 caption: A test-out question.
 1 | .ac-quiz .muted.small | Question number, right so far, and how many you need
 2 | #qz-code | The code to read
-3 | #qz-ans | Type exactly what it prints
+3 | .ac-picks | Pick the exact output
 :::
 
 Each answer shows the right one straight away. At the end you see every question with its answer. You can take a test-out as often as you like; each one draws new questions with new data. **Leave test-out** in the top bar abandons it. Your best score for each unit is kept, and the last run can be reviewed ([Review last run](#gs-modes)).

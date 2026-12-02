@@ -254,7 +254,7 @@ async function drawHome(el) {
       <div class="uh"><span class="un">${u.n}</span><div><h2>${esc(u.title)} ${u.done ? `<span class="badge good">${u.tested_out && u.project.status !== "done" ? "Tested out" : "Complete"}</span>` : ""}</h2>
         <div class="muted small">${esc(u.blurb)}</div></div></div>
       <div class="ul">${u.lessons.map((l) => `<button class="ac-les ${l.status}" data-les="${l.id}" ${l.status === "locked" ? "disabled" : ""}>
-        <span class="li">${st(l.status)}</span><span class="lid">${l.id}</span><span class="lt">${esc(l.title)}</span><span class="lc muted small">${l.done}/${l.total}</span></button>`).join("")}
+        <span class="li">${st(l.status)}</span><span class="lid">${l.id}</span><span class="lt">${esc(l.title)}${l.new ? ` <span class="ac-new" title="New exercises - do them whenever you like; nothing is locked by them">✨ new</span>` : ""}</span><span class="lc muted small">${l.done}/${l.total}</span></button>`).join("")}
         <button class="ac-les proj ${u.project.status}" data-proj="${u.id}" ${u.project.status === "locked" ? "disabled" : ""}>
           <span class="li">${u.project.status === "done" ? "🏆" : u.project.status === "open" ? "🛠️" : "🔒"}</span><span class="lid">★</span><span class="lt">${esc(u.project.title)}</span>
           <span class="lc muted small">${u.project.status === "done" ? "built" : ""}</span></button></div>
@@ -320,7 +320,7 @@ async function drawLesson(el, id) {
         ${L.next ? `<button class="${L.next_open ? "primary" : "ghost"}" id="ln-next" ${L.next_open ? "" : "disabled"} title="${L.next_open ? "" : "Pass every exercise in this lesson to open the next one"}">Lesson ${esc(L.next)} →</button>`
           : `<button class="${L.project_open ? "primary" : "ghost"}" id="ln-proj" ${L.project_open ? "" : "disabled"}>🛠️ Unit ${L.unit.n} project →</button>`}</div></div>
     <div class="ac-work"><div class="ac-extabs">${L.exercises.map((x, i) => `<button class="${i === S.exIdx ? "on" : ""} ${x.done ? "done" : ""}" data-x="${i}" title="${esc(KIND[x.kind][1])}">
-        ${x.done ? "✅" : L.preview ? "🔒" : KIND[x.kind][0]} ${i + 1}</button>`).join("")}<span class="grow"></span><span class="muted small">${L.exercises.filter((x) => x.done).length}/${L.exercises.length} passed</span></div>
+        ${x.done ? "✅" : L.preview ? "🔒" : KIND[x.kind][0]} ${i + 1}${x.new && !L.preview ? "✨" : ""}</button>`).join("")}<span class="grow"></span><span class="muted small">${L.exercises.filter((x) => x.done).length}/${L.exercises.length} passed</span></div>
       <div class="ac-exbox" id="ac-exbox"></div></div></div>`;
   const readTog = (min) => {
     S.readMin = min;
@@ -749,14 +749,15 @@ async function drawQuiz(el) {
   const it = q.item;
   el.innerHTML = `<div class="pad ac-quiz"><div class="muted small">🎯 Unit ${q.unit.n} test-out · question ${q.i + 1} of ${q.n} · ${q.right} right so far · need ${q.need}</div>
     <div class="md ac-prompt">${md(it.prompt)}</div>
-    ${it.type === "predict" ? `<div class="ac-ro" id="qz-code"></div><textarea id="qz-ans" class="mono ac-ans" rows="5" spellcheck="false" placeholder="Type the output here"></textarea>`
+    ${it.type === "pick" ? `<div class="ac-ro" id="qz-code"></div>
+      <div class="ac-opts ac-picks">${it.options.map((o, i) => `<label class="ac-opt"><input type="radio" name="qz" value="${i}"> <pre class="ac-out">${esc(o)}</pre></label>`).join("")}</div>`
       : `<div class="ac-opts">${it.options.map((o, i) => `<label class="ac-opt"><input type="radio" name="qz" value="${i}"> <span>${md(o).replace(/^<p>|<\/p>$/g, "")}</span></label>`).join("")}</div>`}
     <div class="row"><button class="primary" id="qz-go">Answer</button></div><div id="qz-res"></div></div>`;
-  if (it.type === "predict") { await editor($("#qz-code", el), it.code.replace(/\n$/, ""), { readOnly: true }); focusAnswer($("#qz-ans", el)); }
+  if (it.type === "pick") await editor($("#qz-code", el), it.code.replace(/\n$/, ""), { readOnly: true });
   $("#qz-go", el).onclick = async () => {
-    let answer;
-    if (it.type === "predict") answer = $("#qz-ans", el).value;
-    else { const p = $("input[name=qz]:checked", el); if (!p) return toast("Pick an answer", "", "warn"); answer = +p.value; }
+    const p = $("input[name=qz]:checked", el);
+    if (!p) return toast("Pick an answer", "", "warn");
+    const answer = +p.value;
     const r = await ac("quiz_answer", { answer });
     $("#qz-go", el).disabled = true;
     $("#qz-res", el).innerHTML = `<div class="${r.ok ? "ac-ok" : "ac-no"}">${r.ok ? "✅ Right" : "❌ Not quite"}</div>

@@ -1,5 +1,5 @@
 """Unit 3 - Decisions: comparisons, if/elif/else, and/or/not - the logic of every detection rule."""
-from .course import Ex, Lesson, Unit, q
+from .course import Ex, Lesson, Unit, q, extend
 from . import data as D
 
 # ------------------------------------------------------------------ 3.1 comparisons and booleans
@@ -298,6 +298,152 @@ This is the shape of most real detection logic: throw out bad input, check the s
        code=lambda v: f"admin = {v['a']}\nn = {v['n']}\nif admin:\n    if n > 3:\n        print(\"alert\")\n    print(\"admin checked\")\nelse:\n    print(\"user\")\nprint(\"end\")"),
 ], key=["An if inside an if: indent again", "Guard checks: handle bad input first", "Flatten with and/elif when nesting gets deep"])
 
+# ================================================================== more practice (content version 2)
+extend(L1, [
+    Ex("3.1e", "write", "Too big to scan?", "`size` is a file size in bytes and `limit_mb` is the scanner's limit in megabytes. Print `True` if the file is bigger than the limit, otherwise `False`.",
+       make=lambda r: {"s": r.randrange(100_000, 80_000_000), "l": r.choice([10, 25, 50])}, given=lambda v: f"size = {v['s']}\nlimit_mb = {v['l']}",
+       solution="print(size > limit_mb * 1024 * 1024)",
+       hints=["Turn the limit into bytes first: limit_mb * 1024 * 1024.", "print(size > limit_mb * 1024 * 1024)"],
+       cases=[{"s": 1000, "l": 10}, {"s": 60_000_000, "l": 25}], v=2),
+    Ex("3.1f", "write", "Hash match", "`expected` is the hash the vendor published and `actual` is the hash of the file you downloaded. Print `True` if they match, otherwise `False`.",
+       make=lambda r: (lambda h: {"e": h, "a": h if r.random() < 0.5 else D.sha256(r)})(D.sha256(r)),
+       given=lambda v: f"expected = {q(v['e'])}\nactual = {q(v['a'])}",
+       solution="print(expected == actual)",
+       hints=["== compares two strings character by character.", "print(expected == actual)"],
+       cases=[{"e": "ab" * 32, "a": "ab" * 32}, {"e": "ab" * 32, "a": "cd" * 32}], v=2),
+    Ex("3.1g", "write", "Unusual TTL", "`ttl` is a packet's TTL. Most Linux hosts send 64. Print `True` if this TTL is anything other than 64, otherwise `False`.",
+       make=lambda r: {"t": r.choice([64, 128, 64, 255, 63])}, given=lambda v: f"ttl = {v['t']}",
+       solution="print(ttl != 64)",
+       hints=["!= means not equal.", "print(ttl != 64)"], cases=[{"t": 64}, {"t": 128}], v=2),
+])
+
+extend(L2, [
+    Ex("3.2e", "write", "Too big to email", "`size_mb` is an attachment size. If it's over 25, print `too big to email`, otherwise print `ok to send`.",
+       make=lambda r: {"s": r.randrange(1, 60)}, given=lambda v: f"size_mb = {v['s']}",
+       solution='if size_mb > 25:\n    print("too big to email")\nelse:\n    print("ok to send")',
+       hints=["if ... : then else: - each print indented.", "Over 25 means > 25."], cases=[{"s": 25}, {"s": 26}], v=2),
+    Ex("3.2f", "write", "Status line", "`status` is an HTTP status code. Print `error` if it's 400 or more, otherwise `ok`. Then, always, print `status: <code>`.",
+       make=lambda r: {"s": r.choice([200, 301, 404, 500, 403, 204])}, given=lambda v: f"status = {v['s']}",
+       solution='if status >= 400:\n    print("error")\nelse:\n    print("ok")\nprint("status:", status)',
+       hints=["The last print isn't indented, so it runs every time.", 'print("status:", status) after the if/else.'],
+       cases=[{"s": 399}, {"s": 400}], v=2),
+    Ex("3.2g", "write", "Clean or not", "`failed` is a count of failed logins. If it's 0, print `clean`. Otherwise print a line like `7 failures`.",
+       make=lambda r: {"f": r.choice([0, 0, 3, 7, 12])}, given=lambda v: f"failed = {v['f']}",
+       solution='if failed == 0:\n    print("clean")\nelse:\n    print(failed, "failures")',
+       hints=["Compare with ==.", 'print(failed, "failures") in the else.'], cases=[{"f": 0}, {"f": 1}], v=2),
+])
+
+extend(L3, [
+    Ex("3.3e", "write", "Time of day", "`hour` is 0-23. Print `night` for 0-5, `day` for 6-17, and `evening` for 18-23.",
+       make=lambda r: {"h": r.randrange(0, 24)}, given=lambda v: f"hour = {v['h']}",
+       solution='if hour < 6:\n    print("night")\nelif hour < 18:\n    print("day")\nelse:\n    print("evening")',
+       hints=["Check from the bottom up: under 6, then under 18, then everything else.", "if hour < 6: ... elif hour < 18: ... else: ..."],
+       cases=[{"h": 5}, {"h": 6}, {"h": 17}, {"h": 18}], v=2),
+    Ex("3.3f", "write", "HTTP status classes", "`status` is an HTTP status code. Print `success` for 200-299, `redirect` for 300-399, `client error` for 400-499 and `server error` for 500 and up.",
+       make=lambda r: {"s": r.choice([200, 204, 301, 302, 401, 403, 404, 500, 503])}, given=lambda v: f"status = {v['s']}",
+       solution='if status >= 500:\n    print("server error")\nelif status >= 400:\n    print("client error")\nelif status >= 300:\n    print("redirect")\nelse:\n    print("success")',
+       hints=["Biggest threshold first.", "if status >= 500 ... elif status >= 400 ... elif status >= 300 ... else"],
+       cases=[{"s": 200}, {"s": 300}, {"s": 400}, {"s": 500}, {"s": 299}, {"s": 499}], v=2),
+    Ex("3.3g", "fix", "Fix the double label", "This should print exactly one label for a risk `score` - `high` (7+), `medium` (4+) or `low` - but high scores get two labels. Fix it.",
+       make=lambda r: {"s": r.randrange(0, 11)}, given=lambda v: f"score = {v['s']}",
+       solution='if score >= 7:\n    print("high")\nelif score >= 4:\n    print("medium")\nelse:\n    print("low")',
+       bug='if score >= 7:\n    print("high")\nif score >= 4:\n    print("medium")\nelse:\n    print("low")\n',
+       hints=["Two separate ifs are two separate decisions - both can run.", "Make the second if an elif so only one branch runs."],
+       cases=[{"s": 9}, {"s": 5}, {"s": 1}], v=2),
+])
+
+extend(L4, [
+    Ex("3.4f", "write", "Foreign login without MFA", "`country` is a two-letter code and `mfa` is True/False. Print `block` if the country isn't `US` **and** MFA wasn't used, otherwise `allow`.",
+       make=lambda r: {"c": r.choice(["US", "US", "DE", "RU", "BR"]), "m": r.random() < 0.5}, given=lambda v: f"country = {q(v['c'])}\nmfa = {v['m']}",
+       solution='if country != "US" and not mfa:\n    print("block")\nelse:\n    print("allow")',
+       hints=["not mfa is True when mfa is False.", 'if country != "US" and not mfa:'],
+       cases=[{"c": "US", "m": False}, {"c": "RU", "m": False}, {"c": "RU", "m": True}], v=2),
+    Ex("3.4g", "write", "After hours", "`hour` is 0-23 and `weekend` is True/False. Print `after hours` if it's the weekend, or before 8, or 18 and later. Otherwise print `business hours`.",
+       make=lambda r: {"h": r.randrange(0, 24), "w": r.random() < 0.3}, given=lambda v: f"hour = {v['h']}\nweekend = {v['w']}",
+       solution='if weekend or hour < 8 or hour >= 18:\n    print("after hours")\nelse:\n    print("business hours")',
+       hints=["Three conditions joined with or - any one makes it after hours.", "if weekend or hour < 8 or hour >= 18:"],
+       cases=[{"h": 12, "w": False}, {"h": 12, "w": True}, {"h": 7, "w": False}, {"h": 18, "w": False}, {"h": 8, "w": False}], v=2),
+])
+
+extend(L5, [
+    Ex("3.5e", "write", "Quarantine by extension", "`ext` is an attachment's extension like `.EXE` or `.pdf`. Print `quarantine` if it's one of `.exe`, `.js`, `.vbs`, `.ps1` (any capitals), otherwise `deliver`.",
+       make=lambda r: {"e": r.choice([".exe", ".EXE", ".pdf", ".js", ".docx", ".Ps1", ".vbs", ".png"])}, given=lambda v: f"ext = {q(v['e'])}",
+       solution='if ext.lower() in [".exe", ".js", ".vbs", ".ps1"]:\n    print("quarantine")\nelse:\n    print("deliver")',
+       hints=["Lowercase it, then check it against a list with in.", 'if ext.lower() in [".exe", ".js", ".vbs", ".ps1"]:'],
+       cases=[{"e": ".EXE"}, {"e": ".pdf"}, {"e": ".Ps1"}], v=2),
+    Ex("3.5f", "write", "Notes or none", "`notes` is the analyst-notes field of a ticket and might be empty. Print `no notes` if it's empty, otherwise print the notes. Use truthiness (no `==`).",
+       make=lambda r: {"n": r.choice(["", "", "Reset password, user confirmed by phone", "False positive - backup job", ""])}, given=lambda v: f"notes = {q(v['n'])}",
+       solution='if not notes:\n    print("no notes")\nelse:\n    print(notes)',
+       hints=["An empty string counts as False.", "if not notes:"], cases=[{"n": ""}, {"n": "checked"}], v=2),
+    Ex("3.5g", "write", "Service family", "`port` is set. Print `web` for 80, 443 or 8080; `remote` for 22, 3389 or 5900; otherwise `other`. Use `in` with lists.",
+       make=lambda r: {"p": r.choice([80, 443, 8080, 22, 3389, 5900, 53, 25])}, given=lambda v: f"port = {v['p']}",
+       solution='if port in [80, 443, 8080]:\n    print("web")\nelif port in [22, 3389, 5900]:\n    print("remote")\nelse:\n    print("other")',
+       hints=["Two lists, two checks: if ... in [...] / elif ... in [...] / else.", "if port in [80, 443, 8080]:"],
+       cases=[{"p": 8080}, {"p": 5900}, {"p": 53}], v=2),
+])
+
+extend(L6, [
+    Ex("3.6d", "write", "Guard the record", "`user` might be empty and `failed` is a count. Print `bad record` if the user is empty. Otherwise print `lock` when failed is 10 or more, else `ok`.",
+       make=lambda r: {"u": r.choice(["", D.user(r), D.user(r)]), "f": r.randrange(0, 20)}, given=lambda v: f"user = {q(v['u'])}\nfailed = {v['f']}",
+       solution='if not user:\n    print("bad record")\nelif failed >= 10:\n    print("lock")\nelse:\n    print("ok")',
+       hints=["Handle the bad input first.", "if not user: ... elif failed >= 10: ... else: ..."],
+       cases=[{"u": "", "f": 15}, {"u": "maya", "f": 10}, {"u": "maya", "f": 9}], v=2),
+    Ex("3.6e", "write", "Protocol, then port", "`proto` is `tcp` or `udp` and `port` is set. For tcp: print `ssh` if the port is 22, otherwise `tcp other`. For anything else print `not tcp`. Use an if inside an if.",
+       make=lambda r: {"p": r.choice(["tcp", "tcp", "udp"]), "n": r.choice([22, 22, 53, 443])}, given=lambda v: f"proto = {q(v['p'])}\nport = {v['n']}",
+       solution='if proto == "tcp":\n    if port == 22:\n        print("ssh")\n    else:\n        print("tcp other")\nelse:\n    print("not tcp")',
+       hints=["The inner if/else is indented one more level.", 'if proto == "tcp": then inside it, if port == 22: ... else: ...'],
+       cases=[{"p": "tcp", "n": 22}, {"p": "tcp", "n": 443}, {"p": "udp", "n": 22}], v=2),
+    Ex("3.6f", "write", "Patch priority", "`exposed` is True/False (reachable from the internet) and `cvss` is a score. If exposed: print `patch now` for a CVSS of 7.0 or more, otherwise `patch this week`. If not exposed: print `next cycle`.",
+       make=lambda r: {"e": r.random() < 0.5, "c": round(r.uniform(2, 10), 1)}, given=lambda v: f"exposed = {v['e']}\ncvss = {v['c']}",
+       solution='if exposed:\n    if cvss >= 7.0:\n        print("patch now")\n    else:\n        print("patch this week")\nelse:\n    print("next cycle")',
+       hints=["Outer if on exposed, inner if on the score.", "if exposed: / if cvss >= 7.0: indented under it"],
+       cases=[{"e": True, "c": 7.0}, {"e": True, "c": 6.9}, {"e": False, "c": 9.8}], v=2),
+    Ex("3.6g", "fix", "Fix the misplaced else", "For a `tcp` connection on port 23 this should print `telnet!`; for other tcp ports, `tcp`; for anything else, `skip`. The `else` is attached to the wrong `if`. Fix it.",
+       make=lambda r: {"p": r.choice(["tcp", "udp"]), "n": r.choice([23, 80])}, given=lambda v: f"proto = {q(v['p'])}\nport = {v['n']}",
+       solution='if proto == "tcp":\n    if port == 23:\n        print("telnet!")\n    else:\n        print("tcp")\nelse:\n    print("skip")',
+       bug='if proto == "tcp":\n    if port == 23:\n        print("telnet!")\nelse:\n    print("tcp")\n',
+       hints=["Indentation decides which if an else belongs to.", "You need an else for each if - one indented, one not."],
+       cases=[{"p": "tcp", "n": 23}, {"p": "tcp", "n": 80}, {"p": "udp", "n": 23}], v=2),
+])
+
+# ------------------------------------------------------------------ 3.7 unit review
+L7 = Lesson("3.7", "Unit review: triage rules", """
+No new reading - just reps. Each one is a small triage rule like the ones in a SIEM: compare, combine with `and` / `or`, check a list,
+guard against bad input, and pick exactly one outcome.
+""", [
+    Ex("3.7a", "write", "Internal or external", "`ip` is an IPv4 address as text. Print `internal` if it starts with `10.` or `192.168.`, otherwise `external`.",
+       make=lambda r: {"i": D.ip(r)}, given=lambda v: f"ip = {q(v['i'])}",
+       solution='if ip.startswith("10.") or ip.startswith("192.168."):\n    print("internal")\nelse:\n    print("external")',
+       hints=["startswith() gives True/False.", 'if ip.startswith("10.") or ip.startswith("192.168."):'],
+       cases=[{"i": "10.1.2.3"}, {"i": "192.168.0.9"}, {"i": "203.0.113.7"}], v=2),
+    Ex("3.7b", "write", "Document or not", "`name` is a file name that may be empty. Print `no file` if it's empty; `document` if it ends with `.pdf` or `.docx` (any capitals); otherwise `other`.",
+       make=lambda r: {"n": r.choice(["", "Report.PDF", "notes.docx", "setup.exe", "photo.png"])}, given=lambda v: f"name = {q(v['n'])}",
+       solution='if not name:\n    print("no file")\nelif name.lower().endswith(".pdf") or name.lower().endswith(".docx"):\n    print("document")\nelse:\n    print("other")',
+       hints=["Guard first, then the real check.", "Lowercase before endswith()."],
+       cases=[{"n": ""}, {"n": "Report.PDF"}, {"n": "notes.docx"}, {"n": "setup.exe"}], v=2),
+    Ex("3.7c", "write", "Spray or compromise", "`failed` and `success` are login counts for one account. Print `possible compromise` if failed is over 5 **and** there was a success; `brute force attempt` if failed is over 5 with no success; otherwise `normal`.",
+       make=lambda r: {"f": r.randrange(0, 15), "s": r.choice([0, 0, 1, 2])}, given=lambda v: f"failed = {v['f']}\nsuccess = {v['s']}",
+       solution='if failed > 5 and success > 0:\n    print("possible compromise")\nelif failed > 5:\n    print("brute force attempt")\nelse:\n    print("normal")',
+       hints=["The most specific rule goes first.", "if failed > 5 and success > 0: ... elif failed > 5: ... else: ..."],
+       cases=[{"f": 6, "s": 1}, {"f": 6, "s": 0}, {"f": 5, "s": 1}], v=2),
+    Ex("3.7d", "write", "Status from text", "`status` was read from a log, so it's text like `\"404\"`. Print `error` if the code is 400 or more, otherwise `ok`.",
+       make=lambda r: {"s": str(r.choice([200, 302, 404, 500, 403]))}, given=lambda v: f"status = {q(v['s'])}",
+       solution='if int(status) >= 400:\n    print("error")\nelse:\n    print("ok")',
+       hints=["Text never compares properly with a number - convert first.", "if int(status) >= 400:"],
+       cases=[{"s": "399"}, {"s": "400"}], v=2),
+    Ex("3.7e", "write", "Privileged group", "`groups` is a comma-separated list of a user's groups, like `users,vpn,admins`. Print `privileged` if `admins` is one of them, otherwise `standard`.",
+       make=lambda r: {"g": ",".join(r.sample(["users", "vpn", "admins", "printers", "finance", "helpdesk"], r.randrange(1, 4)))}, given=lambda v: f"groups = {q(v['g'])}",
+       solution='if "admins" in groups.split(","):\n    print("privileged")\nelse:\n    print("standard")',
+       hints=["Split on commas to get a list, then check the list with in.", 'if "admins" in groups.split(","):'],
+       cases=[{"g": "users,admins"}, {"g": "users,vpn"}, {"g": "sysadmins"}], v=2),
+    Ex("3.7f", "write", "SLA check", "`minutes` is how long a critical alert took to get a response. Print `met` if under 15, `late` if under 60, otherwise `breached`.",
+       make=lambda r: {"m": r.randrange(1, 120)}, given=lambda v: f"minutes = {v['m']}",
+       solution='if minutes < 15:\n    print("met")\nelif minutes < 60:\n    print("late")\nelse:\n    print("breached")',
+       hints=["Smallest threshold first this time - think about which order is right.", "if minutes < 15: ... elif minutes < 60: ... else: ..."],
+       cases=[{"m": 14}, {"m": 15}, {"m": 59}, {"m": 60}], v=2),
+], key=["Every lesson in Unit 3 together: compare, combine, check lists, guard, pick one outcome"], v=2)
+
+
 # ------------------------------------------------------------------ Unit 3 project
 def _p3_make(r):
     return {"event": r.choice(["login_failed", "admin_added", "malware_detected", "login_success", "usb_inserted"]),
@@ -345,4 +491,4 @@ QUIZ = [
 ]
 
 UNIT = Unit(3, "Decisions", "Comparisons, if / elif / else, and / or / not - the logic behind every detection rule and triage decision.",
-            [L1, L2, L3, L4, L5, L6], P3, QUIZ)
+            [L1, L2, L3, L4, L5, L6, L7], P3, QUIZ)

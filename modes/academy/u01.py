@@ -1,5 +1,5 @@
 """Unit 1 - First steps: print, comments, reading errors, variables, numbers, types."""
-from .course import Ex, Lesson, Unit, q
+from .course import Ex, Lesson, Unit, q, extend
 from . import data as D
 
 # ------------------------------------------------------------------ 1.1 print()
@@ -256,6 +256,113 @@ print("Hosts affected: " + str(count))
 ], key=["type(x) shows the type", "str = text, int = whole number, float = decimal, bool = True/False",
         "int(), float(), str() convert", "Text + number with + is a TypeError - convert first"])
 
+# ================================================================== more practice (content version 2): at least 5 coding exercises a lesson
+extend(L1, [
+    Ex("1.1e", "write", "Shift report banner", "Print these three lines exactly - the middle one is an empty line:\n\n```\n=== SOC SHIFT REPORT ===\n\nNo open incidents\n```",
+       solution='print("=== SOC SHIFT REPORT ===")\nprint()\nprint("No open incidents")',
+       hints=["An empty print() prints a blank line.", "Three print() calls: the banner, an empty one, then the last line."], v=2),
+    Ex("1.1f", "write", "Who's on shift", "`analyst` and `shift` are set (gray box). With **one** `print()` and commas, print a line like:\n\n`Analyst: maya Shift: night`",
+       make=lambda r: {"a": D.user(r), "s": r.choice(["day", "swing", "night"])}, given=lambda v: f"analyst = {q(v['a'])}\nshift = {q(v['s'])}",
+       solution='print("Analyst:", analyst, "Shift:", shift)',
+       hints=["print() puts a space between the things you separate with commas.", 'print("Analyst:", analyst, "Shift:", shift)'], v=2),
+    Ex("1.1g", "write", "Host, gap, address", "`host` and `ip` are set. Print the host, then an empty line, then the IP address.",
+       make=lambda r: {"h": D.host(r), "i": D.private_ip(r)}, given=lambda v: f"host = {q(v['h'])}\nip = {q(v['i'])}",
+       solution="print(host)\nprint()\nprint(ip)",
+       hints=["Three print() calls.", "The middle one is print() with nothing inside."], v=2),
+])
+
+extend(L2, [
+    Ex("1.2e", "fix", "Fix the bracket", "This should print `Scan started` but Python won't even run it. Fix it.",
+       solution='print("Scan started")', bug='print("Scan started"\n',
+       hints=["Read the SyntaxError: what's missing at the end of the line?", "Every ( needs a matching )."], v=2),
+    Ex("1.2f", "fix", "Fix the misspelling", "This should print the host being isolated, but crashes. Fix it.",
+       make=lambda r: {"h": D.host(r)}, given=lambda v: f"host = {q(v['h'])}",
+       solution='print("Isolating", host)', bug='prnt("Isolating", host)\n',
+       hints=["A NameError means Python doesn't know that name. Look at the spelling.", "print, not prnt."], v=2),
+    Ex("1.2g", "fix", "Silence the debug line", "This script leaks a secret token in a debug line. Turn that line into a **comment** (don't delete it - a teammate wants to see it), so the script prints only the other two lines.",
+       solution='print("Starting scan")\n# print("DEBUG: token=abc123")\nprint("Scan finished")',
+       bug='print("Starting scan")\nprint("DEBUG: token=abc123")\nprint("Scan finished")\n',
+       hints=["Python ignores everything after a # on a line.", "Put # at the start of the DEBUG line."], v=2),
+])
+
+extend(L3, [
+    Ex("1.3e", "write", "Who logged in where", "`user` and `host` are set. Print a line like `maya logged in to WS-0142`.",
+       make=lambda r: {"u": D.user(r), "h": D.host(r)}, given=lambda v: f"user = {q(v['u'])}\nhost = {q(v['h'])}",
+       solution='print(user, "logged in to", host)',
+       hints=["Use the variables, not the values you can see.", 'print(user, "logged in to", host)'], v=2),
+    Ex("1.3f", "write", "Track the move", "A server moved. `old_ip` is set. Create `new_ip` holding the text `10.0.5.20`, then print a line like:\n\n`Moved from 10.0.1.7 to 10.0.5.20`",
+       make=lambda r: {"o": D.private_ip(r)}, given=lambda v: f"old_ip = {q(v['o'])}",
+       solution='new_ip = "10.0.5.20"\nprint("Moved from", old_ip, "to", new_ip)',
+       hints=['new_ip = "10.0.5.20" (in quotes, because it is text).', 'print("Moved from", old_ip, "to", new_ip)'], v=2),
+    Ex("1.3g", "write", "Adjust the alert count", "`count` is set. 5 new alerts arrive: add them to `count`. Then 2 turn out to be false positives: take them away. Print `count`.",
+       make=lambda r: {"c": r.randrange(0, 40)}, given=lambda v: f"count = {v['c']}",
+       solution="count = count + 5\ncount = count - 2\nprint(count)",
+       hints=["count = count + 5 updates the variable.", "Then count = count - 2, then print(count)."], v=2),
+])
+
+extend(L4, [
+    Ex("1.4e", "write", "Share out the alerts", "`alerts` are split evenly between `analysts`. Print how many each analyst gets (whole alerts only), then on the next line how many are left over.",
+       make=lambda r: {"a": r.randrange(20, 200), "n": r.choice([3, 4, 6, 7])}, given=lambda v: f"alerts = {v['a']}\nanalysts = {v['n']}",
+       solution="print(alerts // analysts)\nprint(alerts % analysts)",
+       hints=["// divides and drops the remainder; % gives the remainder.", "Two print() calls."], v=2),
+    Ex("1.4f", "write", "Minutes and seconds", "`seconds` is how long a scan took. Print it like `4 min 17 s`.",
+       make=lambda r: {"s": r.randrange(61, 3500)}, given=lambda v: f"seconds = {v['s']}",
+       solution='print(seconds // 60, "min", seconds % 60, "s")',
+       hints=["60 seconds in a minute: // for the minutes, % for the seconds left.", 'print(seconds // 60, "min", seconds % 60, "s")'], v=2),
+    Ex("1.4g", "write", "Block rate", "`blocked` of `total` connections were blocked by the firewall. Print the percentage blocked, rounded to 1 decimal place (just the number).",
+       make=lambda r: (lambda t: {"t": t, "b": r.randrange(1, t)})(r.randrange(50, 5000)), given=lambda v: f"blocked = {v['b']}\ntotal = {v['t']}",
+       solution="print(round(blocked / total * 100, 1))",
+       hints=["Percentage = part / whole * 100.", "print(round(blocked / total * 100, 1))"], v=2),
+])
+
+extend(L5, [
+    Ex("1.5e", "write", "Double the TTL", "`ttl` came from a packet capture as text. Print it doubled, as a number.",
+       make=lambda r: {"t": r.choice([32, 64, 128, 255])}, given=lambda v: f'ttl = "{v["t"]}"',
+       solution="print(int(ttl) * 2)",
+       hints=['"64" * 2 would repeat the text: "6464". Convert first.', "print(int(ttl) * 2)"], v=2),
+    Ex("1.5f", "write", "Bump the risk score", "`score` was read from a report, so it's text like `\"6.5\"`. Add 1.5 to it and print the result.",
+       make=lambda r: {"s": round(r.uniform(1, 8), 1)}, given=lambda v: f'score = "{v["s"]}"',
+       solution="print(float(score) + 1.5)",
+       hints=["It has a decimal point, so int() won't do - use float().", "print(float(score) + 1.5)"], v=2),
+    Ex("1.5g", "write", "Host and port", "`host` is text and `port` is a number. Using `+`, print them joined by a colon, like `SRV-WEB01:8443`.",
+       make=lambda r: {"h": D.host(r), "p": r.choice([22, 443, 3389, 8080, 8443])}, given=lambda v: f"host = {q(v['h'])}\nport = {v['p']}",
+       solution='print(host + ":" + str(port))',
+       hints=["+ joins text only, so the port needs str().", 'print(host + ":" + str(port))'], v=2),
+])
+
+# ------------------------------------------------------------------ 1.6 unit review: reps on everything in Unit 1
+L6 = Lesson("1.6", "Unit review: put it all together", """
+No new reading here - just reps. Each exercise mixes things from this unit: `print()`, variables, math and converting types.
+If one stumps you, the lesson it comes from is in the cheat sheet, and the mentor can walk you through it.
+""", [
+    Ex("1.6a", "write", "Failure summary", "`user`, `failed` and `minutes` are set. Print a line like `maya had 42 failures in 6 minutes`.",
+       make=lambda r: {"u": D.user(r), "f": r.randrange(5, 300), "m": r.randrange(2, 30)},
+       given=lambda v: f"user = {q(v['u'])}\nfailed = {v['f']}\nminutes = {v['m']}",
+       solution='print(user, "had", failed, "failures in", minutes, "minutes")',
+       hints=["print() with commas puts the spaces in for you.", 'print(user, "had", failed, "failures in", minutes, "minutes")'], v=2),
+    Ex("1.6b", "write", "Kilobytes", "`size` is a log file's size in bytes. Print its size in kilobytes (1024 bytes each), rounded to 1 decimal place.",
+       make=lambda r: {"s": r.randrange(2_000, 9_000_000)}, given=lambda v: f"size = {v['s']}",
+       solution="print(round(size / 1024, 1))",
+       hints=["Divide by 1024.", "print(round(size / 1024, 1))"], v=2),
+    Ex("1.6c", "write", "Old count plus new", "`old` was read from yesterday's report, so it's text. `new` is today's count (a number). Print the total.",
+       make=lambda r: {"o": r.randrange(0, 900), "n": r.randrange(0, 900)}, given=lambda v: f'old = "{v["o"]}"\nnew = {v["n"]}',
+       solution="print(int(old) + new)",
+       hints=["Only one of them needs converting.", "print(int(old) + new)"], v=2),
+    Ex("1.6d", "write", "Hit rate with a percent sign", "`hits` of `total` signatures matched. Using `+`, print the hit rate rounded to 1 decimal place with a `%` straight after it, like `12.5%`.",
+       make=lambda r: (lambda t: {"t": t, "h": r.randrange(1, t)})(r.randrange(40, 2000)), given=lambda v: f"hits = {v['h']}\ntotal = {v['t']}",
+       solution='print(str(round(hits / total * 100, 1)) + "%")',
+       hints=["Work out the number, round it, then str() it so + can join the %.", 'print(str(round(hits / total * 100, 1)) + "%")'], v=2),
+    Ex("1.6e", "write", "Incident length", "`seconds` is how long an incident lasted. Print it as hours, minutes and seconds, like `2 h 5 m 9 s`.",
+       make=lambda r: {"s": r.randrange(3700, 40000)}, given=lambda v: f"seconds = {v['s']}",
+       solution='print(seconds // 3600, "h", seconds % 3600 // 60, "m", seconds % 60, "s")',
+       hints=["3600 seconds in an hour. What's left after the hours (% 3600) holds the minutes.", 'print(seconds // 3600, "h", seconds % 3600 // 60, "m", seconds % 60, "s")'], v=2),
+    Ex("1.6f", "write", "Events per second", "`events` were logged in `seconds`. Print the events per second, rounded to 2 decimal places, after the label `EPS:`.",
+       make=lambda r: {"e": r.randrange(1000, 900000), "s": r.randrange(60, 7200)}, given=lambda v: f"events = {v['e']}\nseconds = {v['s']}",
+       solution='print("EPS:", round(events / seconds, 2))',
+       hints=["Divide, round to 2 places.", 'print("EPS:", round(events / seconds, 2))'], v=2),
+], key=["Every lesson in Unit 1 together: print, variables, math, types"], v=2)
+
+
 # ------------------------------------------------------------------ Unit 1 project
 def _p1_make(r):
     return {"host": D.host(r), "user": D.user(r), "failed": r.randrange(12, 300), "minutes": r.randrange(2, 20), "src": D.public_ip(r)}
@@ -287,4 +394,4 @@ Action: Investigate
               "An empty print() makes the blank line."], project=True)
 
 UNIT = Unit(1, "First steps", "Print, comments, reading errors, variables, numbers and types - the building blocks of every script.",
-            [L1, L2, L3, L4, L5], P1)
+            [L1, L2, L3, L4, L5, L6], P1)

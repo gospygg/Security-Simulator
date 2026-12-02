@@ -1,5 +1,5 @@
 """Unit 5 - Lists and tuples: collecting, filtering, sorting and ranking."""
-from .course import Ex, Lesson, Unit, q
+from .course import Ex, Lesson, Unit, q, extend
 from . import data as D
 
 # ------------------------------------------------------------------ 5.1 list basics
@@ -302,5 +302,137 @@ Print:
        hints=["sum([b for ip, b in flows]) totals the bytes.", "sorted(flows, key=lambda f: f[1], reverse=True)[:3]", 'An empty list is falsy: if big: ... else: print("Over limit: none")'],
        project=True, cases=[{"f": [("1.1.1.1", 10), ("2.2.2.2", 20)], "lim": 1000}, {"f": [("1.1.1.1", 5000), ("1.1.1.1", 9000), ("2.2.2.2", 20)], "lim": 1000}])
 
+# ================================================================== more practice (content version 3)
+def _authlog(r, n=None):
+    lines = [D.auth_line(r) for _ in range((n or r.randrange(6, 10)) - 1)]
+    lines.insert(r.randrange(0, len(lines) + 1), D.auth_line(r, ok=False))
+    return "\n".join(lines)
+
+
+extend(L1, [
+    Ex("5.1e", "write", "First and last", "`alerts` is a list of alert names, oldest first. Print the first one, then on the next line the last one.",
+       make=lambda r: {"a": r.sample(D.EVENTS, r.randrange(3, 7))}, given=lambda v: f"alerts = {q(v['a'])}",
+       solution="print(alerts[0])\nprint(alerts[-1])", hints=["Index 0 is the first item.", "Index -1 is the last item."], v=3),
+    Ex("5.1f", "write", "Drop a false positive", "`ip` turned out to be harmless. Remove it from `blocklist`, then print the list.",
+       make=lambda r: (lambda b: {"b": b, "i": r.choice(b)})([D.public_ip(r) for _ in range(r.randrange(3, 6))]),
+       given=lambda v: f"blocklist = {q(v['b'])}\nip = {q(v['i'])}",
+       solution="blocklist.remove(ip)\nprint(blocklist)", hints=["Lists have a method that removes an item by its value.", "blocklist.remove(ip)"], v=3),
+    Ex("5.1g", "write", "Next in the queue", "`queue` is a list of ticket IDs. Take the **last** one off the list, print `handling <id>`, then print how many are left.",
+       make=lambda r: {"t": [f"INC-{r.randrange(1000, 9999)}" for _ in range(r.randrange(2, 6))]}, given=lambda v: f"queue = {q(v['t'])}",
+       solution='t = queue.pop()\nprint("handling", t)\nprint(len(queue))',
+       hints=["pop() removes the last item and gives it back.", 't = queue.pop() then print("handling", t)'], v=3),
+])
+
+extend(L2, [
+    Ex("5.2e", "write", "High ports only", "`ports` is a list of port numbers. Build a list of the ones above 1024 (in the same order) and print it.",
+       make=lambda r: {"p": r.sample([22, 80, 443, 1433, 3306, 3389, 5900, 8080, 8443, 135, 445, 49152], r.randrange(4, 9))},
+       given=lambda v: f"ports = {q(v['p'])}",
+       solution="high = []\nfor p in ports:\n    if p > 1024:\n        high.append(p)\nprint(high)",
+       hints=["Start with an empty list; append inside an if.", "if p > 1024: high.append(p)"], cases=[{"p": [22, 80]}], v=3),
+    Ex("5.2f", "write", "Short host names", "`fqdns` holds full names like `ws-0142.contoso.local`. Build a list of just the host part (before the first `.`), in capitals, and print it.",
+       make=lambda r: {"f": [f"{h.lower()}.{r.choice(['contoso.local', 'corp.example.com'])}" for h in r.sample(D.HOSTS, r.randrange(2, 5))]},
+       given=lambda v: f"fqdns = {q(v['f'])}",
+       solution='short = []\nfor f in fqdns:\n    short.append(f.split(".")[0].upper())\nprint(short)',
+       hints=['f.split(".")[0] is the part before the first dot.', "Append it .upper() to a new list."], v=3),
+    Ex("5.2g", "write", "Tag each IP", "`ips` is a list of IPs and `blocked` a list of blocked IPs. Build a list of strings like `203.0.113.9 BLOCKED` or `10.0.0.5 ok`, then print each one on its own line.",
+       make=lambda r: (lambda i: {"i": i, "b": r.sample(i, r.randrange(1, len(i)))})([D.ip(r) for _ in range(r.randrange(3, 6))]),
+       given=lambda v: f"ips = {q(v['i'])}\nblocked = {q(v['b'])}",
+       solution='tags = []\nfor ip in ips:\n    if ip in blocked:\n        tags.append(ip + " BLOCKED")\n    else:\n        tags.append(ip + " ok")\nfor t in tags:\n    print(t)',
+       hints=["One append in the if, another in the else.", "A second loop prints the finished list."], v=3),
+])
+
+extend(L3, [
+    Ex("5.3f", "write", "Spread of scores", "`scores` is a list of risk scores. Print the gap between the highest and the lowest.",
+       make=lambda r: {"s": [r.randrange(0, 101) for _ in range(r.randrange(3, 8))]}, given=lambda v: f"scores = {q(v['s'])}",
+       solution="print(max(scores) - min(scores))", hints=["max() and min() give the two ends.", "print(max(scores) - min(scores))"], v=3),
+    Ex("5.3g", "write", "Sort it in place", "Sort the list `ports` **in place** (so `ports` itself changes), then print `ports`.",
+       make=lambda r: {"p": r.sample(list(D.PORTS), r.randrange(4, 8))}, given=lambda v: f"ports = {q(v['p'])}",
+       solution="ports.sort()\nprint(ports)", hints=["The list method .sort() changes the list itself and returns None.", "ports.sort() on its own line, then print(ports)."], v=3),
+    Ex("5.3h", "write", "Hosts A to Z", "Print the host names in `hosts` in alphabetical order, one per line.",
+       make=lambda r: {"h": r.sample(D.HOSTS, r.randrange(3, 7))}, given=lambda v: f"hosts = {q(v['h'])}",
+       solution="for h in sorted(hosts):\n    print(h)", hints=["sorted() works on strings too.", "for h in sorted(hosts): print(h)"], v=3),
+])
+
+extend(L4, [
+    Ex("5.4d", "write", "First five", "Print the first 5 events in `events` as a list.",
+       make=lambda r: {"e": [r.choice(D.EVENTS) for _ in range(r.randrange(6, 10))]}, given=lambda v: f"events = {q(v['e'])}",
+       solution="print(events[:5])", hints=["A slice with no start begins at 0.", "events[:5]"], v=3),
+    Ex("5.4e", "write", "Skip the header", "`rows` came from a report: the first row is a header. Print every row **except** the header, one per line.",
+       make=lambda r: {"r": ["host,alerts"] + [f"{h},{r.randrange(1, 50)}" for h in r.sample(D.HOSTS, r.randrange(2, 5))]},
+       given=lambda v: f"rows = {q(v['r'])}",
+       solution="for row in rows[1:]:\n    print(row)", hints=["rows[1:] is everything from index 1 on.", "for row in rows[1:]: print(row)"], v=3),
+    Ex("5.4f", "write", "Lowest three", "Print the 3 lowest values in `scores`, lowest first, as a list.",
+       make=lambda r: {"s": r.sample(range(0, 100), r.randrange(4, 9))}, given=lambda v: f"scores = {q(v['s'])}",
+       solution="print(sorted(scores)[:3])", hints=["Sort lowest first, then slice.", "sorted(scores)[:3]"], v=3),
+    Ex("5.4g", "write", "Every other sample", "`samples` is a list. Print every second item, starting with the first, as a list.",
+       make=lambda r: {"s": [r.randrange(100, 999) for _ in range(r.randrange(5, 10))]}, given=lambda v: f"samples = {q(v['s'])}",
+       solution="print(samples[::2])", hints=["The third slice number is the step.", "samples[::2]"], v=3),
+])
+
+extend(L5, [
+    Ex("5.5e", "write", "Count the big flows", "`flows` is a list of `(ip, bytes)` tuples. Unpack each one and count the flows with more than `limit` bytes. Print the count.",
+       make=lambda r: {"f": [(D.ip(r), r.randrange(100, 900_000)) for _ in range(r.randrange(3, 8))], "l": r.choice([10_000, 100_000, 500_000])},
+       given=lambda v: f"flows = {q(v['f'])}\nlimit = {v['l']}",
+       solution="count = 0\nfor ip, b in flows:\n    if b > limit:\n        count += 1\nprint(count)",
+       hints=["for ip, b in flows: unpacks each tuple.", "if b > limit: count += 1"], v=3),
+    Ex("5.5f", "write", "Line numbers of failures", "`lines` is a list of log lines. Using `enumerate` (counting from 1), print the line number of every line that contains `Failed`.",
+       make=lambda r: {"l": _authlog(r).split("\n")}, given=lambda v: f"lines = {q(v['l'])}",
+       solution='for n, line in enumerate(lines, start=1):\n    if "Failed" in line:\n        print(n)',
+       hints=["enumerate(lines, start=1) gives (number, line) pairs.", 'if "Failed" in line: print(n)'], v=3),
+    Ex("5.5g", "write", "Sort by port", "`conns` is a list of `(ip, port)` tuples. Print them sorted by port (lowest first) as `ip:port`, one per line.",
+       make=lambda r: {"c": [(D.ip(r), p) for p in r.sample(list(D.PORTS), r.randrange(3, 7))]}, given=lambda v: f"conns = {q(v['c'])}",
+       solution='for ip, port in sorted(conns, key=lambda c: c[1]):\n    print(f"{ip}:{port}")',
+       hints=["key=lambda c: c[1] sorts by the second part.", 'Unpack in the loop and print f"{ip}:{port}".'], v=3),
+])
+
+extend(L6, [
+    Ex("5.6e", "write", "Lowercase the domains", "Using a list comprehension, print `domains` with every domain in lowercase.",
+       make=lambda r: {"d": [r.choice([str.upper, str.title, str.lower])(D.domain(r)) for _ in range(r.randrange(3, 6))]}, given=lambda v: f"domains = {q(v['d'])}",
+       solution="print([d.lower() for d in domains])", hints=["[expr for d in domains]", "[d.lower() for d in domains]"], v=3),
+    Ex("5.6f", "write", "Short passwords", "Using a list comprehension, print a list of the passwords in `passwords` shorter than 8 characters.",
+       make=lambda r: {"p": r.sample(["letmein", "Summer2026!", "admin", "Tr0ub4dor&3", "qwerty", "correct-horse-battery", "pass1", "Welcome1"], 5)},
+       given=lambda v: f"passwords = {q(v['p'])}",
+       solution="print([p for p in passwords if len(p) < 8])", hints=["The if goes at the end.", "[p for p in passwords if len(p) < 8]"], v=3),
+    Ex("5.6g", "write", "Users who failed", "`log` holds SSH log lines. Using a list comprehension, print a list of the user (word 6) on every line that contains ` Failed `.",
+       make=lambda r: {"l": _authlog(r)}, given=lambda v: f"log = {q(v['l'])}",
+       solution='print([line.split()[6] for line in log.splitlines() if " Failed " in line])',
+       hints=["Loop over log.splitlines(); the expression is line.split()[6].", '[line.split()[6] for line in log.splitlines() if " Failed " in line]'], v=3),
+])
+
+L7 = Lesson("5.7", "Unit review: list drills", """
+No new reading - just reps. Build lists, filter them, sort them, slice the top N and pair things up: the moves behind every report and
+every list of indicators.
+""", [
+    Ex("5.7a", "write", "Unique and sorted", "`ips` has repeats. Build a list with each IP once (use a loop, no sets yet), then print it sorted.",
+       make=lambda r: (lambda u: {"i": [r.choice(u) for _ in range(r.randrange(5, 10))]})([D.ip(r) for _ in range(4)]),
+       given=lambda v: f"ips = {q(v['i'])}",
+       solution="unique = []\nfor ip in ips:\n    if ip not in unique:\n        unique.append(ip)\nprint(sorted(unique))",
+       hints=["if ip not in unique: unique.append(ip)", "print(sorted(unique)) at the end."], v=3),
+    Ex("5.7b", "write", "Top 2 noisy hosts", "`alerts` is a list of `(host, count)` tuples. Print the 2 with the highest counts, biggest first, as `host count`.",
+       make=lambda r: {"a": list(zip(r.sample(D.HOSTS, 5), r.sample(range(1, 90), 5)))}, given=lambda v: f"alerts = {q(v['a'])}",
+       solution="for host, n in sorted(alerts, key=lambda a: a[1], reverse=True)[:2]:\n    print(host, n)",
+       hints=["Sort by the count, biggest first, then slice [:2].", "sorted(alerts, key=lambda a: a[1], reverse=True)[:2]"], v=3),
+    Ex("5.7c", "write", "Numbered worst CVEs", "`vulns` is a list of `(cve, score)` tuples. Print the 3 highest scores as a numbered list like `1. CVE-2026-1234 9.8`.",
+       make=lambda r: {"v": [(f"CVE-2026-{n}", s / 10) for n, s in zip(r.sample(range(1000, 9999), 5), r.sample(range(20, 100), 5))]},
+       given=lambda v: f"vulns = {q(v['v'])}",
+       solution='top = sorted(vulns, key=lambda v: v[1], reverse=True)[:3]\nfor i, (cve, score) in enumerate(top, start=1):\n    print(f"{i}. {cve} {score}")',
+       hints=["Sort and slice first, then enumerate the top 3.", "for i, (cve, score) in enumerate(top, start=1):"], v=3),
+    Ex("5.7d", "write", "Average of the serious ones", "`scores` is a list of CVSS scores. Print the average of the scores that are 7.0 or more, rounded to 1 place. If there are none, print `none`.",
+       make=lambda r: {"s": [r.randrange(10, 100) / 10 for _ in range(r.randrange(3, 8))]}, given=lambda v: f"scores = {q(v['s'])}",
+       solution='high = [s for s in scores if s >= 7.0]\nif high:\n    print(round(sum(high) / len(high), 1))\nelse:\n    print("none")',
+       hints=["Filter into a new list first.", "An empty list is falsy: if high: ... else: print(\"none\")"],
+       cases=[{"s": [1.0, 2.5]}, {"s": [7.0, 9.0, 3.0]}], v=3),
+    Ex("5.7e", "write", "Still unpatched", "`hosts` and `patched` are lists of the same length (`patched` holds True/False). Using `zip`, print each host that is **not** patched.",
+       make=lambda r: (lambda h: {"h": h, "p": [r.random() < 0.5 for _ in h]})(r.sample(D.HOSTS, r.randrange(3, 7))),
+       given=lambda v: f"hosts = {q(v['h'])}\npatched = {q(v['p'])}",
+       solution="for host, ok in zip(hosts, patched):\n    if not ok:\n        print(host)",
+       hints=["for host, ok in zip(hosts, patched):", "if not ok: print(host)"], cases=[{"h": ["A", "B"], "p": [False, True]}], v=3),
+    Ex("5.7f", "write", "Domains from URLs", "`urls` is a list like `https://example.com/login`. Build a list of each domain (the part after `//`, before the next `/`) once, in the order seen, and print it.",
+       make=lambda r: {"u": [D.url(r) for _ in range(r.randrange(4, 8))]}, given=lambda v: f"urls = {q(v['u'])}",
+       solution='domains = []\nfor u in urls:\n    d = u.split("/")[2]\n    if d not in domains:\n        domains.append(d)\nprint(domains)',
+       hints=['u.split("/") gives ["https:", "", "example.com", "login"].', "Index 2 is the domain; append it only if it's not already there."], v=3),
+], v=3)
+
+
 UNIT = Unit(5, "Lists and tuples", "Collect, filter, sort and rank: the tools behind every 'top 10' and every list of indicators.",
-            [L1, L2, L3, L4, L5, L6], P5)
+            [L1, L2, L3, L4, L5, L6, L7], P5)

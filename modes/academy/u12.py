@@ -1,7 +1,7 @@
 """Unit 12 - CSV and JSON: the formats every security tool exports and every API speaks."""
 import json
 
-from .course import Ex, Lesson, Unit, q
+from .course import Ex, Lesson, Unit, q, extend
 from . import data as D
 
 
@@ -169,6 +169,210 @@ Many tools write **JSON Lines** instead: one JSON object per line (EVE, Zeek, ma
        probe='print(open("tor.json", encoding="utf-8").read())', hints=["A comprehension filters the list.", "json.dump(the_list, f, indent=2)"]),
 ], key=["json.load(f) / json.dump(obj, f, indent=2)", "JSON Lines: json.loads(line) per line", "json.JSONDecodeError for broken JSON"])
 
+# ================================================================== more practice (content version 3)
+SHOW = lambda n: f'print(open("{n}", encoding="utf-8").read(), end="")'
+RD = 'with open("alerts.csv", encoding="utf-8", newline="") as f:'
+
+
+def _xfer_csv(r):
+    return "host,bytes\n" + "".join(f"{D.host(r)},{r.randrange(100, 900000)}\n" for _ in range(r.randrange(3, 8)))
+
+
+def _admin_csv(r):
+    rows = _alerts_csv(r, r.randrange(6, 12)).splitlines()
+    for i in range(1, len(rows)):
+        f = rows[i].split(",")
+        if r.random() < 0.5:
+            f[2] = r.choice(["root", "admin"])
+        rows[i] = ",".join(f)
+    return "\n".join(rows) + "\n"
+
+
+def _vt(r):
+    """A nested lookup response, shaped like a typical threat-intel API's."""
+    m = r.randrange(0, 40)
+    return {"data": {"id": D.sha256(r), "type": "file",
+                     "attributes": {"names": r.sample(["invoice.exe", "update.exe", "scan.pdf.exe", "setup.msi"], r.randrange(1, 3)),
+                                    "size": r.randrange(1000, 900000),
+                                    "last_analysis_stats": {"malicious": m, "suspicious": r.randrange(0, 5), "harmless": 70 - m, "undetected": r.randrange(0, 9)}}}}
+
+
+def _users_json(r):
+    groups = ["Domain Users", "Domain Admins", "Helpdesk", "Backup Operators", "VPN Users"]
+    return [{"name": u, "enabled": r.random() < 0.8, "groups": ["Domain Users"] + r.sample(groups[1:], r.randrange(0, 3))} for u in D.users(r, r.randrange(3, 6))]
+
+
+def _incidents(r):
+    out = []
+    for i in range(r.randrange(2, 5)):
+        ents = [{"type": "ip", "value": D.public_ip(r)}, {"type": "host", "value": D.host(r)}, {"type": "user", "value": D.user(r)}]
+        out.append({"id": f"INC-{r.randrange(1000, 9999)}", "severity": r.choice(D.SEVERITIES),
+                    "entities": r.sample(ents + [{"type": "ip", "value": D.ip(r)}], r.randrange(2, 5)),
+                    "device": ({"name": D.host(r), "os": r.choice(["Windows 11", "Ubuntu 24.04", "macOS 15"])} if r.random() < 0.7 else {"name": D.host(r)})})
+    return out
+
+
+extend(L1, [
+    Ex("12.1d", "write", "Plain csv.reader", "Using `csv.reader` (lists, not dicts), skip the header row of `alerts.csv` with `next()`, then print the host (column 1) of every row.",
+       make=lambda r: {"c": _alerts_csv(r)}, files=lambda v: {"alerts.csv": v["c"]},
+       solution=f'import csv\n\n{RD}\n    reader = csv.reader(f)\n    next(reader)\n    for row in reader:\n        print(row[1])',
+       hints=["next(reader) reads (and throws away) one row - the header.", "Each row is a list; the host is row[1]."], v=3),
+    Ex("12.1e", "write", "Total bytes", "`transfers.csv` has the header `host,bytes`. Print the total of the `bytes` column.",
+       make=lambda r: {"c": _xfer_csv(r)}, files=lambda v: {"transfers.csv": v["c"]},
+       solution='import csv\n\ntotal = 0\nwith open("transfers.csv", encoding="utf-8", newline="") as f:\n    for row in csv.DictReader(f):\n        total += int(row["bytes"])\nprint(total)',
+       hints=["Every CSV value is text.", 'total += int(row["bytes"])'], v=3),
+    Ex("12.1f", "write", "Admin trouble", "From `alerts.csv`, print the `time` of every row where the user is `root` or `admin` **and** the severity is `critical`; or `none` if there aren't any.",
+       make=lambda r: {"c": _admin_csv(r)}, files=lambda v: {"alerts.csv": v["c"]},
+       solution=f'import csv\n\nfound = False\n{RD}\n    for row in csv.DictReader(f):\n        if row["user"] in ("root", "admin") and row["severity"] == "critical":\n            print(row["time"])\n            found = True\nif not found:\n    print("none")',
+       hints=["Two conditions joined with and.", "A found flag for the none case."],
+       cases=[{"c": "time,host,user,src_ip,event,severity\nt1,h,root,1.1.1.1,x,critical\nt2,h,bob,1.1.1.1,x,critical\n"}, {"c": "time,host,user,src_ip,event,severity\nt1,h,root,1.1.1.1,x,low\n"}], v=3),
+])
+
+extend(L2, [
+    Ex("12.2c", "write", "Counts to CSV", "`hits` maps IPs to request counts. Write `hits.csv` with a header `ip,hits` and one row per IP, most hits first (ties: IP order).",
+       make=lambda r: {"h": {D.public_ip(r): r.choice([3, 7, 7, 12, 40]) for _ in range(4)}}, given=lambda v: f"hits = {q(v['h'])}",
+       solution='import csv\n\nwith open("hits.csv", "w", encoding="utf-8", newline="") as f:\n    w = csv.writer(f)\n    w.writerow(["ip", "hits"])\n    for ip, n in sorted(hits.items(), key=lambda kv: (-kv[1], kv[0])):\n        w.writerow([ip, n])',
+       probe=SHOW("hits.csv"), hints=["Rank the items first.", "w.writerow([ip, n]) - numbers are fine, csv turns them into text."], v=3),
+    Ex("12.2d", "write", "Commas inside fields", "`assets` is a list of `(host, owner, note)` tuples - owners like `Smith, J` have commas in them. Write `assets.csv` with a header `host,owner,note` using `csv.writer`, which quotes those fields for you.",
+       make=lambda r: {"a": [(D.host(r), f"{D.user(r).title()}, {r.choice('JKMR')}", r.choice(["laptop", "server, prod", "kiosk"])) for _ in range(r.randrange(2, 4))]},
+       given=lambda v: f"assets = {q(v['a'])}",
+       solution='import csv\n\nwith open("assets.csv", "w", encoding="utf-8", newline="") as f:\n    w = csv.writer(f)\n    w.writerow(["host", "owner", "note"])\n    w.writerows(assets)',
+       probe=SHOW("assets.csv"), hints=["Don't add quotes yourself - csv.writer does it when a field needs them.", "w.writerows(assets) writes them all."], v=3),
+    Ex("12.2e", "write", "Filter one CSV into another", "Read `alerts.csv` and write `critical.csv` with the **same header** and only the rows whose severity is `critical`. Use `DictReader` and `DictWriter` (`fieldnames=reader.fieldnames`).",
+       make=lambda r: {"c": _alerts_csv(r, r.randrange(5, 10))}, files=lambda v: {"alerts.csv": v["c"]},
+       solution=f'import csv\n\n{RD}\n    reader = csv.DictReader(f)\n    with open("critical.csv", "w", encoding="utf-8", newline="") as out:\n        w = csv.DictWriter(out, fieldnames=reader.fieldnames)\n        w.writeheader()\n        for row in reader:\n            if row["severity"] == "critical":\n                w.writerow(row)',
+       probe=SHOW("critical.csv"), hints=["reader.fieldnames is the header as a list.", "writeheader() once, then writerow(row) for each match."], v=3),
+    Ex("12.2f", "write", "Add rows to a CSV", "`seen.csv` already exists (with a header). **Append** a row `<ip>,<first_seen>` for each tuple in `new` - don't write the header again.",
+       make=lambda r: {"old": "ip,first_seen\n" + "".join(f"{D.public_ip(r)},{D.date_str(r)}\n" for _ in range(2)), "n": [(D.public_ip(r), D.date_str(r)) for _ in range(r.randrange(1, 4))]},
+       given=lambda v: f"new = {q(v['n'])}", files=lambda v: {"seen.csv": v["old"]},
+       solution='import csv\n\nwith open("seen.csv", "a", encoding="utf-8", newline="") as f:\n    csv.writer(f).writerows(new)',
+       probe=SHOW("seen.csv"), hints=['Mode "a" appends.', "csv.writer(f).writerows(new) - no header this time."], v=3),
+])
+
+extend(L3, [
+    Ex("12.3e", "write", "What fields are there?", "`resp` is JSON text for one object. Print its keys, sorted, as a list, then how many there are.",
+       make=lambda r: {"j": json.dumps(dict(r.sample(list({"ip": D.ip(r), "asn": r.randrange(100, 99999), "country": r.choice(D.COUNTRIES), "score": r.randrange(100), "first_seen": D.date_str(r), "tags": []}.items()), r.randrange(3, 6))))},
+       given=lambda v: f"resp = {q(v['j'])}",
+       solution='import json\n\ndata = json.loads(resp)\nprint(sorted(data))\nprint(len(data))',
+       hints=["A dict's keys are what you get when you loop or sort it.", "sorted(data) and len(data)"], v=3),
+    Ex("12.3f", "write", "Compact JSON", "Print `records` (a list of dicts) as one line of JSON with the keys sorted in each object.",
+       make=lambda r: {"r": [{"user": D.user(r), "host": D.host(r), "ok": r.random() < 0.5} for _ in range(r.randrange(2, 4))]}, given=lambda v: f"records = {q(v['r'])}",
+       solution="import json\n\nprint(json.dumps(records, sort_keys=True))",
+       hints=["No indent= gives one line.", "Watch Python's True become JSON's true."], v=3),
+    Ex("12.3g", "write", "Missing fields", "`events` is a list of JSON strings. For each, print `<host> <severity>`, using `unknown` for a missing severity.",
+       make=lambda r: {"e": [json.dumps(dict({"host": D.host(r)}, **({"severity": r.choice(D.SEVERITIES)} if r.random() < 0.6 else {}))) for _ in range(r.randrange(3, 6))]},
+       given=lambda v: f"events = {q(v['e'])}",
+       solution='import json\n\nfor text in events:\n    e = json.loads(text)\n    print(e["host"], e.get("severity", "unknown"))',
+       hints=["Parse each string with json.loads.", 'e.get("severity", "unknown")'], cases=[{"e": ['{"host": "A"}', '{"host": "B", "severity": "low"}']}], v=3),
+])
+
+extend(L4, [
+    Ex("12.4d", "write", "Write a summary file", "Read `alerts.json`. Write `summary.json`: an object mapping each `rule` to how many alerts have it, keys sorted, `indent=2`.",
+       make=lambda r: {"a": _alerts_json(r, r.randrange(4, 9))}, files=lambda v: {"alerts.json": json.dumps(v["a"])},
+       solution='import json\n\nwith open("alerts.json", encoding="utf-8") as f:\n    alerts = json.load(f)\ncounts = {}\nfor a in alerts:\n    counts[a["rule"]] = counts.get(a["rule"], 0) + 1\nwith open("summary.json", "w", encoding="utf-8") as f:\n    json.dump(counts, f, indent=2, sort_keys=True)',
+       probe='print(open("summary.json", encoding="utf-8").read())', hints=["Count into a dict as usual.", "json.dump(counts, f, indent=2, sort_keys=True)"], v=3),
+    Ex("12.4e", "write", "Settings with defaults", "Load `config.json`. Print `timeout`, `retries` and `verbose` (one per line), using defaults `5`, `3` and `False` for any that are missing.",
+       make=lambda r: {"c": dict(r.sample([("timeout", r.randrange(1, 30)), ("retries", r.randrange(0, 6)), ("verbose", r.random() < 0.5), ("target", D.host(r))], r.randrange(1, 4)))},
+       files=lambda v: {"config.json": json.dumps(v["c"], indent=2)},
+       solution='import json\n\nwith open("config.json", encoding="utf-8") as f:\n    cfg = json.load(f)\nprint(cfg.get("timeout", 5))\nprint(cfg.get("retries", 3))\nprint(cfg.get("verbose", False))',
+       hints=["json.load(f) gives a dict.", ".get(key, default) for each one."], cases=[{"c": {}}, {"c": {"timeout": 9, "retries": 0, "verbose": True}}], v=3),
+    Ex("12.4f", "write", "Write JSON Lines", "Read `alerts.json` (a list) and write `alerts.jsonl`: one alert per line, each as compact JSON with keys sorted.",
+       make=lambda r: {"a": _alerts_json(r, r.randrange(2, 5))}, files=lambda v: {"alerts.json": json.dumps(v["a"], indent=2)},
+       solution='import json\n\nwith open("alerts.json", encoding="utf-8") as f:\n    alerts = json.load(f)\nwith open("alerts.jsonl", "w", encoding="utf-8") as out:\n    for a in alerts:\n        out.write(json.dumps(a, sort_keys=True) + "\\n")',
+       probe=SHOW("alerts.jsonl"), hints=["json.dumps each alert on its own.", 'Add "\\n" after each one.'], v=3),
+])
+
+# ------------------------------------------------------------------ 12.5 nested JSON (new lesson)
+L5 = Lesson("12.5", "Nested JSON: digging into real API data", """
+Real API responses are layers of dicts and lists. The trick is to go **one level at a time** and check what each level is:
+
+```python run
+resp = {"data": {"id": "abc", "attributes": {"names": ["invoice.exe"], "last_analysis_stats": {"malicious": 41, "harmless": 12}}}}
+
+attrs = resp["data"]["attributes"]           # dict
+print(attrs["last_analysis_stats"]["malicious"])
+print(attrs["names"][0])                     # list -> index
+print(type(attrs["names"]), list(attrs))     # unsure what's there? look
+```
+
+Lists of objects inside objects are everywhere - an incident with a list of **entities**, a user with a list of **groups**:
+
+```python run
+incident = {"id": "INC-7", "entities": [{"type": "ip", "value": "203.0.113.9"}, {"type": "host", "value": "WS-0142"}]}
+for e in incident["entities"]:
+    if e["type"] == "ip":
+        print(e["value"])
+```
+
+When a whole branch might be missing, chain `.get()` with an empty dict as the default, so the next `.get()` still works:
+
+```python run
+event = {"device": {"name": "WS-0142"}}
+print(event.get("device", {}).get("os", "unknown"))
+print(event.get("network", {}).get("ip", "unknown"))
+```
+""", [
+    Ex("12.5a", "write", "How many engines flagged it?", "`resp` is JSON text from a file-reputation lookup. Print the `malicious` count from `data -> attributes -> last_analysis_stats`, then the first name in `names`.",
+       make=lambda r: {"j": json.dumps(_vt(r))}, given=lambda v: f"resp = {q(v['j'])}",
+       solution='import json\n\nattrs = json.loads(resp)["data"]["attributes"]\nprint(attrs["last_analysis_stats"]["malicious"])\nprint(attrs["names"][0])',
+       hints=["Keep a variable for the attributes level so the lines stay short.", 'attrs["names"] is a list - [0] is the first.'], v=3),
+    Ex("12.5b", "write", "Who's a Domain Admin?", "`users.json` is a list of users, each with a `groups` list. Print the name of every **enabled** user in `Domain Admins`, or `none`.",
+       make=lambda r: {"u": _users_json(r)}, files=lambda v: {"users.json": json.dumps(v["u"], indent=2)},
+       solution='import json\n\nwith open("users.json", encoding="utf-8") as f:\n    users = json.load(f)\nadmins = [u["name"] for u in users if u["enabled"] and "Domain Admins" in u["groups"]]\nif admins:\n    for name in admins:\n        print(name)\nelse:\n    print("none")',
+       hints=['"Domain Admins" in u["groups"] checks the inner list.', "Both conditions: enabled and in the group."],
+       cases=[{"u": [{"name": "a", "enabled": False, "groups": ["Domain Admins"]}]}], v=3),
+    Ex("12.5c", "write", "Every IP in the incidents", "`incidents` is a list of incident dicts, each with an `entities` list of `{\"type\": ..., \"value\": ...}`. Print every different IP value, sorted, one per line.",
+       make=lambda r: {"i": _incidents(r)}, given=lambda v: f"incidents = {q(v['i'])}",
+       solution='ips = set()\nfor inc in incidents:\n    for e in inc["entities"]:\n        if e["type"] == "ip":\n            ips.add(e["value"])\nfor ip in sorted(ips):\n    print(ip)',
+       hints=["A loop inside a loop: incidents, then each one's entities.", 'Keep the ones where e["type"] == "ip".'], v=3),
+    Ex("12.5d", "write", "OS or unknown", "For each incident in `incidents`, print `<id> <os>`, where the OS is at `device -> os` - and may be missing. Use chained `.get()`.",
+       make=lambda r: {"i": _incidents(r)}, given=lambda v: f"incidents = {q(v['i'])}",
+       solution='for inc in incidents:\n    print(inc["id"], inc.get("device", {}).get("os", "unknown"))',
+       hints=["The device dict exists but its os key may not.", 'inc.get("device", {}).get("os", "unknown")'], cases=[{"i": [{"id": "A", "device": {}}, {"id": "B"}]}], v=3),
+    Ex("12.5e", "write", "Flatten two levels", "`stats` is a dict whose values are dicts (like `{\"auth\": {\"failed\": 3}}`). Print every inner value as `outer.inner=value`, both levels sorted.",
+       make=lambda r: {"s": {k: {kk: r.randrange(0, 50) for kk in r.sample(["failed", "ok", "locked", "reset"], r.randrange(1, 4))} for k in r.sample(["auth", "vpn", "web", "dns"], 2)}},
+       given=lambda v: f"stats = {q(v['s'])}",
+       solution='for outer in sorted(stats):\n    for inner in sorted(stats[outer]):\n        print(f"{outer}.{inner}={stats[outer][inner]}")',
+       hints=["Loop over the outer keys, then the inner dict's keys.", 'f"{outer}.{inner}={stats[outer][inner]}"'], v=3),
+    Ex("12.5f", "write", "Most common tags", "Load `alerts.json` (each alert has a `tags` list). Count every tag across all alerts and print the top 3 as `<tag> <n>` (use `Counter`).",
+       make=lambda r: {"a": _alerts_json(r, r.randrange(5, 10))}, files=lambda v: {"alerts.json": json.dumps(v["a"])},
+       solution='import json\nfrom collections import Counter\n\nwith open("alerts.json", encoding="utf-8") as f:\n    alerts = json.load(f)\nc = Counter(tag for a in alerts for tag in a["tags"])\nfor tag, n in c.most_common(3):\n    print(tag, n)',
+       hints=["Two for clauses in one generator: for a in alerts for tag in a[\"tags\"].", "Or a nested loop calling c[tag] += 1."], v=3),
+], key=["Go one level at a time: resp[\"data\"][\"attributes\"]", "Lists inside objects: loop over them", "d.get(\"branch\", {}).get(\"key\", default) for missing branches"], v=3)
+
+# ------------------------------------------------------------------ 12.6 review (new lesson)
+L6 = Lesson("12.6", "Unit review: data format drills", """
+No new reading - just reps. Read CSV and JSON, filter and count, and write clean output files that other tools can import.
+""", [
+    Ex("12.6a", "write", "CSV to JSON", "Convert `alerts.csv` to `alerts.json`: a list of objects (one per row, keys from the header), `indent=2`.",
+       make=lambda r: {"c": _alerts_csv(r, r.randrange(2, 4))}, files=lambda v: {"alerts.csv": v["c"]},
+       solution=f'import csv\nimport json\n\n{RD}\n    rows = list(csv.DictReader(f))\nwith open("alerts.json", "w", encoding="utf-8") as f:\n    json.dump(rows, f, indent=2)',
+       probe='print(open("alerts.json", encoding="utf-8").read())', hints=["list(csv.DictReader(f)) gives a list of dicts.", "json.dump it straight out."], v=3),
+    Ex("12.6b", "write", "JSON to CSV", "Convert `alerts.json` to `alerts.csv` with the columns `id,host,rule,score` (in that order, header first). Ignore any other keys.",
+       make=lambda r: {"a": _alerts_json(r, r.randrange(2, 5))}, files=lambda v: {"alerts.json": json.dumps(v["a"])},
+       solution='import csv\nimport json\n\nwith open("alerts.json", encoding="utf-8") as f:\n    alerts = json.load(f)\nwith open("alerts.csv", "w", encoding="utf-8", newline="") as f:\n    w = csv.DictWriter(f, fieldnames=["id", "host", "rule", "score"], extrasaction="ignore")\n    w.writeheader()\n    w.writerows(alerts)',
+       probe=SHOW("alerts.csv"), hints=["DictWriter with your four fieldnames.", 'extrasaction="ignore" skips keys that aren\'t columns (otherwise it raises an error).'], v=3),
+    Ex("12.6c", "write", "Average score per rule", "Load `alerts.json`. For each `rule` (sorted), print the rule and its average score rounded to 1 place, like `Malware 63.5`.",
+       make=lambda r: {"a": _alerts_json(r, r.randrange(4, 10))}, files=lambda v: {"alerts.json": json.dumps(v["a"])},
+       solution='import json\n\nwith open("alerts.json", encoding="utf-8") as f:\n    alerts = json.load(f)\nscores = {}\nfor a in alerts:\n    scores.setdefault(a["rule"], []).append(a["score"])\nfor rule in sorted(scores):\n    print(rule, round(sum(scores[rule]) / len(scores[rule]), 1))',
+       hints=["Group the scores into a dict of lists.", "Average each list."], v=3),
+    Ex("12.6d", "write", "Biggest transfer per host", "`transfers.csv` has `host,bytes`. Print each host (sorted) with its **largest** single transfer.",
+       make=lambda r: {"c": _xfer_csv(r) + "".join(f"{D.host(r)},{r.randrange(100, 900000)}\n" for _ in range(4))}, files=lambda v: {"transfers.csv": v["c"]},
+       solution='import csv\n\nbiggest = {}\nwith open("transfers.csv", encoding="utf-8", newline="") as f:\n    for row in csv.DictReader(f):\n        b = int(row["bytes"])\n        if b > biggest.get(row["host"], -1):\n            biggest[row["host"]] = b\nfor host in sorted(biggest):\n    print(host, biggest[host])',
+       hints=["Keep the biggest so far per host in a dict.", "Compare with biggest.get(host, -1) so a new host always counts."], v=3),
+    Ex("12.6e", "write", "Broken JSON Lines report", "Read `events.jsonl`. Print `bad line <n>` (n from 1) for every line that isn't valid JSON, then `ok <count>` for the good ones.",
+       make=lambda r: {"l": [json.dumps({"type": r.choice(["dns", "http"]), "src": D.ip(r)}) if r.random() < 0.75 else r.choice(['{"type": "dns"', "not json", '{"src": }']) for _ in range(r.randrange(4, 9))]},
+       files=lambda v: {"events.jsonl": "\n".join(v["l"]) + "\n"},
+       solution='import json\n\nok = 0\nwith open("events.jsonl", encoding="utf-8") as f:\n    for n, line in enumerate(f, start=1):\n        try:\n            json.loads(line)\n        except json.JSONDecodeError:\n            print("bad line", n)\n        else:\n            ok += 1\nprint("ok", ok)',
+       hints=["enumerate(f, start=1) numbers the lines.", "try json.loads; except json.JSONDecodeError."], v=3),
+    Ex("12.6f", "write", "Merge intel into alerts", "`alerts` is a list of dicts with an `ip`; `intel.json` maps IPs to scores. Print `<ip> <score>` for each alert, with `-` for IPs not in the intel file.",
+       make=lambda r: (lambda ips: {"a": [{"ip": r.choice(ips), "host": D.host(r)} for _ in range(r.randrange(3, 6))], "i": {ip: r.randrange(0, 100) for ip in r.sample(ips, 2)}})([D.public_ip(r) for _ in range(4)]),
+       given=lambda v: f"alerts = {q(v['a'])}", files=lambda v: {"intel.json": json.dumps(v["i"])},
+       solution='import json\n\nwith open("intel.json", encoding="utf-8") as f:\n    intel = json.load(f)\nfor a in alerts:\n    print(a["ip"], intel.get(a["ip"], "-"))',
+       hints=["Load the intel dict once, before the loop.", 'intel.get(a["ip"], "-")'], v=3),
+], v=3)
+
+
 # ------------------------------------------------------------------ Unit 12 project
 def _p12_make(r):
     ips = [D.public_ip(r) for _ in range(5)]
@@ -203,4 +407,16 @@ Enrich your alerts with threat intel - without calling any API.
               "Filter out None scores before comparing with >= or max()."], project=True,
        cases=[{"intel": {}, "csv": "time,host,user,src_ip,event\nt,h,u,1.1.1.1,login_failed\n"}])
 
-UNIT = Unit(12, "CSV and JSON", "Read and write the formats every security tool exports and every API speaks.", [L1, L2, L3, L4], P12)
+QUIZ12 = [
+    Ex("12.q1", "mcq", "DictReader", "With `csv.DictReader`, what is each row?",
+       options=["A dict keyed by the header row's column names", "A list of the fields in the order they appear", "One string holding the whole line, commas and all", "A tuple of the row number and the line's text"],
+       answer=0, why="DictReader uses the first line as the keys, so you can write row[\"user\"] instead of counting positions."),
+    Ex("12.q2", "mcq", "loads or load", "What's the difference between `json.loads(text)` and `json.load(f)`?",
+       options=["loads reads a string; load reads from an open file", "loads makes a list; load makes a dict", "loads checks the JSON is valid; load doesn't", "loads works for JSON Lines; load for one object"],
+       answer=0, why="The s in loads is for string. load (and dump) work with file objects; loads (and dumps) with strings."),
+    Ex("12.q3", "mcq", "JSON Lines", "A tool exports JSON Lines (`.jsonl`). How do you read it?",
+       options=["json.loads() each line - every line is its own JSON object", "json.load() the whole file - it's one big JSON array", "csv.reader() it - JSON Lines are comma-separated", "eval() each line - it's safe because it's from a tool"],
+       answer=0, why="JSON Lines holds one complete JSON object per line, so you loop over the lines and json.loads() each. Never eval() data."),
+]
+
+UNIT = Unit(12, "CSV and JSON", "Read and write the formats every security tool exports and every API speaks.", [L1, L2, L3, L4, L5, L6], P12, quiz=QUIZ12)

@@ -1769,8 +1769,8 @@
    },
    {
     "n": 3,
-    "sel": "#qz-ans",
-    "label": "Type exactly what it prints"
+    "sel": ".ac-picks",
+    "label": "Pick the exact output"
    }
   ],
   "where": "25-academy.md \u203a Test-outs"

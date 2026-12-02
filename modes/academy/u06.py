@@ -1,5 +1,5 @@
 """Unit 6 - Dictionaries and sets: counting per user/IP, grouping, de-duplicating and comparing indicator lists."""
-from .course import Ex, Lesson, Unit, q
+from .course import Ex, Lesson, Unit, q, extend
 from . import data as D
 
 
@@ -272,5 +272,142 @@ Print exactly:
        cases=[{"l": ["d t sshd: Failed password for root from 1.1.1.1 port 1", "d t sshd: Failed password for bob from 1.1.1.1 port 1",
                      "d t sshd: Accepted password for bob from 2.2.2.2 port 1", "d t sshd: Failed password for amy from 3.3.3.3 port 1"], "feed": ["3.3.3.3", "9.9.9.9"]}])
 
+# ================================================================== more practice (content version 3)
+def _hits(r, n=None):
+    pool = [D.public_ip(r) for _ in range(4)]
+    return [r.choice(pool) for _ in range(n or r.randrange(6, 12))]
+
+
+extend(L1, [
+    Ex("6.1e", "write", "Update a count", "`alerts` maps hosts to alert counts. `host` just had one more alert. Add 1 to its count, then print its new count.",
+       make=lambda r: (lambda d: {"a": d, "h": r.choice(list(d))})({h: r.randrange(1, 30) for h in r.sample(D.HOSTS, 3)}),
+       given=lambda v: f"alerts = {q(v['a'])}\nhost = {q(v['h'])}",
+       solution="alerts[host] = alerts[host] + 1\nprint(alerts[host])", hints=["Read the old value, add 1, store it back.", "alerts[host] += 1 works too."], v=3),
+    Ex("6.1f", "write", "Remove a host", "`owners` maps hosts to owners. `host` was decommissioned: remove it from the dict with `del`, then print the dict.",
+       make=lambda r: (lambda d: {"o": d, "h": r.choice(list(d))})(dict(zip(r.sample(D.HOSTS, 3), D.users(r, 3)))),
+       given=lambda v: f"owners = {q(v['o'])}\nhost = {q(v['h'])}",
+       solution="del owners[host]\nprint(owners)", hints=["del removes a key and its value.", "del owners[host]"], v=3),
+    Ex("6.1g", "write", "Build a lookup", "`ports` and `names` are lists of the same length. Build a dict mapping each port to its name with a loop over `zip`, then print the dict.",
+       make=lambda r: (lambda p: {"p": p, "n": [D.PORTS[x] for x in p]})(r.sample(list(D.PORTS), r.randrange(2, 5))),
+       given=lambda v: f"ports = {q(v['p'])}\nnames = {q(v['n'])}",
+       solution="lookup = {}\nfor port, name in zip(ports, names):\n    lookup[port] = name\nprint(lookup)",
+       hints=["Start with lookup = {}.", "for port, name in zip(ports, names): lookup[port] = name"], v=3),
+])
+
+extend(L2, [
+    Ex("6.2e", "write", "Severity tally", "`alerts` is a list of severities. Count each one in a dict with `.get()`, then print the dict.",
+       make=lambda r: {"a": [r.choice(D.SEVERITIES) for _ in range(r.randrange(5, 12))]}, given=lambda v: f"alerts = {q(v['a'])}",
+       solution="counts = {}\nfor a in alerts:\n    counts[a] = counts.get(a, 0) + 1\nprint(counts)",
+       hints=["counts = {} before the loop.", "counts[a] = counts.get(a, 0) + 1"], v=3),
+    Ex("6.2f", "write", "Bytes per IP", "`flows` is a list of `(ip, bytes)` tuples. Total the bytes for each IP in a dict, then print the dict.",
+       make=lambda r: (lambda pool: {"f": [(r.choice(pool), r.randrange(100, 50_000)) for _ in range(r.randrange(4, 9))]})([D.ip(r) for _ in range(3)]),
+       given=lambda v: f"flows = {q(v['f'])}",
+       solution="totals = {}\nfor ip, b in flows:\n    totals[ip] = totals.get(ip, 0) + b\nprint(totals)",
+       hints=["Same as counting, but add b instead of 1.", "totals[ip] = totals.get(ip, 0) + b"], v=3),
+    Ex("6.2g", "write", "Owner or unassigned", "`owners` maps hosts to owners. For each host in `hosts`, print `<host>: <owner>`, using `unassigned` when the host has no owner.",
+       make=lambda r: (lambda h: {"o": dict(zip(h[:2], D.users(r, 2))), "h": r.sample(h, 3)})(r.sample(D.HOSTS, 4)),
+       given=lambda v: f"owners = {q(v['o'])}\nhosts = {q(v['h'])}",
+       solution='for h in hosts:\n    print(f"{h}: {owners.get(h, \'unassigned\')}")',
+       hints=[".get() takes a default for missing keys.", 'owners.get(h, "unassigned")'], v=3),
+])
+
+extend(L3, [
+    Ex("6.3e", "write", "Over the limit", "`fails` maps users to failure counts. Print every user with more than `limit` failures, as `<user> <count>`, in the dict's order.",
+       make=lambda r: {"f": {u: r.randrange(0, 20) for u in D.users(r, 5)}, "l": r.randrange(3, 10)},
+       given=lambda v: f"fails = {q(v['f'])}\nlimit = {v['l']}",
+       solution="for user, n in fails.items():\n    if n > limit:\n        print(user, n)",
+       hints=["for user, n in fails.items():", "if n > limit: print(user, n)"], cases=[{"f": {"a": 1}, "l": 5}], v=3),
+    Ex("6.3f", "write", "Quietest host", "`counts` maps hosts to alert counts. Print the host with the **fewest** alerts.",
+       make=lambda r: {"c": dict(zip(r.sample(D.HOSTS, 4), r.sample(range(0, 60), 4)))}, given=lambda v: f"counts = {q(v['c'])}",
+       solution="print(min(counts.items(), key=lambda kv: kv[1])[0])",
+       hints=["min() takes key= just like max().", "min(counts.items(), key=lambda kv: kv[1])[0]"], v=3),
+    Ex("6.3g", "write", "Ranked, ties alphabetical", "`hits` maps IPs to request counts. Print every IP as `<ip> <count>`, biggest count first; when two counts tie, the IPs go in alphabetical order.",
+       make=lambda r: {"h": {D.public_ip(r): r.choice([3, 5, 5, 8, 12]) for _ in range(5)}}, given=lambda v: f"hits = {q(v['h'])}",
+       solution="for ip, n in sorted(hits.items(), key=lambda kv: (-kv[1], kv[0])):\n    print(ip, n)",
+       hints=["A key can be a tuple: sort by the first part, then the second.", "key=lambda kv: (-kv[1], kv[0]) - the minus puts big counts first."],
+       cases=[{"h": {"b": 2, "a": 2, "c": 9}}], v=3),
+])
+
+extend(L4, [
+    Ex("6.4d", "write", "Hosts per severity", "`alerts` is a list of `(host, severity)` tuples. Group the hosts by severity (dict of lists, in order), then print the dict.",
+       make=lambda r: {"a": [(r.choice(D.HOSTS), r.choice(D.SEVERITIES)) for _ in range(r.randrange(3, 8))]}, given=lambda v: f"alerts = {q(v['a'])}",
+       solution="groups = {}\nfor host, sev in alerts:\n    if sev not in groups:\n        groups[sev] = []\n    groups[sev].append(host)\nprint(groups)",
+       hints=["The severity is the key; the host gets appended.", "if sev not in groups: groups[sev] = []"], v=3),
+    Ex("6.4e", "write", "Events per user with setdefault", "`events` is a list of `\"user:event\"` strings. Group the events by user using `setdefault`, then print each user and their events like `alice ['login_failed', 'vpn_connect']`.",
+       make=lambda r: (lambda us: {"e": [f"{r.choice(us)}:{r.choice(D.EVENTS)}" for _ in range(r.randrange(3, 8))]})(D.users(r, 3)),
+       given=lambda v: f"events = {q(v['e'])}",
+       solution='by_user = {}\nfor item in events:\n    user, event = item.split(":")\n    by_user.setdefault(user, []).append(event)\nfor user, evs in by_user.items():\n    print(user, evs)',
+       hints=['user, event = item.split(":")', "by_user.setdefault(user, []).append(event)"], v=3),
+    Ex("6.4f", "write", "Most spread-out user", "`by_user` maps users to lists of IPs (with repeats). Print the user with the most **different** IPs, then that number. If two tie, the one that comes first in the dict wins.",
+       make=lambda r: (lambda pool: {"b": {u: [r.choice(pool) for _ in range(k)] for u, k in zip(D.users(r, 3), r.sample(range(1, 7), 3))}})([D.ip(r) for _ in range(6)]),
+       given=lambda v: f"by_user = {q(v['b'])}",
+       solution="best = None\nbest_n = -1\nfor user, ips in by_user.items():\n    n = len(set(ips))\n    if n > best_n:\n        best, best_n = user, n\nprint(best)\nprint(best_n)",
+       hints=["len(set(ips)) counts the different IPs in one list.", "Keep the best user and count so far as you loop."],
+       cases=[{"b": {"a": ["1", "1", "1"], "b": ["1", "2"]}}], v=3),
+])
+
+extend(L5, [
+    Ex("6.5e", "write", "Collect into a set", "`log` holds SSH log lines. Build a set of the source IPs (word 8) with `.add()` as you loop, then print how many there are.",
+       make=lambda r: {"l": "\n".join(_auth(r))}, given=lambda v: f"log = {q(v['l'])}",
+       solution="ips = set()\nfor line in log.splitlines():\n    ips.add(line.split()[8])\nprint(len(ips))",
+       hints=["Start with ips = set() - not {}.", "ips.add(line.split()[8])"], v=3),
+    Ex("6.5f", "write", "Seen before?", "`stream` is a list of file hashes in the order they arrived. Print `NEW <hash>` the first time a hash shows up and `REPEAT <hash>` every time after. Use a set of the ones seen.",
+       make=lambda r: (lambda pool: {"s": [r.choice(pool) for _ in range(r.randrange(4, 8))]})([D.md5(r) for _ in range(3)]),
+       given=lambda v: f"stream = {q(v['s'])}",
+       solution='seen = set()\nfor h in stream:\n    if h in seen:\n        print("REPEAT", h)\n    else:\n        print("NEW", h)\n        seen.add(h)',
+       hints=["Check the set first, then add.", 'if h in seen: print("REPEAT", h) else: print("NEW", h) and seen.add(h)'], v=3),
+    Ex("6.5g", "write", "Repeat offenders", "`ips` is a list of source IPs. Print, sorted as a list, the IPs that appear **more than once**.",
+       make=lambda r: {"i": _hits(r)}, given=lambda v: f"ips = {q(v['i'])}",
+       solution="seen = set()\nrepeat = set()\nfor ip in ips:\n    if ip in seen:\n        repeat.add(ip)\n    seen.add(ip)\nprint(sorted(repeat))",
+       hints=["Two sets: everything seen, and the ones seen again.", "If it's already in seen, add it to repeat."], cases=[{"i": ["a", "b"]}], v=3),
+])
+
+extend(L6, [
+    Ex("6.6e", "write", "Either list", "`feed_a` and `feed_b` are sets of bad domains from two threat feeds. Print every domain on **either** feed, sorted, as a list.",
+       make=lambda r: {"a": set(r.sample(D.TLDS_BAD, 3)), "b": set(r.sample(D.TLDS_BAD, 3))}, given=lambda v: f"feed_a = {q(sorted(v['a']))}\nfeed_b = {q(sorted(v['b']))}".replace("[", "{").replace("]", "}"),
+       solution="print(sorted(feed_a | feed_b))", hints=["| is union: in either set.", "sorted(feed_a | feed_b)"], v=3),
+    Ex("6.6f", "write", "Only one feed", "`feed_a` and `feed_b` are sets of bad IPs. Print the IPs that are on **exactly one** of the two feeds, sorted, as a list.",
+       make=lambda r: (lambda pool: {"a": r.sample(pool, 3), "b": r.sample(pool, 3)})([D.public_ip(r) for _ in range(5)]),
+       given=lambda v: f"feed_a = set({q(v['a'])})\nfeed_b = set({q(v['b'])})",
+       solution="print(sorted(feed_a ^ feed_b))", hints=["^ is symmetric difference: in one but not both.", "sorted(feed_a ^ feed_b)"], v=3),
+    Ex("6.6g", "write", "Accounts to review", "`ad_users` is a list of accounts in Active Directory and `hr_staff` a list of current employees. Print the accounts with no matching employee, sorted, one per line.",
+       make=lambda r: (lambda u: {"a": u[:5] + ["svc_backup"], "h": r.sample(u[:5], 3) + u[5:]})(D.users(r, 7)),
+       given=lambda v: f"ad_users = {q(v['a'])}\nhr_staff = {q(v['h'])}",
+       solution="for user in sorted(set(ad_users) - set(hr_staff)):\n    print(user)",
+       hints=["Turn both lists into sets, then subtract.", "sorted(set(ad_users) - set(hr_staff))"], v=3),
+])
+
+L7 = Lesson("6.7", "Unit review: count, group, compare", """
+No new reading - just reps. Count per key, group into lists, rank by count, and compare lists with set math: the core of nearly every
+log report you'll ever write.
+""", [
+    Ex("6.7a", "write", "Top user by failures", "`log` holds SSH log lines. Count the **Failed** logins per user (word 6), then print the user with the most and their count. Ties: alphabetical first.",
+       make=lambda r: {"l": "\n".join(_auth(r) + [D.auth_line(r, ok=False, who="root")])}, given=lambda v: f"log = {q(v['l'])}",
+       solution='fails = {}\nfor line in log.splitlines():\n    parts = line.split()\n    if parts[3] == "Failed":\n        fails[parts[6]] = fails.get(parts[6], 0) + 1\nuser, n = sorted(fails.items(), key=lambda kv: (-kv[1], kv[0]))[0]\nprint(user, n)',
+       hints=["Count with .get(), then rank with key=lambda kv: (-kv[1], kv[0]).", "The first item of the ranked list is the winner."], v=3),
+    Ex("6.7b", "write", "Ports per host, counted", "`scan` is a list of `\"host:port\"` strings (a host can repeat a port). Print each host with the number of **different** ports it has, like `WS-0142 3`, hosts sorted A-Z.",
+       make=lambda r: {"s": [f"{r.choice(D.HOSTS[:4])}:{D.port(r)}" for _ in range(r.randrange(5, 12))]}, given=lambda v: f"scan = {q(v['s'])}",
+       solution='ports = {}\nfor item in scan:\n    host, port = item.split(":")\n    ports.setdefault(host, set()).add(port)\nfor host in sorted(ports):\n    print(host, len(ports[host]))',
+       hints=["A dict of sets: setdefault(host, set()).add(port).", "Loop over sorted(ports) and print len() of each set."], v=3),
+    Ex("6.7c", "write", "New since yesterday", "`yesterday` and `today` are lists of domains visited. Print the domains seen today but **not** yesterday, sorted, one per line; or `nothing new`.",
+       make=lambda r: {"y": r.sample(D.DOMAINS, 4), "t": r.sample(D.DOMAINS, 4)}, given=lambda v: f"yesterday = {q(v['y'])}\ntoday = {q(v['t'])}",
+       solution='new = set(today) - set(yesterday)\nif new:\n    for d in sorted(new):\n        print(d)\nelse:\n    print("nothing new")',
+       hints=["set(today) - set(yesterday)", "An empty set is falsy."], cases=[{"y": ["a", "b"], "t": ["b"]}], v=3),
+    Ex("6.7d", "write", "Severity report", "`alerts` is a list of severities. Print the count for each of `critical`, `high`, `medium`, `low` - in that order, one per line like `critical: 2` - showing 0 for any that never appear.",
+       make=lambda r: {"a": [r.choice(D.SEVERITIES[1:]) for _ in range(r.randrange(3, 9))]}, given=lambda v: f"alerts = {q(v['a'])}",
+       solution='counts = {}\nfor a in alerts:\n    counts[a] = counts.get(a, 0) + 1\nfor sev in ["critical", "high", "medium", "low"]:\n    print(f"{sev}: {counts.get(sev, 0)}")',
+       hints=["Count first, then loop over the four names in the order you want.", "counts.get(sev, 0) gives 0 for missing ones."], v=3),
+    Ex("6.7e", "write", "Users per IP", "`log` holds SSH log lines. Group the **different** users (word 6) per source IP (word 8). Print each IP that was used by 2 or more users, sorted, with its users sorted, like `203.0.113.9 ['admin', 'root']`.",
+       make=lambda r: {"l": "\n".join(_auth(r, 12))}, given=lambda v: f"log = {q(v['l'])}",
+       solution="users = {}\nfor line in log.splitlines():\n    parts = line.split()\n    users.setdefault(parts[8], set()).add(parts[6])\nfor ip in sorted(users):\n    if len(users[ip]) >= 2:\n        print(ip, sorted(users[ip]))",
+       hints=["A dict of sets, keyed by IP.", "Print only the ones with len() >= 2, with sorted() on both."],
+       cases=[{"l": "d t sshd: Failed password for a from 1.1.1.1 port 1\nd t sshd: Failed password for b from 1.1.1.1 port 1"}], v=3),
+    Ex("6.7f", "write", "Invert the map", "`owners` maps hosts to owners (one owner can have several hosts). Build a dict of owner → list of their hosts (in order), then print it.",
+       make=lambda r: (lambda us: {"o": {h: r.choice(us) for h in r.sample(D.HOSTS, 5)}})(D.users(r, 3)), given=lambda v: f"owners = {q(v['o'])}",
+       solution="by_owner = {}\nfor host, owner in owners.items():\n    by_owner.setdefault(owner, []).append(host)\nprint(by_owner)",
+       hints=["Loop over owners.items(); the owner becomes the key.", "by_owner.setdefault(owner, []).append(host)"], v=3),
+], v=3)
+
+
 UNIT = Unit(6, "Dictionaries and sets", "Count per user and per IP, group events, de-duplicate indicators and compare lists with set math.",
-            [L1, L2, L3, L4, L5, L6], P6)
+            [L1, L2, L3, L4, L5, L6, L7], P6)

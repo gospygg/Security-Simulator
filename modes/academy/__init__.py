@@ -31,9 +31,11 @@ for _u in UNITS:
             EX_UNIT[_x.id] = _u
     EX_BY[_u.project.id] = _u.project
     EX_UNIT[_u.project.id] = _u
-    for _x in _u.quiz:
+    for _x in _u.quiz + [r for _l in _u.lessons for r in _l.readers]:
         EX_BY[_x.id] = _x
         EX_UNIT[_x.id] = _u
+# the newest content version: saves from before it keep every lesson they'd finished finished (see _migrate)
+CONTENT_V = max([_l.v for _u in UNITS for _l in _u.lessons] + [_x.v for _x in EX_BY.values()])
 RANKS = [(0, "Hello, World"), (150, "Script Kiddie (the good kind)"), (500, "Junior Scripter"), (1200, "Automation Analyst"), (2500, "Tool Builder"),
          (4500, "Security Developer"), (7500, "Detection Engineer")]
 DRILL_FORMATS = {"read": ("Read it", "Read the code, then type what it prints."), "gap": ("Fill the gaps", "Key lines are blanked out as ___. Put them back."),
@@ -52,6 +54,7 @@ def _load():
     global _data
     if _data is None:
         d = store.load("academy")
+        fresh = "xp" not in d
         d.setdefault("xp", 0)
         d.setdefault("minutes", 0.0)
         d.setdefault("last_seen", time.time())
@@ -63,7 +66,11 @@ def _load():
         d.setdefault("session", None)   # a drill or a test-out in progress
         d.setdefault("last", None)      # where you were: {"page", "id"}
         d.setdefault("stats", {"checks": 0, "passes": 0, "first_try": 0, "runs": 0, "hints": 0, "reveals": 0, "examples": 0})
+        d.setdefault("les_done", {})    # lesson id -> True: finished before new exercises arrived, so it stays finished
+        d.setdefault("cv_start", CONTENT_V if fresh else 1)   # the content version this save started on (newer things show as new)
+        d.setdefault("cv", CONTENT_V if fresh else 1)
         _data = d
+        _migrate(d)
     return _data
 
 
@@ -100,7 +107,29 @@ def _ex_done(x):
 
 
 def _lesson_done(l):
-    return all(_ex_done(x) for x in l.exercises)
+    return bool(_load()["les_done"].get(l.id)) or all(_ex_done(x) for x in l.exercises)
+
+
+def _migrate(d):
+    """New content never re-locks anything you'd reached. For each content version a save hasn't seen yet: a lesson whose older
+    exercises were all passed stays finished, and a brand-new lesson counts as finished if you'd already finished every older lesson
+    before it in its unit (or the unit). Its exercises still show as new, to do whenever you like."""
+    done = lambda xid: bool(d["ex"].get(xid, {}).get("done"))
+    for ver in range(d.get("cv", 1) + 1, CONTENT_V + 1):
+        for u in UNITS:
+            unit_done = done(u.project.id) or bool(d["units"].get(u.id, {}).get("tested_out"))
+            before_ok = True                     # every older lesson so far in this unit is finished
+            for l in u.lessons:
+                if l.v >= ver:                   # a lesson that's new in this version
+                    if unit_done or before_ok:
+                        d["les_done"][l.id] = True
+                    continue
+                old = [x for x in l.exercises if x.v < ver]
+                if d["les_done"].get(l.id) or (old and all(done(x.id) for x in old)):
+                    d["les_done"][l.id] = True
+                else:
+                    before_ok = False
+    d["cv"] = CONTENT_V
 
 
 def _unit_done(u):
@@ -218,7 +247,7 @@ def ex_view(x, seed=None, fmt=None):
     st = d["ex"].get(x.id, {})
     out = {"id": x.id, "kind": x.kind, "title": x.title, "prompt": x.text(v), "done": bool(st.get("done")), "project": x.project,
            "hints_total": len(x.hints), "hints_used": st.get("hints", 0), "hints": x.hints[:st.get("hints", 0)], "revealed": bool(st.get("revealed")),
-           "drill": x.drill, "steps": x.steps}
+           "drill": x.drill, "steps": x.steps, "new": x.v > d["cv_start"] and not st.get("done")}
     if x.kind in ("write", "fix"):
         out["given"] = x.given(v)
         out["files"] = x.files(v)
@@ -258,7 +287,8 @@ def hub():
         for l in u.lessons:
             n = len(l.exercises)
             k = sum(_ex_done(x) for x in l.exercises)
-            ls.append({"id": l.id, "title": l.title, "done": k, "total": n, "status": "done" if k == n else ("open" if _lesson_open(l) else "locked")})
+            ls.append({"id": l.id, "title": l.title, "done": k, "total": n, "status": "done" if _lesson_done(l) else ("open" if _lesson_open(l) else "locked"),
+                       "new": any(x.v > d["cv_start"] and not _ex_done(x) for x in l.exercises)})
         units.append({"id": u.id, "n": u.n, "title": u.title, "blurb": u.blurb, "lessons": ls, "open": _unit_open(u), "done": _unit_done(u),
                       "tested_out": bool(st.get("tested_out")), "quiz_best": st.get("quiz_best"),
                       "project": {"id": u.project.id, "title": u.project.title, "status": _status(u.project)}})
@@ -441,7 +471,7 @@ def _drill_rec(xid):
 
 
 def _drill_fmt(x, level, rng):
-    ladder = {0: [("read", 1)], 1: [("gap", 1)], 2: [("gap", 3), ("fix", 2), ("read", 1)], 3: [("write", 3), ("fix", 1)],
+    ladder = {0: [("gap", 1)], 1: [("gap", 1)], 2: [("gap", 3), ("fix", 2)], 3: [("write", 3), ("fix", 1)],
               4: [("write", 3), ("recall", 2), ("fix", 1)], 5: [("recall", 4), ("write", 1), ("fix", 1)]}
     if level > 0 and rng.random() < 0.15:
         level -= 1
@@ -602,25 +632,129 @@ def quiz_start(body):
     if not _unit_open(u):
         raise ModeError("This unit isn't open yet.")
     d = _load()
-    rng = random.Random()
-    pool = [x for l in u.lessons for x in l.exercises if x.kind == "predict" or (x.kind in ("write", "fix") and x.make)]   # data-driven: worth predicting
-    mcqs = [x for l in u.lessons for x in l.exercises if x.kind == "mcq"] + u.quiz
-    items = []
-    for x in rng.sample(mcqs, min(2, len(mcqs))):
-        items.append({"ex": x.id, "type": "mcq"})
-    for x in rng.sample(pool, min(QUIZ_N - len(items), len(pool))):
-        items.append({"ex": x.id, "type": "predict", "seed": rng.randrange(1, 10 ** 9)})
-    rng.shuffle(items)
+    items = _quiz_items(u, random.Random())
     d["session"] = {"kind": "quiz", "unit": u.id, "title": f"Unit {u.n} test-out", "items": items, "i": 0, "answers": [], "right": 0, "t0": time.time()}
     return quiz_view()
+
+
+def _quiz_items(u, rng):
+    mcqs = [x for l in u.lessons for x in l.exercises if x.kind == "mcq"] + u.quiz
+    rng.shuffle(mcqs)
+    items = [{"ex": x.id, "type": "mcq"} for x in mcqs[:2]]
+    pool = _pick_pool(u)
+    rng.shuffle(pool)
+    for x in pool:
+        if len(items) >= QUIZ_N:
+            break
+        it = _pick_item(x, rng)
+        if it:
+            items.append(it)
+    for x in mcqs[2:]:                       # a unit with little readable code (the practice network) tops up with more explain questions
+        if len(items) >= QUIZ_N:
+            break
+        items.append({"ex": x.id, "type": "mcq"})
+    rng.shuffle(items)
+    return items
+
+
+def _pick_pool(u):
+    """Code worth reading for a test-out: data-driven exercises (and the old "what does it print" questions) whose whole story is
+    on screen - no hidden files, lab or command line."""
+    xs = [r for l in u.lessons for r in l.readers] + [x for l in u.lessons for x in l.exercises if x.kind in ("write", "fix") and x.make]
+    return [x for x in xs if not (x.setup_fn or x.stdin_fn)]
+
+
+def _shown_code(x, v):
+    if x.kind == "predict":
+        return x.predict_code(v)
+    head = ""
+    for name, body in (x.files(v) or {}).items():         # files the code reads, shown as comments so the whole story is on screen
+        lines = str(body).rstrip("\n").split("\n")
+        if len(lines) > 12:
+            return None
+        head += f"# --- {name} contains:\n" + "".join(f"#   {ln}\n" for ln in lines)
+    if x.argv(v):
+        head += "# --- run as: python main.py " + " ".join(x.argv(v)) + "\n"
+    return (head + "\n" if head else "") + x.given(v) + x.solution + x.probe_code(v)
+
+
+# Typical slips, used to make the wrong answers of a pick-the-output question: each one changes a single thing in the code, and the
+# changed code is run on the SAME data. So every wrong option is something a near-miss reading of this code would print - you can't
+# spot the right one by matching numbers or by its length; you have to read the code.
+_SLIPS = [(r">=", ">"), (r"(?<![<>=!])>(?!=)", ">="), (r"<=", "<"), (r"(?<![<>=!])<(?!=)", "<="), (r"==", "!="), (r" and ", " or "), (r" or ", " and "),
+          (r"\[0\]", "[-1]"), (r"\[-1\]", "[0]"), (r"\[1\]", "[0]"), (r"\[2\]", "[1]"), (r"\[(\d+)\]", lambda m: f"[{int(m.group(1)) + 1}]"),
+          (r"\[:(\d+)\]", lambda m: f"[:{int(m.group(1)) + 1}]"), (r"\[(-?\d+):\]", lambda m: f"[{int(m.group(1)) + 1}:]"), (r" \+ 1\b", ""),
+          (r" - 1\b", ""), (r"//", "%"), (r"(?<!/)/(?!/)", "//"), (r"%(?=\s)", "//"), (r"\.lower\(\)", ""), (r"\.upper\(\)", ".lower()"),
+          (r"\.strip\(\)", ""), (r"\+= 1\b", "+= 2"), (r"reverse=True", "reverse=False"), (r"sorted\(([^()]*)\)", r"sorted(\1, reverse=True)"),
+          (r"\bbreak\b", "continue"), (r"\bTrue\b", "False"), (r"\bnot ", ""), (r"\bmax\(", "min("), (r"\bmin\(", "max("),
+          (r"round\(([^,()]+), 1\)", r"round(\1, 2)"), (r'", "\.join', '",".join'), (r'" \| "', '"|"'), (r"\.split\(\)", '.split(" ")'),
+          (r"range\((\w+), (\w+) \+ 1\)", r"range(\1, \2)"), (r"range\((\w+)\)", r"range(1, \1)"), (r"\.items\(\)", ".items()"),
+          (r"\blen\(", "1 + len("),
+          # numbers in comparisons and arithmetic one off, formats, and the standard library's look-alike choices
+          (r"(?<=[<>=] )(\d+)\b", lambda m: str(int(m.group(1)) + 1)), (r"(?<=[<>=] )(\d+)\b", lambda m: str(int(m.group(1)) - 1)),
+          (r"(?<=[*+-] )(\d+)\b", lambda m: str(int(m.group(1)) + 1)), (r":\.1f", ":.2f"), (r":\.2f", ":.1f"), (r":>", ":<"), (r":<", ":>"),
+          (r"\bsha256\b", "sha1"), (r"\bmd5\b", "sha1"), (r"\bsha1\b", "md5"), (r"is_private", "is_global"), (r"is_global", "is_private"),
+          (r"most_common\((\d+)\)", lambda m: f"most_common({int(m.group(1)) + 1})"), (r"%H", "%M"), (r"%M", "%H"), (r"%d", "%m"),
+          (r"\.days\b", ".seconds"), (r"\.seconds\b", ".days"), (r"\.title\(\)", ".capitalize()"), (r"\.count\(", ".find("),
+          (r"\.find\(", ".rfind("), (r"\.startswith\(", ".endswith("), (r"\.endswith\(", ".startswith("), (r"\.keys\(\)", ".values()"),
+          (r"\.values\(\)", ".keys()"), (r"\.append\(", ".insert(0, "), (r"\bsum\(", "len("), (r'"\\n"\.join', '" ".join'),
+          # regular expressions: one quantifier or class off
+          (r"\\d\+", r"\\d"), (r"\\w\+", r"\\w"), (r"\\d\{(\d)\}", lambda m: "\\d{" + str(int(m.group(1)) + 1) + "}"), (r"\\s\+", " "),
+          (r"\.group\(1\)", ".group(0)"), (r"\.group\(2\)", ".group(1)"), (r"re\.IGNORECASE", "0"), (r"\[0-9\]", "[1-9]"),
+          (r"\bfindall\b", "split"), (r"\bcount=1\b", "count=0")]
+
+
+def _slips(code, rng):
+    import re as _re
+    outs = []
+    for pat, rep in _SLIPS:
+        for m in _re.finditer(pat, code):
+            new = code[:m.start()] + (rep(m) if callable(rep) else m.expand(rep)) + code[m.end():]
+            if new != code:
+                outs.append(new)
+    rng.shuffle(outs)
+    return outs
+
+
+def _pick_item(x, rng):
+    """A pick-the-output question: the code with this data, its real output, and what near-miss versions of the same code print for
+    the same data."""
+    seed = rng.randrange(1, 10 ** 9)
+    v = x.vars(seed)
+    shown = _shown_code(x, v)
+    if shown is None:
+        return None
+    try:
+        right = "\n".join(R.norm(_expected(x, v)))
+    except ModeError:
+        return None
+    if not right.strip() or len(right) > 400:
+        return None
+    pre = "" if x.kind == "predict" else x.given(v)
+    body = x.predict_code(v) if x.kind == "predict" else x.solution + x.probe_code(v)
+    outs = [right]
+    for alt in _slips(body, rng)[:24]:
+        r = R.run(pre + alt, x.files(v), x.stdin(v), setup=x.setup(v), args=x.argv(v), timeout=3)
+        if r["timeout"] or r["stderr"].strip():
+            continue
+        o = "\n".join(R.norm(r["stdout"]))
+        if o.strip() and o not in outs:
+            outs.append(o)
+        if len(outs) == 4:
+            break
+    if len(outs) < 3:
+        return None
+    order = list(range(len(outs)))
+    rng.shuffle(order)
+    return {"ex": x.id, "type": "pick", "seed": seed, "options": [outs[i] for i in order], "answer": order.index(0)}
 
 
 def _quiz_item(it):
     x = EX_BY[it["ex"]]
     if it["type"] == "mcq":
         return {"type": "mcq", "prompt": x.text({}), "options": x.options}
-    v = x.vars(it["seed"])
-    return {"type": "predict", "prompt": "What does this code print? Type the output exactly.", "code": x.predict_code(v)}
+    return {"type": "pick", "prompt": "What does this code print? Pick the exact output.", "code": _shown_code(x, x.vars(it["seed"])),
+            "options": it["options"]}
 
 
 def quiz_view():
@@ -652,10 +786,11 @@ def quiz_answer(body):
         right = x.options[x.answer]
         expl = x.why
     else:
-        v = x.vars(it["seed"])
-        exp = _expected(x, v)
-        ok = R.norm(exp) == R.norm(str(body.get("answer", "")))
-        right = exp
+        try:
+            ok = int(body.get("answer")) == it["answer"]
+        except (TypeError, ValueError):
+            raise ModeError("Pick an answer.")
+        right = it["options"][it["answer"]]
         expl = ""
     s["answers"].append({"ok": ok, "right": right, "why": expl, "q": _quiz_item(it)})
     s["right"] += ok

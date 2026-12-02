@@ -20,8 +20,13 @@ def run():
         fails += 1
         print("  FAIL " + msg)
 
+    import collections
+    ids = collections.Counter(x.id for u in UNITS for l in u.lessons for x in l.exercises + l.readers)
+    for i, c in ids.items():
+        if c > 1:
+            bad(f"{i}: two exercises share this id (saved progress would mix them up)")
     for u in UNITS:
-        xs = [x for l in u.lessons for x in l.exercises] + [u.project] + u.quiz
+        xs = [x for l in u.lessons for x in l.exercises + l.readers] + [u.project] + u.quiz
         for x in xs:
             n += 1
             seeds = [1, 7, 12345] if x.hidden else [1]
@@ -65,6 +70,15 @@ def run():
                     bad(f"{x.id}: unknown kind {x.kind}")
             except ModeError as e:
                 bad(f"{x.id}: {e}")
+    # every unit's test-out builds a full set, the way the game does it; every pick-the-output question has distinct options
+    for u in UNITS:
+        for sd in (1, 2):
+            items = A._quiz_items(u, random.Random(sd))
+            if len(items) < A.QUIZ_N:
+                bad(f"test-out u{u.n}: only {len(items)} questions could be built (needs {A.QUIZ_N})")
+            for it in items:
+                if it["type"] == "pick" and (len(set(it["options"])) != len(it["options"]) or not 0 <= it["answer"] < len(it["options"])):
+                    bad(f"test-out {it['ex']}: options repeat or the answer is missing")
     print(f"  Exercises: {n} checked" + (" ok" if not fails else ""))
 
     # play-through on a scratch save
@@ -125,11 +139,33 @@ def run():
         q = A.api("quiz_start", {"unit": "u1"})["quiz"]
         for it in A._data["session"]["items"]:
             x = EX_BY[it["ex"]]
-            ans = x.answer if it["type"] == "mcq" else _expected(x, x.vars(it["seed"]))
+            ans = x.answer if it["type"] == "mcq" else it["answer"]
             res = A.api("quiz_answer", {"answer": ans})
         if not res.get("passed") or not A.api("hub", {})["units"][1]["open"]:
             bad("test-out: a perfect test-out didn't open unit 2")
-        print("  Play-through: unlocking, previews, drills and test-out" + (" ok" if not fails else ""))
+        # an older save (content version 1) that had finished Unit 1's lessons and Unit 2's first lesson: after the upgrade nothing
+        # it had reached is locked again - finished lessons stay finished, new lessons it had moved past count as finished, the
+        # Unit 1 project is still open - and the new exercises show as new
+        if A.CONTENT_V > 1:
+            A._data = None
+            v1 = [x for l in UNITS[0].lessons if l.v == 1 for x in l.exercises if x.v == 1] + [x for x in UNITS[1].lessons[0].exercises if x.v == 1]
+            store.save("academy", {"xp": 100, "ex": {x.id: {"done": True} for x in v1}})
+            h = A.api("hub", {})
+            ls1 = h["units"][0]["lessons"]
+            if any(l["status"] != "done" for l in ls1):
+                bad("upgrade: a Unit 1 lesson an old save had finished isn't finished any more")
+            if h["units"][0]["project"]["status"] != "open":
+                bad("upgrade: the Unit 1 project an old save had opened is locked again")
+            if not any(l["new"] for l in ls1):
+                bad("upgrade: new exercises don't show as new")
+            if h["units"][1]["lessons"][0]["status"] != "done":
+                bad("upgrade: Unit 2's first lesson (finished) isn't finished any more")
+            A._data = None
+            store.save("academy", {"xp": 0})
+            fresh = A.api("hub", {})
+            if fresh["units"][0]["lessons"][1]["status"] != "locked":
+                bad("upgrade: a new save got lessons unlocked by the upgrade rule")
+        print("  Play-through: unlocking, previews, drills, test-out and upgrades" + (" ok" if not fails else ""))
     finally:
         store.SAVE_DIR, A._data = old_dir, old_data
         review.DISABLED = False

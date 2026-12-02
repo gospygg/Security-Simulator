@@ -1,5 +1,5 @@
 """Unit 7 - Functions: package logic into reusable, testable pieces (validators, parsers, classifiers)."""
-from .course import Ex, Lesson, Unit, q
+from .course import Ex, Lesson, Unit, q, extend
 from . import data as D
 
 
@@ -200,6 +200,253 @@ A string right under the `def` line is a **docstring**: it says what the functio
        code=lambda v: f"count = {v['a']}\n\ndef bump():\n    count = 100\n    return count + 1\n\nprint(bump())\nprint(count)"),
 ], key=["return a, b gives a tuple; x, y = f() unpacks it", "Small functions that do one job, calling each other", "Docstring under def; variables inside a function are local"])
 
+# ================================================================== more practice (content version 3)
+def _flog(r, n=None):
+    pool = [D.public_ip(r) for _ in range(3)]
+    us = ["root", "admin"] + D.users(r, 2)
+    return "\n".join(D.auth_line(r, ok=r.random() > 0.6, who=r.choice(us), src=r.choice(pool)) for _ in range(n or r.randrange(5, 10)))
+
+
+extend(L1, [
+    Ex("7.1e", "write", "Port label", "Write `label(port)` that returns a string like `port 443/tcp`.",
+       make=lambda r: {"t": r.sample(list(D.PORTS), 3)}, starter="def label(port):\n    pass\n",
+       solution='def label(port):\n    return f"port {port}/tcp"', probe=lambda v: _calls("label", v["t"]),
+       hints=["Return an f-string.", 'return f"port {port}/tcp"'], v=3),
+    Ex("7.1f", "write", "Percentage", "Write `pct(part, whole)` that returns `part` as a percentage of `whole`, rounded to 1 decimal place.",
+       make=lambda r: {"t": [(r.randrange(0, 50), r.randrange(50, 200)) for _ in range(3)]}, starter="def pct(part, whole):\n    pass\n",
+       solution="def pct(part, whole):\n    return round(part / whole * 100, 1)", probe=lambda v: _calls("pct", v["t"]),
+       hints=["part / whole * 100 is the percentage.", "return round(part / whole * 100, 1)"], v=3),
+    Ex("7.1g", "write", "Count the failures", "Write `count_failed(lines)` that takes a list of log lines and returns how many contain `Failed`.",
+       make=lambda r: {"t": [_flog(r).split("\n") for _ in range(2)] + [[]]}, starter="def count_failed(lines):\n    pass\n",
+       solution='def count_failed(lines):\n    n = 0\n    for line in lines:\n        if "Failed" in line:\n            n += 1\n    return n',
+       probe=lambda v: _calls("count_failed", [(x,) for x in v["t"]]),
+       hints=["A counter inside the function, returned at the end.", "Return after the loop, not inside it."], v=3),
+])
+
+extend(L2, [
+    Ex("7.2d", "write", "Shorten long text", "Write `short(text, n=10)` that returns the first `n` characters followed by `...` when `text` is longer than `n`, otherwise `text` unchanged.",
+       make=lambda r: {"t": [D.sha256(r)[:r.randrange(4, 20)], (D.url(r), 12), ("abc", 3), "exactly10!"]}, starter="def short(text, n=10):\n    pass\n",
+       solution='def short(text, n=10):\n    if len(text) > n:\n        return text[:n] + "..."\n    return text', probe=lambda v: _calls("short", v["t"]),
+       hints=["Only shorten when len(text) > n.", 'return text[:n] + "..."'], v=3),
+    Ex("7.2e", "write", "Risk with a default line", "Write `risk(score, high=7.0)` that returns `\"high\"` if `score` is at least `high`, otherwise `\"low\"`.",
+       make=lambda r: {"t": [r.randrange(0, 100) / 10, 7.0, 6.9, (5.0, 4.0), (8.0, 9.0)]}, starter="def risk(score, high=7.0):\n    pass\n",
+       solution='def risk(score, high=7.0):\n    if score >= high:\n        return "high"\n    return "low"', probe=lambda v: _calls("risk", v["t"]),
+       hints=["At least means >=.", 'if score >= high: return "high"'], v=3),
+    Ex("7.2f", "write", "Call it by name", "`make_rule(port, action=\"deny\", proto=\"tcp\")` is given. Print a rule for `port` using **udp** but the default action, then on the next line an **allow** rule for `port` with the default protocol. Use keyword arguments.",
+       make=lambda r: {"p": D.port(r)},
+       given=lambda v: f'def make_rule(port, action="deny", proto="tcp"):\n    return f"{{action}} {{proto}}/{{port}}"\n\nport = {v["p"]}',
+       solution='print(make_rule(port, proto="udp"))\nprint(make_rule(port, action="allow"))',
+       hints=["Name the argument you want to change; the others keep their defaults.", 'make_rule(port, proto="udp")'], v=3),
+])
+
+extend(L3, [
+    Ex("7.3e", "write", "Risky attachment?", "Write `is_risky(name)` that returns True if the file name ends with `.exe`, `.ps1`, `.bat` or `.js` - in any mix of capitals.",
+       make=lambda r: {"t": ["invoice.pdf", "update.EXE", "run.ps1", "notes.txt", "setup.Bat", "app.json", "x.js"]}, starter="def is_risky(name):\n    pass\n",
+       solution='def is_risky(name):\n    return name.lower().endswith((".exe", ".ps1", ".bat", ".js"))', probe=lambda v: _calls("is_risky", v["t"]),
+       hints=["Lowercase first so .EXE matches too.", "endswith() takes a tuple of options."], v=3),
+    Ex("7.3f", "write", "Has a capital?", "Write `has_upper(pw)` that returns True as soon as it finds an uppercase letter, otherwise False.",
+       make=lambda r: {"t": ["password", "Password", "pass1WORD", "", "123456"]}, starter="def has_upper(pw):\n    pass\n",
+       solution="def has_upper(pw):\n    for ch in pw:\n        if ch.isupper():\n            return True\n    return False", probe=lambda v: _calls("has_upper", v["t"]),
+       hints=["ch.isupper() is True for A-Z.", "return False only after the loop finishes."], v=3),
+    Ex("7.3g", "write", "After hours?", "Write `after_hours(t)` for a time like `\"21:04:13\"`. Return True if the hour is before 7 or at 19 or later.",
+       make=lambda r: {"t": [D.time_str(r), "06:59:59", "07:00:00", "18:59:59", "19:00:00"]}, starter="def after_hours(t):\n    pass\n",
+       solution='def after_hours(t):\n    hour = int(t.split(":")[0])\n    return hour < 7 or hour >= 19', probe=lambda v: _calls("after_hours", v["t"]),
+       hints=['int(t.split(":")[0]) is the hour.', "return hour < 7 or hour >= 19"], v=3),
+])
+
+extend(L4, [
+    Ex("7.4e", "write", "Split host and port", "Write `split_addr(addr)` that takes `\"host:port\"` and returns a tuple `(host, port)` with the port as a number.",
+       make=lambda r: {"t": [f"{D.host(r)}:{D.port(r)}", f"{D.ip(r)}:{D.port(r)}"]}, starter="def split_addr(addr):\n    pass\n",
+       solution='def split_addr(addr):\n    host, port = addr.split(":")\n    return host, int(port)', probe=lambda v: _calls("split_addr", v["t"]),
+       hints=['host, port = addr.split(":")', "return host, int(port)"], v=3),
+    Ex("7.4f", "write", "Three stats at once", "Write `stats(values)` that returns a tuple `(count, total, average)` for a list of numbers, with the average rounded to 1 place.",
+       make=lambda r: {"t": [[r.randrange(1, 100) for _ in range(r.randrange(2, 7))] for _ in range(3)]}, starter="def stats(values):\n    pass\n",
+       solution="def stats(values):\n    total = sum(values)\n    return len(values), total, round(total / len(values), 1)", probe=lambda v: _calls("stats", [(x,) for x in v["t"]]),
+       hints=["len(), sum(), then divide.", "return len(values), total, round(total / len(values), 1)"], v=3),
+    Ex("7.4g", "write", "Failures for one user", "`parse_auth(line)` is given (it returns `(result, user, ip)`). Write `fails_for(log, who)` that returns how many Failed lines in `log` belong to `who`. Use `parse_auth`.",
+       make=lambda r: (lambda l: {"t": [(l, "root"), (l, "admin"), (l, "nobody")]})(_flog(r, 10)),
+       given='def parse_auth(line):\n    parts = line.split()\n    return parts[3], parts[6], parts[8]', starter="def fails_for(log, who):\n    pass\n",
+       solution='def fails_for(log, who):\n    n = 0\n    for line in log.splitlines():\n        result, user, ip = parse_auth(line)\n        if result == "Failed" and user == who:\n            n += 1\n    return n',
+       probe=lambda v: _calls("fails_for", v["t"]), hints=["Unpack parse_auth(line) inside the loop.", 'if result == "Failed" and user == who: n += 1'], v=3),
+])
+
+# ------------------------------------------------------------------ 7.5 scope (new lesson)
+L5 = Lesson("7.5", "Scope: local and global variables", """
+Where a variable is created decides where it can be used - its **scope**.
+
+- A variable made **inside** a function is **local**: it exists only while that call runs, and it's a different variable from any
+  outside one with the same name.
+- A variable made at the top level of the script is **global**: functions can **read** it.
+
+```python run
+LIMIT = 5                       # global - a setting the whole script shares
+
+def too_many(n):
+    result = n > LIMIT          # result is local; LIMIT is read from outside
+    return result
+
+print(too_many(7))
+# print(result)  <- NameError: result only existed inside the call
+```
+
+Assigning to a name inside a function makes a **new local** one - it doesn't touch the global:
+
+```python run
+count = 0
+
+def bump():
+    count = 99                  # a new local count
+    return count
+
+print(bump(), count)            # 99 0
+```
+
+If a function really must change a global, it has to say so with `global`:
+
+```python run
+seen = 0
+
+def see():
+    global seen
+    seen += 1
+    return seen
+
+see()
+see()
+print(seen)
+```
+
+Most of the time, avoid `global`: **pass values in as parameters and return the result**. Those functions are easier to test and reuse.
+
+### Lists and dicts passed in
+
+A list or dict passed to a function is the **same object**, not a copy. `append()`, `d[k] = v` and friends change the caller's
+object. But `items = []` inside the function just points the local name at a brand-new list - the caller's list is left alone.
+""", [
+    Ex("7.5a", "write", "Read a global setting", "`THRESHOLD` is set in the gray box. Write `noisy(count)` that returns True if `count` is at least `THRESHOLD`.",
+       make=lambda r: {"th": r.randrange(3, 10), "t": [r.randrange(0, 15), 0, 20]},
+       given=lambda v: f"THRESHOLD = {v['th']}", starter="def noisy(count):\n    pass\n",
+       solution="def noisy(count):\n    return count >= THRESHOLD", probe=lambda v: _calls("noisy", v["t"] + [v["th"], v["th"] - 1]),
+       hints=["A function can read a global without doing anything special.", "return count >= THRESHOLD"], v=3),
+    Ex("7.5b", "write", "A global counter", "`alerts_seen` starts at 0 (gray box). Write `see()` that adds 1 to the **global** `alerts_seen` and returns the new value.",
+       make=lambda r: {"n": r.randrange(2, 5)}, given="alerts_seen = 0", starter="def see():\n    pass\n",
+       solution="def see():\n    global alerts_seen\n    alerts_seen += 1\n    return alerts_seen",
+       probe=lambda v: "\n".join(["print(see())"] * v["n"]) + "\nprint('alerts_seen =', alerts_seen)",
+       hints=["Without global, alerts_seen += 1 raises UnboundLocalError.", "First line of the body: global alerts_seen"], v=3),
+    Ex("7.5c", "fix", "Fix the lost list", "`add_alert(alerts, host)` should add `host` to the caller's list and return it, but the caller's list never changes. Fix it.",
+       make=lambda r: {"a": r.sample(D.HOSTS, 2), "h": D.host(r)},
+       bug="def add_alert(alerts, host):\n    alerts = []\n    alerts.append(host)\n    return alerts\n",
+       solution="def add_alert(alerts, host):\n    alerts.append(host)\n    return alerts",
+       probe=lambda v: f"mine = {q(v['a'])}\nprint(add_alert(mine, {q(v['h'])}))\nprint(mine)",
+       hints=["alerts = [] makes a brand-new local list.", "Delete that line so append() changes the list that was passed in."], v=3),
+    Ex("7.5d", "write", "Tally into the caller's dict", "Write `tally(counts, key)` that adds 1 to `counts[key]` (starting from 0). It changes the dict passed in and returns nothing.",
+       make=lambda r: {"k": [r.choice(D.SEVERITIES) for _ in range(r.randrange(3, 7))]}, starter="def tally(counts, key):\n    pass\n",
+       solution="def tally(counts, key):\n    counts[key] = counts.get(key, 0) + 1",
+       probe=lambda v: "c = {}\n" + "\n".join(f"tally(c, {q(k)})" for k in v["k"]) + "\nprint(c)",
+       hints=["The dict passed in is the caller's dict - change it directly.", "counts[key] = counts.get(key, 0) + 1"], v=3),
+    Ex("7.5e", "write", "Return a new list", "Write `with_ip(blocklist, ip)` that returns a **new** list: the blocklist plus `ip` at the end if it isn't already on it. The original list must not change.",
+       make=lambda r: (lambda b: {"b": b, "i": [D.public_ip(r), b[0]]})([D.public_ip(r) for _ in range(2)]), starter="def with_ip(blocklist, ip):\n    pass\n",
+       solution="def with_ip(blocklist, ip):\n    new = list(blocklist)\n    if ip not in new:\n        new.append(ip)\n    return new",
+       probe=lambda v: f"orig = {q(v['b'])}\n" + "\n".join(f"print(with_ip(orig, {q(i)}))" for i in v["i"]) + "\nprint(orig)",
+       hints=["list(blocklist) makes a copy.", "Append to the copy and return it."], v=3),
+    Ex("7.5f", "write", "Same name, no clash", "Write `clean(user)` that strips spaces, lowercases, and returns the result. Inside, store it back in a variable called `user` - the caller's `user` must stay as it was.",
+       make=lambda r: {"u": r.choice(["  Admin ", "ROOT", " Alice", "bob  "])}, starter="def clean(user):\n    pass\n",
+       solution="def clean(user):\n    user = user.strip().lower()\n    return user",
+       probe=lambda v: f"user = {q(v['u'])}\nprint(clean(user))\nprint(repr(user))",
+       hints=["The parameter is a local name - reassigning it doesn't reach outside.", "user = user.strip().lower() then return user"], v=3),
+], key=["Made inside a function = local; gone after the call", "Functions can read globals; assigning makes a new local", "global name lets a function change a global - rarely needed",
+        "Lists/dicts passed in are the same object; x = [] inside just rebinds the local name"], v=3)
+
+# ------------------------------------------------------------------ 7.6 functions as values (new lesson)
+L6 = Lesson("7.6", "Functions as values: key= and lambda", """
+A function is a value like any other: you can pass it **into** another function without calling it (no brackets). That's exactly what
+`key=` does in `sorted()`, `min()` and `max()` - it calls your function on every item and sorts by what it returns:
+
+```python run
+RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3}
+
+def by_severity(alert):
+    host, sev = alert
+    return RANK[sev]
+
+alerts = [("WS-0142", "low"), ("SRV-DC01", "critical"), ("LT-2210", "high")]
+print(sorted(alerts, key=by_severity))
+```
+
+A **lambda** is a tiny one-expression function with no name - handy when the key is short:
+
+```python run
+hosts = ["WS-9", "WS-100", "WS-25"]
+print(sorted(hosts))                                       # text order: WS-100 first
+print(sorted(hosts, key=lambda h: int(h.split("-")[1])))   # number order
+```
+
+Built-in functions and methods work as keys too: `key=len`, `key=str.lower`.
+
+When the key returns a **tuple**, Python sorts by the first part, then the second to break ties - which is how you get "most first,
+then alphabetical": `key=lambda kv: (-kv[1], kv[0])`.
+""", [
+    Ex("7.6a", "write", "Your own key", "`alerts` is a list of `(host, severity)` tuples and `RANK` maps severities to numbers (critical = 0). Write a function `by_severity(alert)` that returns the rank, then print `alerts` sorted with it (critical first).",
+       make=lambda r: {"a": [(h, r.choice(D.SEVERITIES)) for h in r.sample(D.HOSTS, r.randrange(3, 6))]},
+       given=lambda v: 'RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3}\n' + f"alerts = {q(v['a'])}",
+       solution="def by_severity(alert):\n    return RANK[alert[1]]\n\n\nprint(sorted(alerts, key=by_severity))",
+       hints=["alert[1] is the severity.", "Pass the function name without brackets: key=by_severity"], v=3),
+    Ex("7.6b", "write", "Number order", "`hosts` are names like `WS-9` and `WS-100`. Print them sorted by their **number**, one per line.",
+       make=lambda r: {"h": [f"WS-{n}" for n in r.sample(range(1, 400), r.randrange(3, 7))]}, given=lambda v: f"hosts = {q(v['h'])}",
+       solution='for h in sorted(hosts, key=lambda h: int(h.split("-")[1])):\n    print(h)',
+       hints=["Text order puts WS-100 before WS-9. Sort by the number instead.", 'key=lambda h: int(h.split("-")[1])'], cases=[{"h": ["WS-9", "WS-100", "WS-25"]}], v=3),
+    Ex("7.6c", "write", "Sort IPs properly", "Print the IPs in `ips` sorted numerically (so `10.0.0.9` comes before `10.0.0.10`), one per line.",
+       make=lambda r: {"i": [f"10.0.{r.randrange(0, 3)}.{r.randrange(1, 200)}" for _ in range(r.randrange(4, 8))]}, given=lambda v: f"ips = {q(v['i'])}",
+       solution='for ip in sorted(ips, key=lambda ip: [int(p) for p in ip.split(".")]):\n    print(ip)',
+       hints=["Sort by a list of the four numbers.", 'key=lambda ip: [int(p) for p in ip.split(".")]'], cases=[{"i": ["10.0.0.10", "10.0.0.9", "9.0.0.1"]}], v=3),
+    Ex("7.6d", "write", "Case doesn't matter", "Print the usernames in `users` sorted alphabetically **ignoring capitals**, as a list. Use a method as the key.",
+       make=lambda r: {"u": [r.choice([str.upper, str.title, str.lower])(u) for u in D.users(r, r.randrange(3, 6))]}, given=lambda v: f"users = {q(v['u'])}",
+       solution="print(sorted(users, key=str.lower))", hints=["str.lower is the method itself, without calling it.", "sorted(users, key=str.lower)"],
+       cases=[{"u": ["bob", "Alice", "CAROL"]}], v=3),
+    Ex("7.6e", "write", "Longest domain", "Print the longest domain in `domains` (if two tie, the first one).",
+       make=lambda r: {"d": r.sample(D.DOMAINS, r.randrange(3, 6))}, given=lambda v: f"domains = {q(v['d'])}",
+       solution="print(max(domains, key=len))", hints=["max() takes key= too.", "max(domains, key=len)"], v=3),
+    Ex("7.6f", "write", "Group by extension", "Print the files in `files` sorted by extension, and by name within the same extension, one per line.",
+       make=lambda r: {"f": r.sample(["run.exe", "a.txt", "setup.exe", "notes.txt", "invoice.pdf", "cv.pdf", "b.txt", "z.exe"], r.randrange(4, 8))},
+       given=lambda v: f"files = {q(v['f'])}",
+       solution='for f in sorted(files, key=lambda f: (f.split(".")[-1], f)):\n    print(f)',
+       hints=["A tuple key: extension first, then the whole name.", 'key=lambda f: (f.split(".")[-1], f)'], v=3),
+], key=["Pass a function without calling it: key=by_severity", "lambda x: expression = a tiny nameless function", "key=len, key=str.lower work too",
+        "Tuple keys break ties: key=lambda kv: (-kv[1], kv[0])"], v=3)
+
+# ------------------------------------------------------------------ 7.7 review (new lesson)
+L7 = Lesson("7.7", "Unit review: build a toolbox", """
+No new reading - just reps. Each one is a small function you'd happily keep in a toolbox file and reuse in every script.
+""", [
+    Ex("7.7a", "write", "Defang a list", "Write `defang_all(items)` that returns a new list with every item defanged: `http` becomes `hxxp` and `.` becomes `[.]`.",
+       make=lambda r: {"t": [[D.url(r), D.public_ip(r)], [D.domain(r)], []]}, starter="def defang_all(items):\n    pass\n",
+       solution='def defang_all(items):\n    return [i.replace("http", "hxxp").replace(".", "[.]") for i in items]',
+       probe=lambda v: _calls("defang_all", [(x,) for x in v["t"]]), hints=["A list comprehension returns the new list in one line.", "Chain the two replace() calls."], v=3),
+    Ex("7.7b", "write", "Top N keys", "Write `top_n(counts, n=3)` that returns a list of the `n` keys with the biggest values, biggest first, ties alphabetical.",
+       make=lambda r: {"t": [{u: r.choice([1, 2, 2, 5, 9]) for u in D.users(r, 5)}, ({h: r.randrange(1, 9) for h in r.sample(D.HOSTS, 4)}, 2)]},
+       starter="def top_n(counts, n=3):\n    pass\n",
+       solution="def top_n(counts, n=3):\n    ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))\n    return [k for k, v in ranked[:n]]",
+       probe=lambda v: _calls("top_n", [x if isinstance(x, tuple) else (x,) for x in v["t"]] + [({"b": 1, "a": 1, "c": 3}, 2)]),
+       hints=["Rank the items with a tuple key.", "Keep just the keys of the first n: [k for k, v in ranked[:n]]"], v=3),
+    Ex("7.7c", "write", "key=value parser", "Write `parse_kv(line)` that turns `\"user=alice ip=10.0.0.5 action=login\"` into a dict like `{'user': 'alice', 'ip': '10.0.0.5', 'action': 'login'}`.",
+       make=lambda r: {"t": [f"user={D.user(r)} ip={D.ip(r)} action={r.choice(D.EVENTS)}", f"host={D.host(r)} port={D.port(r)}"]}, starter="def parse_kv(line):\n    pass\n",
+       solution='def parse_kv(line):\n    d = {}\n    for pair in line.split():\n        k, v = pair.split("=")\n        d[k] = v\n    return d',
+       probe=lambda v: _calls("parse_kv", v["t"]), hints=["split() gives the key=value pairs.", 'k, v = pair.split("=") then d[k] = v'], v=3),
+    Ex("7.7d", "write", "Valid port?", "Write `is_port(s)` that returns True if the string `s` is a whole number from 1 to 65535.",
+       make=lambda r: {"t": [str(D.port(r)), "0", "65535", "65536", "80a", "", "-1"]}, starter="def is_port(s):\n    pass\n",
+       solution="def is_port(s):\n    if not s.isdigit():\n        return False\n    return 1 <= int(s) <= 65535", probe=lambda v: _calls("is_port", v["t"]),
+       hints=["Check isdigit() before int(), or int() will crash on letters.", "return 1 <= int(s) <= 65535"], v=3),
+    Ex("7.7e", "write", "CVSS rating", "Write `rating(score)` that returns `none` (0.0), `low` (0.1-3.9), `medium` (4.0-6.9), `high` (7.0-8.9) or `critical` (9.0-10.0).",
+       make=lambda r: {"t": [r.randrange(0, 101) / 10, 0.0, 0.1, 3.9, 4.0, 6.9, 7.0, 8.9, 9.0, 10.0]}, starter="def rating(score):\n    pass\n",
+       solution='def rating(score):\n    if score == 0:\n        return "none"\n    if score < 4.0:\n        return "low"\n    if score < 7.0:\n        return "medium"\n    if score < 9.0:\n        return "high"\n    return "critical"',
+       probe=lambda v: _calls("rating", v["t"]), hints=["Early returns, checked from the bottom up.", "Each if only needs the upper limit, because the lower ones already returned."], v=3),
+    Ex("7.7f", "write", "Summary with a guard", "Write `summary(scores)` that returns `(count, highest, average)` with the average rounded to 1 place - or `(0, None, None)` for an empty list.",
+       make=lambda r: {"t": [[r.randrange(0, 100) for _ in range(r.randrange(1, 6))], []]}, starter="def summary(scores):\n    pass\n",
+       solution="def summary(scores):\n    if not scores:\n        return 0, None, None\n    return len(scores), max(scores), round(sum(scores) / len(scores), 1)",
+       probe=lambda v: _calls("summary", [(x,) for x in v["t"]]), hints=["Guard first: if not scores: return 0, None, None", "max() on an empty list would crash - that's why the guard comes first."], v=3),
+], v=3)
+
+
 # ------------------------------------------------------------------ Unit 7 project
 def _p7_make(r):
     t = [D.private_ip(r), D.public_ip(r), "172.16.0.1", "172.31.255.254", "172.32.0.1", "172.15.9.9", "10.0.0.256", "192.168.1", "abc.def.ghi.jkl",
@@ -228,4 +475,4 @@ Write three functions. The game calls each of them with many test values (good I
        hints=['"".isdigit() is False, so empty parts are caught too.', "Return False as soon as one part is wrong; return True after the loop.", "classify should call is_valid_ip and is_private - don't repeat their code."],
        project=True)
 
-UNIT = Unit(7, "Functions", "Package your logic into small, reusable, testable functions - the way real tools are built.", [L1, L2, L3, L4], P7)
+UNIT = Unit(7, "Functions", "Package your logic into small, reusable, testable functions - the way real tools are built.", [L1, L2, L3, L4, L5, L6, L7], P7)

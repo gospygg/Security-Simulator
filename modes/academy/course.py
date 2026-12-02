@@ -3,7 +3,7 @@
 An exercise (Ex) is one of:
   write    write code from a prompt (optionally from starter code)
   fix      starter code with a bug in it; make it work
-  predict  read code and type exactly what it prints
+  predict  read code and work out what it prints (test-out only: shown as pick-the-output)
   mcq      read & explain: pick the right answer (how CySA+ asks about code)
 
 Data is fresh every time: make(rng) builds the exercise's data (a dict), given(v) turns it into the read-only lines that define the
@@ -17,7 +17,8 @@ import re
 
 class Ex:
     def __init__(self, id, kind, title, prompt, *, make=None, given=None, solution="", starter=None, bug=None, hints=(), probe=None,
-                 files=None, stdin=None, options=None, answer=None, why="", code=None, steps=None, project=False, drill=True, cases=(), setup=None, argv=None):
+                 files=None, stdin=None, options=None, answer=None, why="", code=None, steps=None, project=False, drill=True, cases=(), setup=None, argv=None,
+                 v=1):
         self.id, self.kind, self.title, self.prompt = id, kind, title, prompt
         self.make, self.given_fn, self.solution, self.starter, self.bug = make, given, solution.strip("\n") + "\n" if solution else "", starter, bug
         self.hints, self.probe, self.files_fn, self.stdin_fn = list(hints), probe, files, stdin
@@ -27,6 +28,7 @@ class Ex:
         self.setup_fn, self.argv_fn = setup, argv   # hidden lab code run first; command-line arguments
         self.drill = drill and kind in ("write", "fix") and not project
         self.lesson = None
+        self.v = v                                  # content version it arrived in (1 = the first build); older saves keep finished lessons finished
 
     # ---- data
     def vars(self, seed):
@@ -82,10 +84,21 @@ class Ex:
 
 
 class Lesson:
-    def __init__(self, id, title, body, exercises, key=()):
-        self.id, self.title, self.body, self.exercises, self.key = id, title, body.strip("\n"), exercises, list(key)
+    def __init__(self, id, title, body, exercises, key=(), v=1):
+        self.id, self.title, self.body, self.key, self.v = id, title, body.strip("\n"), list(key), v
+        # "What does it print?" questions aren't lesson exercises any more (you learn by writing code); they live on as
+        # test-out material, where you pick the right output instead of typing it
+        self.exercises = [x for x in exercises if x.kind != "predict"]
+        self.readers = [x for x in exercises if x.kind == "predict"]
         for x in exercises:
             x.lesson = self
+
+
+def extend(lesson, exercises):
+    """Add exercises to a lesson after it's defined (used for content added in a later version)."""
+    for x in exercises:
+        x.lesson = lesson
+        (lesson.readers if x.kind == "predict" else lesson.exercises).append(x)
 
 
 class Unit:

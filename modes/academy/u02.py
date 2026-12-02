@@ -1,5 +1,5 @@
 """Unit 2 - Strings: text is most of what security scripts handle (log lines, URLs, usernames, hashes)."""
-from .course import Ex, Lesson, Unit, q
+from .course import Ex, Lesson, Unit, q, extend
 from . import data as D
 
 # ------------------------------------------------------------------ 2.1 strings, len, escapes
@@ -302,6 +302,137 @@ That pattern (find the label, skip past it, slice the rest) works on lots of key
 ], key=["\"x\" in s gives True/False; not in is the opposite", "in is case-sensitive - normalize with .lower() first",
         "Pull a value: start = s.find(label) + len(label); s[start:]"])
 
+# ================================================================== more practice (content version 2)
+def _mac(r):
+    return ":".join(f"{r.randrange(256):02X}" for _ in range(6))
+
+
+def _ssh(r):
+    who, src, t, port = D.user(r), D.public_ip(r), D.time_str(r), r.randrange(40000, 65000)
+    return {"line": f"{D.date_str(r)} {t} sshd: Failed password for {who} from {src} port {port} ssh2", "who": who, "src": src, "t": t}
+
+
+extend(L1, [
+    Ex("2.1e", "write", "Underline a username", "`user` is set. Print the user, then on the next line a row of `-` exactly as long as the name (so it underlines it).",
+       make=lambda r: {"u": r.choice(D.FIRST + D.SVC)}, given=lambda v: f"user = {q(v['u'])}",
+       solution='print(user)\nprint("-" * len(user))',
+       hints=["len(user) is how many characters the name has.", 'A string times a number repeats it: "-" * len(user)'], v=2),
+    Ex("2.1f", "write", "Tab-separated row", "`host`, `user` and `event` are set. Using `+` and `\\t`, print them on one line separated by tabs (the format many log exports use).",
+       make=lambda r: {"h": D.host(r), "u": D.user(r), "e": r.choice(D.EVENTS)}, given=lambda v: f"host = {q(v['h'])}\nuser = {q(v['u'])}\nevent = {q(v['e'])}",
+       solution='print(host + "\\t" + user + "\\t" + event)',
+       hints=['"\\t" inside a string is a tab.', 'host + "\\t" + user + "\\t" + event'], v=2),
+    Ex("2.1g", "write", "Quote the account", "`user` is set. Print a line like:\n\n`Account \"maya\" was locked out`\n\n(with the double quotes around the name).",
+       make=lambda r: {"u": D.user(r)}, given=lambda v: f"user = {q(v['u'])}",
+       solution="print('Account \"' + user + '\" was locked out')",
+       hints=["To put double quotes inside a string, wrap the string in single quotes.", "'Account \"' + user + '\" was locked out'"], v=2),
+])
+
+extend(L2, [
+    Ex("2.2f", "write", "Vendor prefix", "`mac` is a MAC address like `00:1A:2B:3C:4D:5E`. The first 8 characters identify the network card's maker. Print them.",
+       make=lambda r: {"m": _mac(r)}, given=lambda v: f"mac = {q(v['m'])}",
+       solution="print(mac[:8])",
+       hints=["s[:n] is the first n characters.", "print(mac[:8])"], v=2),
+    Ex("2.2g", "write", "File extension", "`path` is the path of a downloaded file. Every name here has a 3-letter extension. Print the extension (the last 3 characters).",
+       make=lambda r: {"p": "C:\\Users\\" + D.user(r) + "\\Downloads\\" + r.choice(["invoice", "update", "scan", "setup", "report"]) + "." + r.choice(["exe", "pdf", "zip", "doc", "vbs"])},
+       given=lambda v: f"path = {q(v['p'])}",
+       solution="print(path[-3:])",
+       hints=["Negative indexes count from the end.", "path[-3:] is the last 3 characters."], v=2),
+])
+
+extend(L3, [
+    Ex("2.3f", "write", "Tidy a hostname", "`raw` is a hostname copied from a ticket, with stray spaces and lowercase letters. Print it with the spaces stripped and in capitals.",
+       make=lambda r: {"h": " " * r.randrange(0, 3) + D.host(r).lower() + " " * r.randrange(1, 4)}, given=lambda v: f"raw = {q(v['h'])}",
+       solution="print(raw.strip().upper())",
+       hints=["Two methods, chained left to right.", "print(raw.strip().upper())"], v=2),
+    Ex("2.3g", "write", "Refang a URL", "`url` was shared defanged: `hxxp` instead of `http` and `[.]` instead of `.`. Put it back to a real URL (to paste into a sandbox) and print it.",
+       make=lambda r: {"u": D.url(r, bad=True).replace("http", "hxxp").replace(".", "[.]")}, given=lambda v: f"url = {q(v['u'])}",
+       solution='print(url.replace("hxxp", "http").replace("[.]", "."))',
+       hints=["replace(old, new) swaps every copy of old.", 'url.replace("hxxp", "http").replace("[.]", ".")'], v=2),
+])
+
+extend(L4, [
+    Ex("2.4f", "write", "File name from a path", "`path` is a Linux file path like `/var/log/auth.log`. Print just the file name (the part after the last `/`).",
+       make=lambda r: {"p": r.choice(["/var/log/", "/etc/", "/home/" + D.user(r) + "/", "/tmp/", "/opt/agent/logs/"]) + r.choice(["auth.log", "syslog", "passwd", "shadow", "agent.log", "dump.bin"])},
+       given=lambda v: f"path = {q(v['p'])}",
+       solution='print(path.split("/")[-1])',
+       hints=['split("/") gives a list of the pieces.', 'The last piece is [-1]: path.split("/")[-1]'], v=2),
+    Ex("2.4g", "write", "Comma list to a readable list", "`users` is a comma-separated string like `alice,bob,carol`. Print the names joined with ` | ` instead.",
+       make=lambda r: {"u": ",".join(D.users(r, r.randrange(2, 6)))}, given=lambda v: f"users = {q(v['u'])}",
+       solution='print(" | ".join(users.split(",")))',
+       hints=["Split on the commas first, then join with the new separator.", '" | ".join(users.split(","))'], v=2),
+    Ex("2.4h", "write", "Who and from where", "`line` is an SSH log line. Print the user and the source IP, separated by a space. (Count the words to find their positions.)",
+       make=lambda r: _ssh(r), given=lambda v: f"line = {q(v['line'])}",
+       solution='parts = line.split()\nprint(parts[6], parts[8])',
+       hints=["split() breaks the line into words; counting from 0, the user is word 6.", "parts = line.split() then print(parts[6], parts[8])"], v=2),
+])
+
+extend(L5, [
+    Ex("2.5f", "write", "Build a URL", "`proto`, `host` and `port` are set. Print them as a URL using one f-string, like `https://SRV-WEB01:8443`.",
+       make=lambda r: {"p": r.choice(["http", "https"]), "h": D.host(r), "n": r.choice([80, 443, 8080, 8443])},
+       given=lambda v: f"proto = {q(v['p'])}\nhost = {q(v['h'])}\nport = {v['n']}",
+       solution='print(f"{proto}://{host}:{port}")',
+       hints=["Everything that isn't a variable is just typed into the f-string.", 'f"{proto}://{host}:{port}"'], v=2),
+    Ex("2.5g", "write", "Ticket number", "`n` is an incident number. Print it as a ticket ID like `INC-00042`: the number zero-padded to 5 digits.",
+       make=lambda r: {"n": r.randrange(1, 99999)}, given=lambda v: f"n = {v['n']}",
+       solution='print(f"INC-{n:05}")',
+       hints=["{n:05} pads with zeros to 5 digits.", 'f"INC-{n:05}"'], v=2),
+])
+
+extend(L6, [
+    Ex("2.6e", "write", "Encoded PowerShell?", "`cmd` is a process command line. Print `True` if it contains `-encodedcommand` in any capitals, otherwise `False`.",
+       make=lambda r: {"c": r.choice(["powershell.exe -NoProfile -EncodedCommand SQBFAFgA", "powershell -nop -w hidden -ENCODEDCOMMAND aQBlAHgA",
+                                      "powershell.exe -File C:\\Scripts\\backup.ps1", "cmd.exe /c whoami", "powershell -encodedcommand ZQBjAGgAbwA="])},
+       given=lambda v: f"cmd = {q(v['c'])}",
+       solution='print("-encodedcommand" in cmd.lower())',
+       hints=["in is case-sensitive, so lowercase cmd first.", 'print("-encodedcommand" in cmd.lower())'],
+       cases=[{"c": "cmd.exe /c whoami"}, {"c": "powershell -nop -w hidden -ENCODEDCOMMAND aQBlAHgA"}], v=2),
+    Ex("2.6f", "write", "Not a browser", "`ua` is an HTTP User-Agent string. Scripted tools often don't claim to be Mozilla. Print `True` if `Mozilla` does **not** appear in it, otherwise `False`.",
+       make=lambda r: {"u": r.choice(["Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "python-requests/2.31", "curl/8.4.0", "Mozilla/5.0 (X11; Linux x86_64)", "sqlmap/1.7"])},
+       given=lambda v: f"ua = {q(v['u'])}",
+       solution='print("Mozilla" not in ua)',
+       hints=["not in is the opposite of in.", 'print("Mozilla" not in ua)'],
+       cases=[{"u": "curl/8.4.0"}, {"u": "Mozilla/5.0 (X11; Linux x86_64)"}], v=2),
+    Ex("2.6g", "write", "Where's the IP?", "`line` is a log line that contains `src=` followed by an IP and nothing after it. Print the position (index) where `src=` starts, then on the next line the IP.",
+       make=lambda r: {"l": f"user={D.user(r)} action={r.choice(['login', 'logout', 'upload'])} src={D.ip(r)}"}, given=lambda v: f"line = {q(v['l'])}",
+       solution='i = line.find("src=")\nprint(i)\nprint(line[i + 4:])',
+       hints=['find() gives the index where "src=" starts.', '"src=" is 4 characters long, so the IP starts 4 later: line[i + 4:]'], v=2),
+])
+
+# ------------------------------------------------------------------ 2.7 unit review
+L7 = Lesson("2.7", "Unit review: text wrangling", """
+No new reading - just reps. These mix everything from Unit 2: slicing, methods, `split()`, `join()`, f-strings and `in`.
+They're the everyday moves of a SOC script: pull a field out of a log line, clean it up, and print it neatly.
+""", [
+    Ex("2.7a", "write", "Who, where, when", "`line` is an SSH log line. Using one f-string, print `<user> from <ip> at <time>` (the time is the second word).",
+       make=lambda r: _ssh(r), given=lambda v: f"line = {q(v['line'])}",
+       solution='parts = line.split()\nprint(f"{parts[6]} from {parts[8]} at {parts[1]}")',
+       hints=["split() the line, then find each word's index.", 'parts[6], parts[8] and parts[1] go into the f-string.'], v=2),
+    Ex("2.7b", "write", "Email domain", "`email` came from a form: stray spaces and mixed capitals. Print just its domain (after the `@`), in lowercase.",
+       make=lambda r: {"e": " " + D.user(r).title() + "." + r.choice(["Lopez", "Ng", "Smith", "Okafor"]) + "@" + D.domain(r).title() + " "},
+       given=lambda v: f"email = {q(v['e'])}",
+       solution='print(email.strip().lower().split("@")[1])',
+       hints=["Clean it first (strip, lower), then split on @.", 'email.strip().lower().split("@")[1]'], v=2),
+    Ex("2.7c", "write", "Domain from a URL", "`url` is set, like `https://login-verify.test/reset`. Print just the domain.",
+       make=lambda r: {"u": D.url(r)}, given=lambda v: f"url = {q(v['u'])}",
+       solution='print(url.split("/")[2])',
+       hints=['split("/") on "https://a.test/x" gives ["https:", "", "a.test", "x"].', 'print(url.split("/")[2])'], v=2),
+    Ex("2.7d", "write", "Short hash", "`h` is a SHA-256 hash. Print it shortened like analysts write it: the first 8 characters, `...`, then the last 8.",
+       make=lambda r: {"h": D.sha256(r)}, given=lambda v: f"h = {q(v['h'])}",
+       solution='print(f"{h[:8]}...{h[-8:]}")',
+       hints=["Two slices with ... between them.", 'f"{h[:8]}...{h[-8:]}"'], v=2),
+    Ex("2.7e", "write", "Report columns", "`row` is a CSV line: `date,host,user,event`. Print the user left-aligned in 10 characters, then the event right-aligned in 18.",
+       make=lambda r: {"r": f"{D.date_str(r)},{D.host(r)},{D.user(r)},{r.choice(D.EVENTS)}"}, given=lambda v: f"row = {q(v['r'])}",
+       solution='parts = row.split(",")\nprint(f"{parts[2]:<10}{parts[3]:>18}")',
+       hints=["Split on commas: the user is [2], the event is [3].", 'f"{parts[2]:<10}{parts[3]:>18}"'], v=2),
+    Ex("2.7f", "write", "Urgent subject", "`subject` is an email subject. Print `urgent: True` if it contains `urgent` in any capitals, otherwise `urgent: False`.",
+       make=lambda r: {"s": r.choice(["URGENT: verify your account", "Lunch on Friday", "Re: urgent invoice 4471", "Q3 report", "Action Required - Urgent"])},
+       given=lambda v: f"subject = {q(v['s'])}",
+       solution='print(f"urgent: {\'urgent\' in subject.lower()}")',
+       hints=["An f-string can hold an expression, like a comparison with in.", "f\"urgent: {'urgent' in subject.lower()}\""],
+       cases=[{"s": "Lunch on Friday"}, {"s": "URGENT: verify your account"}], v=2),
+], key=["Every lesson in Unit 2 together: slice, clean, split, join, format, search"], v=2)
+
+
 # ------------------------------------------------------------------ Unit 2 project
 def _p2_make(r):
     return {"url": D.url(r, True), "ip": D.public_ip(r), "sha": D.sha256(r), "user": D.user(r)}
@@ -342,4 +473,4 @@ Victim: ALICE
               "sha[:6] and sha[-8:] give the two ends; len(sha) its length."], project=True)
 
 UNIT = Unit(2, "Strings", "Text is most of what security scripts handle. Slice it, clean it, split it, search it and format it.",
-            [L1, L2, L3, L4, L5, L6], P2)
+            [L1, L2, L3, L4, L5, L6, L7], P2)

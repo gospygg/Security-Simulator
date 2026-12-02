@@ -203,3 +203,8 @@ body.theme-academy button.primary { color: #201a03; }
 /* the gray box sits right above the editor; long data scrolls inside it so the editor keeps its room */
 .ac-pwork .ac-given { flex: none; max-height: 32%; overflow: auto; border-radius: 8px; }
 .ac-pwork .ac-given .CodeMirror { height: auto; }
+
+/* new content markers, and pick-the-output test-out answers */
+.ac-new { font-size: 11px; color: var(--accent); margin-left: 4px; white-space: nowrap; }
+.ac-picks .ac-opt { align-items: center; }
+.ac-picks .ac-out { margin: 0; flex: 1; }

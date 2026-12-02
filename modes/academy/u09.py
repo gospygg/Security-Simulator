@@ -1,5 +1,5 @@
 """Unit 9 - Errors and robust code: try/except, validating input, surviving bad data."""
-from .course import Ex, Lesson, Unit, q
+from .course import Ex, Lesson, Unit, q, extend
 from . import data as D
 
 # ------------------------------------------------------------------ 9.1 try / except
@@ -206,6 +206,223 @@ Note `user, count = line.split(",")` raises `ValueError` too when there aren't e
        hints=["enumerate(..., start=1) gives line numbers.", "len(line.split()) < 9 means it's cut short."]),
 ], key=["Skip blanks, try each line, count what you skip", "a, b = s.split(\",\") raises ValueError if the parts don't match", "{x!r} shows the value with quotes"])
 
+# ================================================================== more practice (content version 3)
+def _try_calls(fn, args, err="ValueError", show=False):
+    """Hidden test code: call the player's function with each value; print the result, or the error's name (and message)."""
+    tail = f"print('{err}:', e)" if show else f"print('{err}')"
+    return "\n".join(f"try:\n    print(repr({fn}({', '.join(repr(a) for a in (x if isinstance(x, tuple) else (x,)))})))\nexcept {err} as e:\n    {tail}" for x in args)
+
+
+def _messy_log(r, n=None):
+    pool = [D.public_ip(r) for _ in range(3)]
+    out = []
+    for _ in range(n or r.randrange(6, 11)):
+        line = D.auth_line(r, ok=r.random() > 0.6, who=r.choice(["root", "admin", D.user(r)]), src=r.choice(pool))
+        out.append(line if r.random() < 0.75 else " ".join(line.split()[:r.randrange(1, 8)]))
+    out.insert(r.randrange(len(out) + 1), D.auth_line(r, ok=False, src=pool[0]))
+    return "\n".join(out)
+
+
+extend(L1, [
+    Ex("9.1e", "write", "Average of the readable ones", "`readings` holds CPU percentages as strings, some broken. Print the average of the valid ones, rounded to 1 place.",
+       make=lambda r: {"x": [r.choice([str(r.randrange(1, 100)), "--", "n/a", str(r.randrange(1, 100))]) for _ in range(r.randrange(4, 8))] + [str(r.randrange(1, 100))]},
+       given=lambda v: f"readings = {q(v['x'])}",
+       solution="good = []\nfor x in readings:\n    try:\n        good.append(int(x))\n    except ValueError:\n        pass\nprint(round(sum(good) / len(good), 1))",
+       hints=["Collect the good numbers in a list.", "except ValueError: pass skips the bad ones on purpose."], v=3),
+    Ex("9.1f", "write", "Number or zero", "For each value in `vals`, print it as a number, or `0` if it can't be converted.",
+       make=lambda r: {"v": [r.choice([str(r.randrange(1, 500)), "", "null", "4o4", str(r.randrange(1, 500))]) for _ in range(r.randrange(3, 7))]},
+       given=lambda v: f"vals = {q(v['v'])}",
+       solution="for v in vals:\n    try:\n        print(int(v))\n    except ValueError:\n        print(0)",
+       hints=["try: print(int(v))", "except ValueError: print(0)"], cases=[{"v": ["1", ""]}], v=3),
+    Ex("9.1g", "write", "Highest valid score", "`scores` holds CVSS scores as strings like `\"7.5\"`, some broken. Print the highest valid score as a float.",
+       make=lambda r: {"s": [r.choice([str(r.randrange(0, 101) / 10), "TBD", "high", str(r.randrange(0, 101) / 10)]) for _ in range(r.randrange(3, 7))] + [str(r.randrange(0, 101) / 10)]},
+       given=lambda v: f"scores = {q(v['s'])}",
+       solution="best = None\nfor s in scores:\n    try:\n        x = float(s)\n    except ValueError:\n        continue\n    if best is None or x > best:\n        best = x\nprint(best)",
+       hints=["float() raises ValueError for text too.", "continue in the except skips to the next score."], v=3),
+])
+
+extend(L2, [
+    Ex("9.2e", "write", "Short lines", "`lines` holds log lines, some cut short. Print word 8 (the IP) of each line, or `short line` when it isn't there. Catch the right error.",
+       make=lambda r: {"l": _messy_log(r).split("\n")}, given=lambda v: f"lines = {q(v['l'])}",
+       solution='for line in lines:\n    try:\n        print(line.split()[8])\n    except IndexError:\n        print("short line")',
+       hints=["A position past the end of a list raises IndexError.", "except IndexError:"], v=3),
+    Ex("9.2f", "write", "Show the message", "For each value in `vals`, print it doubled; if it isn't a number, print `error: ` followed by Python's own message (use `as e`).",
+       make=lambda r: {"v": [r.choice([str(r.randrange(1, 50)), "abc", "1.5", str(r.randrange(1, 50))]) for _ in range(r.randrange(3, 6))]},
+       given=lambda v: f"vals = {q(v['v'])}",
+       solution='for v in vals:\n    try:\n        print(int(v) * 2)\n    except ValueError as e:\n        print("error:", e)',
+       hints=["except ValueError as e: gives you the error.", 'print("error:", e) shows its message.'], cases=[{"v": ["2", "x"]}], v=3),
+    Ex("9.2g", "write", "else for the good path", "For each value in `vals`: try `int()` on it. If that fails print `bad <value>`; **otherwise** (in an `else:`) print `port <n> ok`.",
+       make=lambda r: {"v": [r.choice([str(D.port(r)), "http", str(D.port(r))]) for _ in range(r.randrange(3, 6))]},
+       given=lambda v: f"vals = {q(v['v'])}",
+       solution='for v in vals:\n    try:\n        n = int(v)\n    except ValueError:\n        print("bad", v)\n    else:\n        print(f"port {n} ok")',
+       hints=["Keep only the risky line inside try.", "else: runs only when the try worked."], cases=[{"v": ["22", "x"]}], v=3),
+])
+
+extend(L3, [
+    Ex("9.3c", "write", "Total what's there", "For the files in `names`, print the total number of lines across the ones that exist, then on the next line how many were missing.",
+       make=lambda r: {"have": {n: "x\n" * r.randrange(1, 9) for n in r.sample(["a.log", "b.log", "c.log", "d.log"], 2)}, "names": r.sample(["a.log", "b.log", "c.log", "d.log"], 3)},
+       given=lambda v: f"names = {q(v['names'])}", files=lambda v: v["have"],
+       solution='total = 0\nmissing = 0\nfor name in names:\n    try:\n        with open(name, encoding="utf-8") as f:\n            total += len(f.read().splitlines())\n    except FileNotFoundError:\n        missing += 1\nprint(total)\nprint(missing)',
+       hints=["A try per file, inside the loop.", "Two counters: lines and missing files."], v=3),
+    Ex("9.3d", "write", "First one that exists", "`candidates` is a list of places the config might be. Print the first line of the first one that can be opened, or `no config`.",
+       make=lambda r: (lambda c: {"c": c, "have": {n: f"server={D.host(r)}\nport={D.port(r)}\n" for n in r.sample(c, r.randrange(0, 3))}})(["agent.conf", "conf/agent.conf", "old/agent.conf"]),
+       given=lambda v: f"candidates = {q(v['c'])}", files=lambda v: v["have"],
+       solution='found = False\nfor name in candidates:\n    try:\n        with open(name, encoding="utf-8") as f:\n            print(f.readline().strip())\n        found = True\n        break\n    except FileNotFoundError:\n        continue\nif not found:\n    print("no config")',
+       hints=["Try each one; break as soon as one opens.", "A found flag tells you afterwards whether to print no config."],
+       cases=[{"have": {}}, {"have": {"old/agent.conf": "x=1\n"}}], v=3),
+    Ex("9.3e", "write", "Missing file or bad lines", "Add up the numbers in `counts.txt` (one per line). Skip lines that aren't numbers. If the file doesn't exist, print `no file` instead.",
+       make=lambda r: {"t": r.choice([None, "\n".join(r.choice([str(r.randrange(1, 40)), "", "x", str(r.randrange(1, 40))]) for _ in range(r.randrange(3, 7))) + "\n"])},
+       files=lambda v: {"counts.txt": v["t"]} if v["t"] is not None else {},
+       solution='try:\n    with open("counts.txt", encoding="utf-8") as f:\n        total = 0\n        for line in f:\n            try:\n                total += int(line)\n            except ValueError:\n                pass\n    print(total)\nexcept FileNotFoundError:\n    print("no file")',
+       hints=["An outer try for the file, an inner try for each line.", "int() ignores the newline and spaces around a number."],
+       cases=[{"t": None}, {"t": "3\nx\n4\n"}], v=3),
+])
+
+extend(L4, [
+    Ex("9.4d", "write", "check_severity()", "Write `check_severity(s)` that returns `s` in lowercase if it's one of `low`, `medium`, `high`, `critical` (any capitals), and raises `ValueError` otherwise.",
+       make=lambda r: {"t": ["High", "CRITICAL", "urgent", "low", "", "Medium "]}, starter="def check_severity(s):\n    pass\n",
+       solution='def check_severity(s):\n    s = s.lower()\n    if s not in ["low", "medium", "high", "critical"]:\n        raise ValueError("unknown severity")\n    return s',
+       probe=lambda v: _try_calls("check_severity", v["t"]), hints=["Lowercase first, then check with not in.", 'raise ValueError("unknown severity")'], v=3),
+    Ex("9.4e", "write", "Use the validator", "`parse_port()` is given (it raises `ValueError` for bad ports). Build a list of the valid ports in `raw`, then print the list and, on the next line, how many were rejected.",
+       make=lambda r: {"p": [r.choice([str(D.port(r)), "0", "99999", "ssh", str(D.port(r))]) for _ in range(r.randrange(4, 8))]},
+       given=lambda v: 'def parse_port(text):\n    port = int(text)\n    if port < 1 or port > 65535:\n        raise ValueError("out of range")\n    return port\n\n' + f"raw = {q(v['p'])}",
+       solution="ports = []\nrejected = 0\nfor x in raw:\n    try:\n        ports.append(parse_port(x))\n    except ValueError:\n        rejected += 1\nprint(ports)\nprint(rejected)",
+       hints=["The caller decides what to do: catch the error around the call.", "try: ports.append(parse_port(x)) / except ValueError: rejected += 1"], v=3),
+    Ex("9.4f", "write", "Say what's missing", "Write `require(event, fields)` that returns True if the dict `event` has every key in `fields`; otherwise it raises `ValueError` with the message `missing <field>` for the first one missing.",
+       make=lambda r: {"t": [({"host": D.host(r), "user": D.user(r)}, ["host", "user"]), ({"host": D.host(r)}, ["host", "user", "ip"]), ({"ip": D.ip(r)}, ["host"])]},
+       starter="def require(event, fields):\n    pass\n",
+       solution='def require(event, fields):\n    for f in fields:\n        if f not in event:\n            raise ValueError(f"missing {f}")\n    return True',
+       probe=lambda v: _try_calls("require", v["t"], show=True), hints=["Loop over fields; check each with in.", 'raise ValueError(f"missing {f}")'], v=3),
+])
+
+extend(L5, [
+    Ex("9.5c", "write", "Settings that parse", "`lines` holds `key=value` settings, some broken (no `=`, or more than one). Build a dict from the good ones, then print the dict and the number of bad lines.",
+       make=lambda r: {"l": [r.choice([f"host={D.host(r)}", "debug", f"port={D.port(r)}", "a=b=c", f"user={D.user(r)}", "=x"]) for _ in range(r.randrange(4, 8))]},
+       given=lambda v: f"lines = {q(v['l'])}",
+       solution='settings = {}\nbad = 0\nfor line in lines:\n    try:\n        key, value = line.split("=")\n    except ValueError:\n        bad += 1\n        continue\n    settings[key] = value\nprint(settings)\nprint(bad)',
+       hints=['key, value = line.split("=") fails unless there are exactly 2 parts.', "Count it and continue in the except."], cases=[{"l": ["a=1", "b", "c=1=2"]}], v=3),
+    Ex("9.5d", "write", "Average session time", "`rows` holds `host,seconds` strings, some broken. Print the average seconds of the good rows rounded to 1 place, then `skipped N`.",
+       make=lambda r: {"x": [r.choice([f"{D.host(r)},{r.randrange(5, 900)}", f"{D.host(r)},?", D.host(r), f"{D.host(r)},{r.randrange(5, 900)}"]) for _ in range(r.randrange(4, 8))] + [f"{D.host(r)},{r.randrange(5, 900)}"]},
+       given=lambda v: f"rows = {q(v['x'])}",
+       solution='good = []\nskipped = 0\nfor row in rows:\n    try:\n        host, secs = row.split(",")\n        good.append(int(secs))\n    except ValueError:\n        skipped += 1\nprint(round(sum(good) / len(good), 1))\nprint("skipped", skipped)',
+       hints=["Both the unpack and int() can raise ValueError - one except.", "Average = sum(good) / len(good)."], v=3),
+    Ex("9.5e", "write", "Which lines are bad?", "`scan` holds `host:port` strings. Print the line number (from 1) of every line whose port is missing, not a number, or outside 1-65535.",
+       make=lambda r: {"s": [r.choice([f"{D.host(r)}:{D.port(r)}", f"{D.host(r)}:", f"{D.host(r)}:70000", D.host(r), f"{D.host(r)}:{D.port(r)}"]) for _ in range(r.randrange(4, 8))]},
+       given=lambda v: f"scan = {q(v['s'])}",
+       solution='for n, item in enumerate(scan, start=1):\n    try:\n        host, port = item.split(":")\n        port = int(port)\n        if port < 1 or port > 65535:\n            raise ValueError("range")\n    except ValueError:\n        print(n)',
+       hints=["Raise ValueError yourself for an out-of-range port, so one except catches every problem.", "enumerate(scan, start=1) gives the line numbers."],
+       cases=[{"s": ["a:22", "b:x", "c:0", "d"]}], v=3),
+    Ex("9.5f", "write", "Failures per IP, messy log", "`log` holds SSH lines, some cut short. Skip lines with fewer than 9 words. Count **Failed** logins per IP (word 8) and print each IP and count, IPs sorted.",
+       make=lambda r: {"l": _messy_log(r)}, given=lambda v: f"log = {q(v['l'])}",
+       solution='fails = {}\nfor line in log.splitlines():\n    parts = line.split()\n    if len(parts) < 9:\n        continue\n    if parts[3] == "Failed":\n        fails[parts[8]] = fails.get(parts[8], 0) + 1\nfor ip in sorted(fails):\n    print(ip, fails[ip])',
+       hints=["A guard first: if len(parts) < 9: continue", "Then count as usual with .get()."], v=3),
+])
+
+# ------------------------------------------------------------------ 9.6 logging (new lesson)
+L6 = Lesson("9.6", "Logging what your script does", """
+`print()` is fine while you build a script. A tool that runs on its own (every night, on a server) should **log** instead, with the
+`logging` module: every message gets a **level**, and you choose which levels are shown or saved.
+
+```python run
+import logging
+import sys
+
+logging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(levelname)s %(message)s")
+
+logging.debug("raw line: ...")              # hidden - below INFO
+logging.info("scan started")
+logging.warning("port 23 open on WS-0142")
+logging.error("could not read web.log")
+```
+
+| Level | Use it for |
+|---|---|
+| `DEBUG` | detail you only want while fixing the script |
+| `INFO` | normal progress: started, finished, N lines read |
+| `WARNING` | something worth a look, but the script carries on |
+| `ERROR` | something failed (a file, a host) |
+| `CRITICAL` | the script can't go on |
+
+`basicConfig()` sets things up once, at the top:
+
+- `level=` - the lowest level that gets through (`logging.WARNING` shows WARNING, ERROR and CRITICAL only).
+- `format=` - what each line looks like. `%(levelname)s` and `%(message)s` are the level and your text; `%(asctime)s` adds the time and
+  `%(name)s` the logger's name.
+- `filename="scan.log"` writes to a file instead of the screen; `stream=sys.stdout` sends it to normal output.
+
+Named loggers - `log = logging.getLogger("scanner")` then `log.info(...)` - tell you which part of a bigger tool wrote each line.
+
+In these exercises leave `%(asctime)s` out of the format: the time changes every run, so the game couldn't compare your output.
+""", [
+    Ex("9.6a", "write", "Start and finish", "Set up logging to `sys.stdout` at level INFO with the format `%(levelname)s %(message)s`. Log `scan started` (info), then `<n> hosts checked` (info), then `scan finished` (info).",
+       make=lambda r: {"n": r.randrange(2, 200)}, given=lambda v: f"n = {v['n']}",
+       solution='import logging\nimport sys\n\nlogging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(levelname)s %(message)s")\nlogging.info("scan started")\nlogging.info(f"{n} hosts checked")\nlogging.info("scan finished")',
+       hints=["basicConfig(stream=sys.stdout, level=logging.INFO, format=...) once, at the top.", "Then three logging.info(...) calls."], v=3),
+    Ex("9.6b", "write", "Warn on risky ports", "Log to `sys.stdout` (level INFO, format `%(levelname)s %(message)s`). For each port in `ports`: if it's in `risky`, log a **warning** `risky port <p> open`; otherwise an **info** `port <p> open`.",
+       make=lambda r: {"p": r.sample([21, 22, 23, 80, 443, 445, 3389, 8080], r.randrange(3, 6))}, given=lambda v: f"ports = {q(v['p'])}\nrisky = [21, 23, 445, 3389]",
+       solution='import logging\nimport sys\n\nlogging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(levelname)s %(message)s")\nfor p in ports:\n    if p in risky:\n        logging.warning(f"risky port {p} open")\n    else:\n        logging.info(f"port {p} open")',
+       hints=["logging.warning(...) and logging.info(...) in an if/else.", "The level name is added by the format."], v=3),
+    Ex("9.6c", "write", "Only what matters", "Each item in `events` is a `(level, text)` tuple, level being `debug`, `info`, `warning` or `error`. Log each with its level, but set up logging (stdout, format `%(levelname)s %(message)s`) so only **WARNING and above** appear.",
+       make=lambda r: {"e": [(lv, f"{r.choice(D.EVENTS)} on {D.host(r)}") for lv in [r.choice(["debug", "info", "warning", "error"]) for _ in range(r.randrange(4, 8))]]},
+       given=lambda v: f"events = {q(v['e'])}",
+       solution='import logging\nimport sys\n\nlogging.basicConfig(stream=sys.stdout, level=logging.WARNING, format="%(levelname)s %(message)s")\nfor level, text in events:\n    if level == "debug":\n        logging.debug(text)\n    elif level == "info":\n        logging.info(text)\n    elif level == "warning":\n        logging.warning(text)\n    else:\n        logging.error(text)',
+       hints=["level=logging.WARNING hides debug and info for you.", "Call the matching function for each level - the filter does the rest."], v=3),
+    Ex("9.6d", "write", "Log to a file", "Set up logging to the file `scan.log` (level INFO, format `%(levelname)s %(message)s`). Log `checking <host>` (info) for each host in `hosts`, and `<host> unreachable` as an **error** for the ones in `down`.",
+       make=lambda r: (lambda h: {"h": h, "d": r.sample(h, r.randrange(0, 2))})(r.sample(D.HOSTS, r.randrange(2, 5))),
+       given=lambda v: f"hosts = {q(v['h'])}\ndown = {q(v['d'])}",
+       solution='import logging\n\nlogging.basicConfig(filename="scan.log", level=logging.INFO, format="%(levelname)s %(message)s")\nfor h in hosts:\n    logging.info(f"checking {h}")\n    if h in down:\n        logging.error(f"{h} unreachable")',
+       probe='import logging\nlogging.shutdown()\nprint(open("scan.log", encoding="utf-8").read(), end="")',
+       hints=['filename="scan.log" instead of stream=.', "Both calls go inside the loop; the error only in an if."], v=3),
+    Ex("9.6e", "write", "Log the bad values", "Log to stdout (level INFO, format `%(levelname)s %(message)s`). Add up the numbers in `raw`; log an **error** `bad value: <v>` for each one that isn't a number. At the end log an info `total <t>`.",
+       make=lambda r: {"x": [r.choice([str(r.randrange(1, 99)), "x", "", str(r.randrange(1, 99))]) for _ in range(r.randrange(3, 7))]},
+       given=lambda v: f"raw = {q(v['x'])}",
+       solution='import logging\nimport sys\n\nlogging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(levelname)s %(message)s")\ntotal = 0\nfor v in raw:\n    try:\n        total += int(v)\n    except ValueError:\n        logging.error(f"bad value: {v}")\nlogging.info(f"total {total}")',
+       hints=["logging.error() goes in the except.", 'logging.info(f"total {total}") after the loop.'], v=3),
+    Ex("9.6f", "write", "A named logger", "Set up logging to stdout (level INFO, format `%(name)s %(levelname)s %(message)s`). Make a logger called `scanner` and use it to log an info `start`, a warning `<n> failures`, then an info `done`.",
+       make=lambda r: {"n": r.randrange(1, 40)}, given=lambda v: f"n = {v['n']}",
+       solution='import logging\nimport sys\n\nlogging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(name)s %(levelname)s %(message)s")\nlog = logging.getLogger("scanner")\nlog.info("start")\nlog.warning(f"{n} failures")\nlog.info("done")',
+       hints=['log = logging.getLogger("scanner")', "Use log.info / log.warning instead of logging.info."], v=3),
+], key=["import logging; basicConfig(level=..., format=..., stream=sys.stdout or filename=...)", "DEBUG < INFO < WARNING < ERROR < CRITICAL",
+        "level= hides everything below it", "getLogger(\"name\") for a named logger"], v=3)
+
+# ------------------------------------------------------------------ 9.7 review (new lesson)
+L7 = Lesson("9.7", "Unit review: robust code drills", """
+No new reading - just reps. Messy values, missing files, cut-off lines and functions that refuse bad input: make every one of these
+scripts keep going and tell you what it skipped.
+""", [
+    Ex("9.7a", "write", "Safe division table", "`stats` is a list of `(host, failures, minutes)` tuples. Print `<host> <failures per minute, 1 place>` for each, or `<host> n/a` when minutes is 0.",
+       make=lambda r: {"s": [(h, r.randrange(0, 90), r.choice([0, r.randrange(1, 30)])) for h in r.sample(D.HOSTS, r.randrange(2, 5))]},
+       given=lambda v: f"stats = {q(v['s'])}",
+       solution='for host, f, m in stats:\n    try:\n        print(host, round(f / m, 1))\n    except ZeroDivisionError:\n        print(host, "n/a")',
+       hints=["ZeroDivisionError for the 0 minutes.", "Unpack the three parts in the for line."], cases=[{"s": [("A", 5, 0), ("B", 9, 3)]}], v=3),
+    Ex("9.7b", "write", "Dict fields that might be missing", "`events` is a list of dicts. Print `<user> <ip>` for each; if either key is missing print `incomplete`.",
+       make=lambda r: {"e": [r.choice([{"user": D.user(r), "ip": D.ip(r)}, {"user": D.user(r)}, {"ip": D.ip(r)}, {"user": D.user(r), "ip": D.ip(r)}]) for _ in range(r.randrange(3, 6))]},
+       given=lambda v: f"events = {q(v['e'])}",
+       solution='for e in events:\n    try:\n        print(e["user"], e["ip"])\n    except KeyError:\n        print("incomplete")',
+       hints=["A missing dict key raises KeyError.", 'try: print(e["user"], e["ip"])'], cases=[{"e": [{"user": "a", "ip": "1"}, {"user": "b"}]}], v=3),
+    Ex("9.7c", "write", "parse_line()", "Write `parse_line(line)` for SSH log lines: return `(result, user, ip)` (words 3, 6 and 8). If the line has fewer than 9 words, raise `ValueError`.",
+       make=lambda r: {"t": [D.auth_line(r), " ".join(D.auth_line(r).split()[:5]), "", D.auth_line(r, ok=False)]}, starter="def parse_line(line):\n    pass\n",
+       solution='def parse_line(line):\n    parts = line.split()\n    if len(parts) < 9:\n        raise ValueError("short line")\n    return parts[3], parts[6], parts[8]',
+       probe=lambda v: _try_calls("parse_line", v["t"]), hints=["Check the length before you index.", "return parts[3], parts[6], parts[8]"], v=3),
+    Ex("9.7d", "write", "Read every file you can", "For each name in `names`, count the lines containing ` Failed `. Print `<name> <count>`, or `<name> missing`. Finish with `total <n>`.",
+       make=lambda r: (lambda ns: {"names": ns, "have": {n: "\n".join(D.auth_line(r) for _ in range(r.randrange(2, 6))) + "\n" for n in r.sample(ns, 2)}})(r.sample(["a.log", "b.log", "c.log", "d.log"], 3)),
+       given=lambda v: f"names = {q(v['names'])}", files=lambda v: v["have"],
+       solution='total = 0\nfor name in names:\n    try:\n        with open(name, encoding="utf-8") as f:\n            n = 0\n            for line in f:\n                if " Failed " in line:\n                    n += 1\n    except FileNotFoundError:\n        print(name, "missing")\n        continue\n    print(name, n)\n    total += n\nprint("total", total)',
+       hints=["A try per file; continue after printing missing.", "Add each file's count to the total."], v=3),
+    Ex("9.7e", "write", "Strict CSV", "`rows` holds `user,score` lines. Stop at the **first** bad row (wrong number of parts or a non-number score): print `bad row <n>: <row>` (n from 1) and nothing else. If every row is good print the total score.",
+       make=lambda r: {"x": [f"{D.user(r)},{r.randrange(1, 10)}" for _ in range(r.randrange(2, 5))] + r.choice([[], [f"{D.user(r)},x"], [D.user(r)]]) + [f"{D.user(r)},{r.randrange(1, 10)}"]},
+       given=lambda v: f"rows = {q(v['x'])}",
+       solution='total = 0\nfor n, row in enumerate(rows, start=1):\n    try:\n        user, score = row.split(",")\n        total += int(score)\n    except ValueError:\n        print(f"bad row {n}: {row}")\n        break\nelse:\n    print(total)',
+       hints=["break out of the loop at the first bad row.", "A for loop's else: runs only when the loop wasn't broken - perfect for the total. (A found flag works too.)"],
+       cases=[{"x": ["a,1", "b,2"]}, {"x": ["a,1", "b", "c,3"]}], v=3),
+    Ex("9.7f", "write", "Validate then log", "Log to stdout (level INFO, format `%(levelname)s %(message)s`). `parse_port()` is given. For each value in `raw`, log info `ok <port>` for valid ports and a warning `rejected <value>` for bad ones.",
+       make=lambda r: {"p": [r.choice([str(D.port(r)), "0", "telnet", str(D.port(r))]) for _ in range(r.randrange(3, 6))]},
+       given=lambda v: 'def parse_port(text):\n    port = int(text)\n    if port < 1 or port > 65535:\n        raise ValueError("out of range")\n    return port\n\n' + f"raw = {q(v['p'])}",
+       solution='import logging\nimport sys\n\nlogging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(levelname)s %(message)s")\nfor v in raw:\n    try:\n        p = parse_port(v)\n    except ValueError:\n        logging.warning(f"rejected {v}")\n    else:\n        logging.info(f"ok {p}")',
+       hints=["try / except ValueError / else.", "logging.warning in the except, logging.info in the else."], cases=[{"p": ["22", "x"]}], v=3),
+], v=3)
+
+
 # ------------------------------------------------------------------ Unit 9 project
 def _p9_make(r):
     lines = []
@@ -251,4 +468,4 @@ a port that isn't a number or isn't 1-65535, or an action that isn't `ALLOW` or 
        cases=[{"l": ["t,1.1.1.1,22,ALLOW", "", "t,1.1.1.1,x,DENY", "t,2.2.2.2,22,DENY", "t,3.3.3.3,80,DENY", "t,4.4.4.4"]}, {"l": ["t,1.1.1.1,22,ALLOW"]}])
 
 UNIT = Unit(9, "Errors and robust code", "try/except, raising your own errors, validating input and parsers that survive real-world messy data.",
-            [L1, L2, L3, L4, L5], P9)
+            [L1, L2, L3, L4, L5, L6, L7], P9)
