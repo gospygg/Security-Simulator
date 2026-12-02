@@ -1,7 +1,7 @@
 // Python Academy - Python from zero, aimed at security scripting. Units of lessons (read, run the examples, then exercises the game
 // checks by running your code), a project per unit, Drills for repetition, test-outs, and a cheat sheet that grows as you learn.
 // Owns nothing outside #root and talks only to /api/academy/.
-import { $, $$, esc, toast, modal, closeModal, confirmBox, md, mentorPanel, notesPanel, modeApi, doneMission, showRun, debounce, jump, takeHandoff } from "/static/core.js";
+import { $, $$, esc, toast, modal, closeModal, confirmBox, md, mentorPanel, notesPanel, modeApi, showRun, debounce, jump, takeHandoff } from "/static/core.js";
 import { toolStrip } from "/static/tools.js";
 import { tabComplete, listNames, quoteKeys } from "/static/complete.js";
 
@@ -265,10 +265,8 @@ async function drawHome(el) {
   $("#ah-sess", el)?.addEventListener("click", () => go(h.session.kind));
   $("#ah-next", el)?.addEventListener("click", () => go(h.next.page, h.next.id));
   $$("[data-les]", el).forEach((b) => b.onclick = () => go("lesson", b.dataset.les));
-  $$("[data-proj]", el).forEach((b) => b.onclick = () => {
-    if (b.classList.contains("done")) return doneMission("academy", "project-" + b.dataset.proj, b.querySelector(".lt").textContent, () => go("project", b.dataset.proj));
-    go("project", b.dataset.proj);
-  });
+  // a built project opens on its page with your passing code (↺ Reset code there starts it over)
+  $$("[data-proj]", el).forEach((b) => b.onclick = () => go("project", b.dataset.proj));
   $$("[data-quiz]", el).forEach((b) => b.onclick = () => startQuiz(b.dataset.quiz));
 }
 
@@ -474,7 +472,7 @@ async function showEx(box, x, opts = {}) {
   const bar = `<div class="row ac-bar"><button class="primary" id="x-run" title="Ctrl+Enter">▶ Run</button><button class="primary go" id="x-check" title="Ctrl+Shift+Enter">✓ Check</button>
       <button class="ghost" id="x-hint" ${x.hints_used >= x.hints_total ? "disabled" : ""}>💡 Hint (${x.hints_total - x.hints_used} left)</button>
       ${x.new_data ? `<button class="ghost" id="x-new" title="Same task, different data">🎲 New data</button>` : ""}
-      <button class="ghost" id="x-reset">↺ Reset code</button><button class="ghost" id="x-show">👁 Show answer</button>
+      <button class="ghost" id="x-reset">${opts.project && x.done ? "↺ Start over" : "↺ Reset code"}</button><button class="ghost" id="x-show">👁 Show answer</button>
       ${x.drill ? `<button class="ghost" id="x-drill" title="Practice this concept on repeat with fresh data">🔁 Drill this</button>` : ""}</div>`;
   const below = `<div id="x-hints">${x.hints.length ? `<div class="ac-hints">${x.hints.map((h, i) => `<div>💡 ${i + 1}. ${md(h).replace(/^<p>|<\/p>$/g, "")}</div>`).join("")}</div>` : ""}</div>
     <div id="x-res"></div>
@@ -563,7 +561,10 @@ async function showEx(box, x, opts = {}) {
     showEx(box, nx, opts);
   });
   $("#x-reset", box).onclick = async () => {
-    if (!(await confirmBox("Put the starting code back? Your code in the editor is replaced.", "Reset"))) return;
+    const again = opts.project && x.done;
+    if (!(await confirmBox(again ? "Start this project over from a blank editor? Your finished code is replaced, and your step ticks are cleared. The project stays built."
+      : "Put the starting code back? Your code in the editor is replaced.", again ? "Start over" : "Reset"))) return;
+    if (again) try { localStorage.removeItem("ac.steps." + x.id); } catch (e) { /* storage off */ }
     showEx(box, await ac("reset_code", { ex: x.id }), opts);
   };
   $("#x-show", box).onclick = async () => {

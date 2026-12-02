@@ -385,7 +385,7 @@ def do_check(body):
         if x.project and first:
             u = EX_UNIT[x.id]
             review.save("academy", "project-" + u.id, {"title": x.title, "score": 100 if res.get("xp", 0) >= XP["project"] else 50,
-                                                       "review": [{"q": x.title, "a": "Your code passed every check.", "code": str(body.get("code", ""))}]})
+                                                       "review": [{"q": x.title, "ok": True, "a": "Your code passed every check.", "code": str(body.get("code", ""))}]})
         if x.lesson and _lesson_done(x.lesson):
             res["lesson_done"] = True
         if x.project:

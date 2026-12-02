@@ -39,7 +39,7 @@ Each unit card lists its lessons with a status and how many of their exercises y
 
 **«** at the top of the side bar collapses it to icons only, so the page gets more room; **»** expands it again. The game remembers your choice.
 
-A finished unit shows **Complete** (or **Tested out** if you skipped it with a [test-out](#academy-quiz)). Clicking a project you've already built offers **Review last run** or **Play again** ([Review last run](#gs-modes)).
+A finished unit shows **Complete** (or **Tested out** if you skipped it with a [test-out](#academy-quiz)). Clicking a project you've already built opens it with the task and your passing code, so you can look back at how you did it. **↺ Start over** there gives you a blank editor (and clears your step ticks) to build it again; the project stays built.
 
 ### How unlocking works {#academy-unlocking}
 
