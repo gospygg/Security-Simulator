@@ -170,16 +170,29 @@ XP is only given the first time you pass an exercise.
 
 ## Projects {#academy-project}
 
-Each unit ends with a project: a small tool that uses everything the unit taught - an alert card printer, a brute-force detector, an IOC extractor, a port scanner, and so on. Projects work like Write it exercises, with a longer task, **Steps** to follow, and hidden checks that try many cases.
+Each unit ends with a project: a small tool that uses everything the unit taught - an alert card printer, a brute-force detector, an IOC extractor, a port scanner, and so on. Projects are checked like Write it exercises, with a longer task and hidden checks that try many cases.
+
+A project page is split so you never scroll between the task and your code: the **brief** on the left; on the right, the gray box (when the project has one) with your **editor** right below it, at full height.
 
 ::: figure academy-project
 shot: academy-project
-caption: A unit project.
-1 | .ac-prompt | The task, with the exact output to produce
-2 | .ac-steps | Steps to work through
-3 | #x-given | The data for this run (hidden checks use other data too)
-4 | #x-ed | Your code - the buttons stay at the bottom of the screen as you scroll
+caption: A unit project: the brief in tabs on the left, the editor on the right.
+1 | .ac-btabs | The brief's tabs: Task, Steps, Files, Cheat sheet
+2 | .ac-brief .ac-prompt | The task, with the exact output to produce
+3 | #pj-min | Hide the brief so the editor gets the whole width
+4 | #x-given | Already set for you: the gray box runs right before your code
+5 | #x-ed | Your code
+6 | #pj-grip | Drag to give the output more or less room
 :::
+
+| Tab | What's in it |
+|---|---|
+| 📋 **Task** | What to build and the exact output to produce |
+| ✅ **Steps** | The steps as tick boxes. Tick each one as you finish it; the tab shows how many are done (for example 2/5). Ticks are only for you: the check looks at your code's output |
+| 📁 **Files** | The files in your script's folder and how the game runs your script (only on projects that have them) |
+| 🔑 **Cheat sheet** | The key points of the lessons so far, this unit first. Click a lesson's name to open it; your code is kept |
+
+**◀ Hide task** folds the brief away; **📋 Show task ▶**, the strip on the left, brings it back. The output of **▶ Run** and **✓ Check** appears under the editor; drag the bar above it to make it taller or shorter. The game remembers the hidden brief, the output's height and your ticks.
 
 The mentor coaches you through a project with the steps and the ideas behind them, but won't write it for you. When you build it, the next unit opens.
 

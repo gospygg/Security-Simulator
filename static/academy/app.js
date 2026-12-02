@@ -10,6 +10,7 @@ const S = {
   page: "home", arg: null, root: null, hub: null, lesson: null, cur: null, ed: null, view: null,
   drawer: localStorage.getItem("ac.drawer") || "mentor", drawerOpen: localStorage.getItem("ac.drawerOpen") !== "0",
   navMin: localStorage.getItem("ac.navMin") === "1", readMin: localStorage.getItem("ac.readMin") === "1",
+  briefMin: localStorage.getItem("ac.briefMin") === "1", outH: +(localStorage.getItem("ac.outH") || 220), btab: "task",
   font: +(localStorage.getItem("ac.font") || 14),
 };
 const NAV = [["home", "🏠", "Home"], ["lesson", "📖", "Lesson"], ["project", "🛠️", "Project"], ["drill", "🔁", "Drill"], ["quiz", "🎯", "Test-out"],
@@ -470,6 +471,42 @@ async function showEx(box, x, opts = {}) {
   const steps = x.steps?.length ? `<div class="ac-steps"><div class="label">Steps</div><ol>${x.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol></div>` : "";
   const runAs = (x.argv ? `<div class="ac-runas">▶ The game runs your script as: <code>python main.py ${esc(x.argv.join(" "))}</code></div>` : "")
     + (x.lab ? `<div class="ac-runas">🧪 A practice network is running on <code>127.0.0.1</code> for this exercise (only while your script runs).</div>` : "");
+  const bar = `<div class="row ac-bar"><button class="primary" id="x-run" title="Ctrl+Enter">▶ Run</button><button class="primary go" id="x-check" title="Ctrl+Shift+Enter">✓ Check</button>
+      <button class="ghost" id="x-hint" ${x.hints_used >= x.hints_total ? "disabled" : ""}>💡 Hint (${x.hints_total - x.hints_used} left)</button>
+      ${x.new_data ? `<button class="ghost" id="x-new" title="Same task, different data">🎲 New data</button>` : ""}
+      <button class="ghost" id="x-reset">↺ Reset code</button><button class="ghost" id="x-show">👁 Show answer</button>
+      ${x.drill ? `<button class="ghost" id="x-drill" title="Practice this concept on repeat with fresh data">🔁 Drill this</button>` : ""}</div>`;
+  const below = `<div id="x-hints">${x.hints.length ? `<div class="ac-hints">${x.hints.map((h, i) => `<div>💡 ${i + 1}. ${md(h).replace(/^<p>|<\/p>$/g, "")}</div>`).join("")}</div>` : ""}</div>
+    <div id="x-res"></div>
+    ${x.solution ? `<details class="ac-sol" ${x.revealed && !x.done ? "open" : ""}><summary>👁 Model answer</summary><div class="ac-ro" id="x-sol"></div></details>` : ""}`;
+  if (opts.project) {
+    // a project: the brief on the left in tabs (task, steps to tick, data, cheat sheet), the editor on the right at full height
+    const done = stepsDone(x);
+    box.innerHTML = `<div class="ac-psplit ${S.briefMin ? "brief-min" : ""}">
+      <button class="ac-readopen" id="pj-open" title="Show the task">📋<span>Show task ▶</span></button>
+      <div class="ac-brief">
+        <div class="row ac-readhead"><div class="muted small grow">${esc(opts.project)}</div>
+          <button class="mini ghost" id="pj-min" title="Hide the task so the editor gets the whole width">◀ Hide task</button></div>
+        ${head.replace(/<div class="md ac-prompt">[\s\S]*$/, "")}
+        <div class="ac-btabs">
+          <button data-bt="task">📋 Task</button>
+          ${x.steps?.length ? `<button data-bt="steps">✅ Steps <span id="pj-stepn">${done.length}/${x.steps.length}</span></button>` : ""}
+          ${files || runAs ? `<button data-bt="data">📁 Files</button>` : ""}
+          <button data-bt="ref">🔑 Cheat sheet</button></div>
+        <div class="ac-bpane" data-bp="task"><div class="md ac-prompt">${md(unwrap(x.prompt))}</div></div>
+        <div class="ac-bpane" data-bp="steps"><p class="muted small">Tick each step as you finish it. Ticks are only for you: the check looks at your code's output.</p>
+          ${(x.steps || []).map((st, i) => `<label class="ac-step ${done.includes(i) ? "on" : ""}"><input type="checkbox" data-st="${i}" ${done.includes(i) ? "checked" : ""}><span><b>${i + 1}.</b> ${esc(st)}</span></label>`).join("")}</div>
+        <div class="ac-bpane" data-bp="data">${runAs}${files}</div>
+        <div class="ac-bpane" data-bp="ref"><div class="muted small">Loading…</div></div>
+      </div>
+      <div class="ac-pwork">
+        ${given}
+        <div class="label">Your code</div><div class="ac-ed ac-ped" id="x-ed"></div>
+        ${bar}
+        <div class="ac-pgrip" id="pj-grip" title="Drag to give the output more or less room"></div>
+        <div class="ac-pout" id="pj-out" style="height:${S.outH}px">${below}</div>
+      </div></div>`;
+  } else
   box.innerHTML = `${head}${steps}${files}${runAs}${given}
     <div class="label">Your code ${x.kind === "fix" ? "(it has a bug - fix it)" : ""}</div><div class="ac-ed" id="x-ed"></div>
     <div class="row ac-bar"><button class="primary" id="x-run" title="Ctrl+Enter">▶ Run</button><button class="primary go" id="x-check" title="Ctrl+Shift+Enter">✓ Check</button>
@@ -480,6 +517,7 @@ async function showEx(box, x, opts = {}) {
     <div id="x-hints">${x.hints.length ? `<div class="ac-hints">${x.hints.map((h, i) => `<div>💡 ${i + 1}. ${md(h).replace(/^<p>|<\/p>$/g, "")}</div>`).join("")}</div>` : ""}</div>
     <div id="x-res"></div>
     ${x.solution ? `<details class="ac-sol" ${x.revealed && !x.done ? "open" : ""}><summary>👁 Model answer</summary><div class="ac-ro" id="x-sol"></div></details>` : ""}`;
+  if (opts.project) wireProject(box, x);
   const givenLines = x.given ? x.given.split("\n").length - 1 : 0;
   if (x.given) await editor($("#x-given", box), x.given.replace(/\n$/, ""), { readOnly: true, wrap: true });
   const ed = await editor($("#x-ed", box), x.code, {
@@ -487,6 +525,7 @@ async function showEx(box, x, opts = {}) {
     onChange: () => { clearTimeout(draftTimer); draftTimer = setTimeout(() => { draftTimer = null; ac("draft", { ex: x.id, code: ed.getValue() }).catch(() => {}); }, 800); },
   });
   S.ed = ed;
+  if (opts.project) ed.setSize(null, "100%");
   focusAnswer(ed);
   if (x.solution) await editor($("#x-sol", box), x.solution.replace(/\n$/, ""), { readOnly: true });
   const res = $("#x-res", box);
@@ -538,11 +577,70 @@ async function showEx(box, x, opts = {}) {
 // =================================================================== PROJECT
 async function drawProject(el, uid) {
   const P = await ac("project", { id: uid });
+  if (S.projectUnit !== P.unit.id) S.btab = "task";       // a different project opens on its task
   S.projectUnit = P.unit.id;
   S.lastPage = "project"; S.lastArg = P.unit.id;
-  el.innerHTML = `<div class="pad ac-proj"><div class="muted small">Unit ${P.unit.n} · ${esc(P.unit.title)} · Project</div>
-    <div id="ac-exbox"></div></div>`;
-  await showEx($("#ac-exbox", el), P.ex);
+  el.innerHTML = `<div class="ac-proj" id="ac-exbox"></div>`;
+  await showEx($("#ac-exbox", el), P.ex, { project: `Unit ${P.unit.n} · ${P.unit.title} · Project`, unit: P.unit.n });
+}
+
+// ---- project layout helpers
+function stepsDone(x) {
+  try { return JSON.parse(localStorage.getItem("ac.steps." + x.id) || "[]"); } catch (e) { return []; }
+}
+
+function wireProject(box, x) {
+  const res = $("#x-res", box);
+  if (!res.innerHTML) res.innerHTML = `<div class="muted small">▶ Run or ✓ Check, and your output shows here.</div>`;
+  const tabs = $$("[data-bt]", box);
+  const show = (t) => {
+    if (!tabs.some((b) => b.dataset.bt === t)) t = "task";
+    S.btab = t;
+    tabs.forEach((b) => b.classList.toggle("on", b.dataset.bt === t));
+    $$("[data-bp]", box).forEach((p) => p.hidden = p.dataset.bp !== t);
+    if (t === "ref") loadProjectRef(box, x);
+    refreshEditors();
+  };
+  tabs.forEach((b) => b.onclick = () => show(b.dataset.bt));
+  show(S.btab || "task");
+  // steps you tick off (kept in this browser, per project)
+  $$("[data-st]", box).forEach((c) => c.onchange = () => {
+    const on = $$("[data-st]", box).filter((k) => k.checked).map((k) => +k.dataset.st);
+    try { localStorage.setItem("ac.steps." + x.id, JSON.stringify(on)); } catch (e) { /* storage off */ }
+    c.closest(".ac-step").classList.toggle("on", c.checked);
+    $("#pj-stepn", box).textContent = `${on.length}/${x.steps.length}`;
+  });
+  // hide / show the brief
+  const briefTog = (min) => {
+    S.briefMin = min;
+    try { localStorage.setItem("ac.briefMin", min ? "1" : "0"); } catch (e) { /* storage off */ }
+    $(".ac-psplit", box).classList.toggle("brief-min", min);
+    refreshEditors();
+  };
+  $("#pj-min", box).onclick = () => briefTog(true);
+  $("#pj-open", box).onclick = () => briefTog(false);
+  // drag the bar above the output to resize it
+  const grip = $("#pj-grip", box), out = $("#pj-out", box);
+  grip.onpointerdown = (e) => {
+    e.preventDefault();
+    const y0 = e.clientY, h0 = out.offsetHeight, max = $(".ac-pwork", box).clientHeight - 200;
+    const mv = (ev) => { S.outH = Math.max(60, Math.min(max, h0 - (ev.clientY - y0))); out.style.height = S.outH + "px"; };
+    const up = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); try { localStorage.setItem("ac.outH", String(S.outH)); } catch (er) { /* off */ } refreshEditors(); };
+    addEventListener("pointermove", mv); addEventListener("pointerup", up);
+  };
+}
+
+async function loadProjectRef(box, x) {
+  const pane = $('[data-bp="ref"]', box);
+  if (pane.dataset.loaded) return;
+  pane.dataset.loaded = "1";
+  const R = await ac("reference");
+  const unit = +x.id.replace(/^p/, "");
+  const us = [...R.units].sort((a, b) => (b.n === unit) - (a.n === unit) || b.n - a.n);   // this unit first, then the most recent
+  pane.innerHTML = `<p class="muted small">The key points of the lessons so far. Click a lesson's name to open it (your code here is kept).</p>
+    ${us.map((u) => `<details class="ac-pref" ${u.n === unit ? "open" : ""}><summary><b>Unit ${u.n}: ${esc(u.title)}</b></summary>${u.lessons.map((l) => `<div class="ac-refl"><a href="#" data-les="${l.id}"><b>${l.id} ${esc(l.title)}</b></a>
+      <ul>${l.key.map((k) => `<li>${esc(k)}</li>`).join("")}</ul></div>`).join("")}</details>`).join("")}`;
+  $$("[data-les]", pane).forEach((a) => a.onclick = (e) => { e.preventDefault(); saveDraftNow(); go("lesson", a.dataset.les); });
 }
 
 // =================================================================== DRILL

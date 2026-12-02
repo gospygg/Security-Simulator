@@ -1689,27 +1689,37 @@
  "academy-project": {
   "id": "academy-project",
   "shot": "academy-project",
-  "caption": "A unit project.",
+  "caption": "A unit project: the brief in tabs on the left, the editor on the right.",
   "marks": [
    {
     "n": 1,
-    "sel": ".ac-prompt",
-    "label": "The task, with the exact output to produce"
+    "sel": ".ac-btabs",
+    "label": "The brief's tabs: Task, Steps, Files, Cheat sheet"
    },
    {
     "n": 2,
-    "sel": ".ac-steps",
-    "label": "Steps to work through"
+    "sel": ".ac-brief .ac-prompt",
+    "label": "The task, with the exact output to produce"
    },
    {
     "n": 3,
-    "sel": "#x-given",
-    "label": "The data for this run (hidden checks use other data too)"
+    "sel": "#pj-min",
+    "label": "Hide the brief so the editor gets the whole width"
    },
    {
     "n": 4,
+    "sel": "#x-given",
+    "label": "Already set for you: the gray box runs right before your code"
+   },
+   {
+    "n": 5,
     "sel": "#x-ed",
-    "label": "Your code - the buttons stay at the bottom of the screen as you scroll"
+    "label": "Your code"
+   },
+   {
+    "n": 6,
+    "sel": "#pj-grip",
+    "label": "Drag to give the output more or less room"
    }
   ],
   "where": "25-academy.md \u203a Projects"

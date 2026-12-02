@@ -946,8 +946,11 @@ def _ac_check(page):
 
 @recipe("academy-project")
 def _ac_project(page):
+    shell(page, "localStorage.setItem('ac.briefMin','0');localStorage.setItem('ac.outH','220');localStorage.removeItem('ac.steps.p4');")
     ac_page(page, "project", "'u4'")
-    page.wait_for_selector(".ac-steps")
+    page.wait_for_selector(".ac-psplit")
+    page.click("[data-bt=steps]"); page.click("[data-st='0']"); page.click("[data-bt=task]")
+    page.wait_for_timeout(400)
 
 
 @recipe("academy-drill")

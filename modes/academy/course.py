@@ -66,7 +66,7 @@ class Ex:
         if self.kind == "fix":
             return self.bug if isinstance(self.bug, str) else self.bug(v)
         if self.starter is None:
-            return "# Your code here (the gray box above runs first)\n" if self.given(v) else "# Your code here\n"
+            return "# Your code here (the gray box runs first)\n" if self.given(v) else "# Your code here\n"
         return self.starter if isinstance(self.starter, str) else self.starter(v)
 
     def hidden_vars(self, seed):
