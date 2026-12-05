@@ -125,7 +125,17 @@ def new_weak(d, save_dir, n=20):
     return _session("weak", f"Weak spots - {len(items)} questions", items, None, True)
 
 
-def new_mock(d, save_dir, use_game):
+def mock_split(n_mcq):
+    """Multiple-choice count per domain, weighted like CS0-004 (largest remainder, so the parts always add up to n_mcq)."""
+    from . import DOMAINS
+    raw = {dom: n_mcq * w / 100 for dom, (_n, w) in DOMAINS.items()}
+    out = {dom: int(x) for dom, x in raw.items()}
+    for dom in sorted(raw, key=lambda k: raw[k] - out[k], reverse=True)[:n_mcq - sum(out.values())]:
+        out[dom] += 1
+    return out
+
+
+def new_mock(d, save_dir, pool_name="certmaster", timed=True):
     rng = random.Random()
     # PBQs: spread across domains, weighted like the exam
     # Both labs are always in (CompTIA's practice exam had two); the rest of the performance-based slots are ordinary PBQs.
@@ -144,32 +154,27 @@ def new_mock(d, save_dir, use_game):
         if left:
             pb.append(rng.choice(left))
     n_mcq = MOCK_TOTAL - len(pb) - len(labs)
-    cm = pool(save_dir, "certmaster")
-    extra = pool(save_dir, "game") if use_game or not cm else []
-    allq = cm + extra
-    if len(allq) < n_mcq:
-        raise ValueError("Not enough questions in the bank for a full mock exam.")
+    allq = pool(save_dir, pool_name)
     from . import DOMAINS
-    mcq, used = [], set()
-    for dom, (_n, w) in DOMAINS.items():
-        want = round(n_mcq * w / 100)
-        dq = [q for q in allq if q["dom"] == dom and q["sid"] not in used]
+    split = mock_split(n_mcq)
+    short = [f"{DOMAINS[dom][0]} needs {want}, the pool has {sum(1 for q in allq if q['dom'] == dom)}"
+             for dom, want in split.items() if sum(1 for q in allq if q["dom"] == dom) < want]
+    if short:
+        raise ValueError("Not enough questions in this pool to keep the exam's domain weights: " + "; ".join(short) + ". Pick a bigger pool.")
+    mcq = []
+    for dom, want in split.items():                 # exact counts per domain - the weights are never bent to fill gaps
+        dq = [q for q in allq if q["dom"] == dom]
         exam_first = sorted(dq, key=lambda q: (q["pool"] != "exam", rng.random()))
         k_exam = min(len([q for q in dq if q["pool"] == "exam"]), max(1, want // 3))      # about a third exam-coded where available
+        if pool_name == "exam":
+            k_exam = 0                              # everything is exam-coded already: just prefer unseen / missed ones
         pick = exam_first[:k_exam] + _pick(rng, [q for q in dq if q not in exam_first[:k_exam]], want - k_exam, d)
         mcq += pick
-        used |= {q["sid"] for q in pick}
-    mcq = mcq[:n_mcq]
-    while len(mcq) < n_mcq:
-        rest = [q for q in allq if q["sid"] not in used]
-        q = rng.choice(rest)
-        mcq.append(q)
-        used.add(q["sid"])
     rng.shuffle(mcq)
     perf = pb[:1] + labs[1:2] + pb[1:] if len(labs) > 1 else pb[:]          # lab, PBQ, lab, PBQs - the practice exam's layout
     perf = labs[:1] + perf
     items = [{"t": "pbq", "id": p["id"], "seed": rng.randint(1, 10 ** 9)} for p in perf] + [_mcq_item(rng, q) for q in mcq]
-    return _session("mock", "Mock exam - CS0-004", items, MOCK_MINUTES, False)
+    return _session("mock", "Mock exam - CS0-004" + ("" if timed else " (untimed)"), items, MOCK_MINUTES if timed else None, False)
 
 
 def _session(mode, title, items, minutes, instant):

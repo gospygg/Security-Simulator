@@ -69,16 +69,16 @@ A finished unit shows **Complete** (or **Tested out** if you skipped it with a [
 | 2. Strings | quotes and len(), indexing and slicing, string methods, split() and join(), f-strings, searching with in, unit review | IOC defanger |
 | 3. Decisions | comparisons, if and else, elif, and / or / not, truthiness and lists of values, nested decisions and guard checks, unit review | Severity classifier |
 | 4. Loops | for loops, range(), counting and totals, while / break / continue, looping over log lines, nested loops, unit review | Brute-force detector |
-| 5. Lists and tuples | list basics, building lists in a loop, sorting and sum/min/max, slicing and top N, tuples / enumerate / zip, list comprehensions | Top talkers |
-| 6. Dictionaries and sets | dictionaries, .get() and counting, ranking by count, grouping, sets, set math on indicator lists | Login report with threat-feed check |
-| 7. Functions | defining functions, parameters and defaults, yes/no checks, returning several values | IP validator toolkit |
-| 8. Files | reading a file, line by line, writing files, paths and folders with pathlib | Log-to-report writer |
-| 9. Errors and robust code | try and except, different errors / else / finally, missing files, raising errors and validating input, parsers that survive bad lines | Firewall log parser |
-| 10. The standard library | modules and import, hashlib, datetime, ipaddress, base64 and Counter | File hash inventory |
-| 11. Regular expressions | re.search(), re.findall(), groups, re.sub() / flags / anchors | IOC extractor |
-| 12. CSV and JSON | reading CSV, writing CSV, JSON loads and dumps, JSON files and JSON Lines | Offline threat-intel enrichment |
-| 13. Sockets | sockets and ports, a port scanner, banner grabbing, HTTP by hand | Lab host recon report |
-| 14. Building real tools | main() and structure, sys.argv and argparse, reading code like the exam asks | **Capstone:** a log-triage command-line tool |
+| 5. Lists and tuples | list basics, building lists in a loop, sorting and sum/min/max, slicing and top N, tuples / enumerate / zip, list comprehensions, unit review | Top talkers |
+| 6. Dictionaries and sets | dictionaries, .get() and counting, ranking by count, grouping, sets, set math on indicator lists, unit review | Login report with threat-feed check |
+| 7. Functions | defining functions, parameters and defaults, yes/no checks, returning several values, scope (local and global), functions as values (key= and lambda), unit review | IP validator toolkit |
+| 8. Files | reading a file, line by line, writing files, paths and folders with pathlib, working through a folder of files, unit review | Log-to-report writer |
+| 9. Errors and robust code | try and except, different errors / else / finally, missing files, raising errors and validating input, parsers that survive bad lines, logging, unit review | Firewall log parser |
+| 10. The standard library | modules and import, hashlib, datetime, ipaddress, base64 and Counter, unit review | File hash inventory |
+| 11. Regular expressions | re.search(), re.findall(), groups, re.sub() / flags / anchors, compile / finditer / MULTILINE, unit review | IOC extractor |
+| 12. CSV and JSON | reading CSV, writing CSV, JSON loads and dumps, JSON files and JSON Lines, nested JSON from APIs, unit review | Offline threat-intel enrichment |
+| 13. Sockets | sockets and ports, a port scanner, banner grabbing, HTTP by hand, timeouts and UDP, unit review | Lab host recon report |
+| 14. Building real tools | main() and structure, sys.argv and argparse, reading code like the exam asks, testing with assert, unit review | **Capstone:** a log-triage command-line tool |
 
 When every unit is finished, Home says so and points you to Drills and Script Lab's missions.
 
@@ -148,7 +148,7 @@ The game runs the **model answer** and **your code** on the same data and compar
 - **Functions.** When the task asks for a function, the game calls it afterwards with test values and prints what it returns. **🧪 After your code, the game ran this to check it** shows those calls.
 - **Files.** In Unit 8 onward, exercises can come with files (📁 above the editor lists them, with their contents). Files your code writes are shown under **Files your code wrote**, and the game reads them back to check them.
 - **Command lines.** In Unit 14 the game runs your script with arguments; the exact command is shown above the editor.
-- **Practice network.** In Unit 13 a small practice network runs on `127.0.0.1` inside your script's own run, only while it runs. Nothing touches your real network or any other machine.
+- **Practice network.** In Unit 13 a small practice network runs on `127.0.0.1` inside your script's own run, only while it runs: TCP services with banners, a web server, and UDP ports that answer `ACK ` plus whatever you send. Nothing touches your real network or any other machine.
 - **Time limit.** A run is stopped after 10 seconds - usually a loop that never ends.
 
 Error messages show line numbers that match your editor, labeled **(your code)** or **(the gray box)**.

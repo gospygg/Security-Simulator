@@ -232,3 +232,4 @@ body.theme-examprep {
 .ap-prog { height: 10px; background: #e5e7eb; border-radius: 5px; overflow: hidden; }
 .ap-prog span { display: block; height: 100%; background: #2563eb; transition: width 1s; }
 @media (max-width: 1250px) { .run-body.lab { grid-template-columns: minmax(0, 1fr); } .labpane { min-height: 520px; border-right: 0; border-bottom: 1px solid var(--border); } }
+.mkopts { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 10px 0; }

@@ -176,12 +176,14 @@ def set_start(body):
     try:
         if mode == "practice":
             objs = [o for o in (body.get("objs") or list(OBJECTIVES)) if o in OBJECTIVES]
-            n = max(5, min(90, int(body.get("n", 25))))
+            n = int(body.get("n", 25))
+            n = 100000 if n == 0 and body.get("pool") == "exam" else max(5, min(90, n))     # 0 = "All" (exam-coded pool only)
             s = EX.new_practice(d, store.SAVE_DIR, objs, n, body.get("pool", "all"), bool(body.get("timed")), bool(body.get("instant", True)))
         elif mode == "weak":
             s = EX.new_weak(d, store.SAVE_DIR, int(body.get("n", 20)))
         elif mode == "mock":
-            s = EX.new_mock(d, store.SAVE_DIR, bool(body.get("game")))
+            pool_name = body.get("pool") if body.get("pool") in ("exam", "certmaster", "all", "game") else ("all" if body.get("game") else "certmaster")
+            s = EX.new_mock(d, store.SAVE_DIR, pool_name, body.get("timed", True) is not False)
         else:
             raise ModeError("Unknown set type.")
     except ValueError as e:
@@ -393,7 +395,7 @@ def selftest():
     # a mock exam can be built and graded
     try:
         tmp = {"qrec": {}, "pbq": {}}
-        s = EX.new_mock(tmp, store.SAVE_DIR, True)
+        s = EX.new_mock(tmp, store.SAVE_DIR, "all")
         if len(s["items"]) != EX.MOCK_TOTAL or sum(1 for i in s["items"] if i["t"] == "pbq") != EX.MOCK_PBQS:
             print("  FAIL mock exam shape"); fails += 1
         r = EX.finish(tmp, s, store.SAVE_DIR)

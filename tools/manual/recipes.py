@@ -934,8 +934,10 @@ def _ac_lesson(page):
 def _ac_check(page):
     ac_page(page, "lesson", "'6.3'", setup=lambda: api(page, "academy", "reset_code", {"ex": "6.3b"}))
     page.wait_for_selector("#x-ed .CodeMirror")
+    page.click('.ac-extabs [data-x="1"]')            # 6.3b - the lesson may open on a later (new) exercise
+    page.wait_for_timeout(400)
     page.evaluate("""() => document.querySelector('#x-ed .CodeMirror').CodeMirror.setValue(
-        'total = 0\\nfor user in fails:\\n    total += fails[user]\\nprint(total)\\nprint(max(fails))')""")
+        'total = 0\\nfor user in fails:\\n    total += fails[user]\\nprint(total)\\nprint(len(fails))')""")
     page.click("#x-hint")
     page.wait_for_timeout(700)
     page.click("#x-check")

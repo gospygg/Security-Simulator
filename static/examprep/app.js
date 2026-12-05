@@ -146,13 +146,19 @@ async function drawPractice(el) {
         ${[1, 2, 3, 4].map((dn) => `<div class="bdom"><label class="ck"><input type="checkbox" class="dom-ck" data-d="${dn}"><b>${dn}.0 ${esc(h.domains[dn].name)}</b></label>
           ${Object.keys(h.objectives).filter((o) => o[0] === String(dn)).map((o) => `<label class="ck"><input type="checkbox" class="obj-ck" value="${o}" ${chosen.has(o) ? "checked" : ""}>
           <span><span class="mono">${o}</span> ${esc(h.objectives[o])} <span class="muted small">(${Object.values(h.counts[o] || {}).reduce((a, b) => a + b, 0)})</span></span></label>`).join("")}</div>`).join("")}</div>
-      <div class="card"><b>Size</b><div class="seg" id="pb-n">${[10, 25, 50].map((n) => `<button data-n="${n}" class="${n === 25 ? "on" : ""}">${n}</button>`).join("")}</div>
+      <div class="card"><b>Size</b><div class="seg" id="pb-n">${[10, 25, 50].map((n) => `<button data-n="${n}" class="${n === 25 ? "on" : ""}">${n}</button>`).join("")}<button data-n="0" id="pb-alln" hidden title="Every exam-coded question in the objectives you picked">All</button></div>
         <b>Pool</b><select id="pb-pool">${Object.entries(POOLS).map(([k, l]) => `<option value="${k}" ${k === "all" ? "selected" : ""}>${l}</option>`).join("")}</select>
         <b>Feedback</b><div class="seg" id="pb-fb"><button data-v="1" class="on">After each question</button><button data-v="0">At the end</button></div>
         <label class="ck"><input type="checkbox" id="pb-timed"><span>Timed at exam pace (about 1:56 per question)</span></label>
         <button class="primary wide" id="pb-go">Start practice set</button></div></div></div>`;
   const seg = (id) => $$(`#${id} button`, el).forEach((b) => b.onclick = () => { $$(`#${id} button`, el).forEach((x) => x.classList.remove("on")); b.classList.add("on"); });
   seg("pb-n"); seg("pb-fb");
+  const allN = $("#pb-alln", el);
+  const syncAll = () => {                      // "All" only makes sense for the exam-coded pool
+    allN.hidden = $("#pb-pool", el).value !== "exam";
+    if (allN.hidden && allN.classList.contains("on")) { allN.classList.remove("on"); $('#pb-n button[data-n="25"]', el).classList.add("on"); }
+  };
+  $("#pb-pool", el).onchange = syncAll;
   $("#pb-all", el).onclick = () => $$(".obj-ck", el).forEach((c) => c.checked = true);
   $("#pb-none", el).onclick = () => $$(".obj-ck", el).forEach((c) => c.checked = false);
   $$(".dom-ck", el).forEach((c) => c.onchange = () => $$(".obj-ck", el).filter((o) => o.value[0] === c.dataset.d).forEach((o) => o.checked = c.checked));
@@ -167,18 +173,20 @@ async function drawMock(el) {
   const h = S.hub || (S.hub = await ep("hub"));
   const mocks = h.results.filter((r) => r.mode === "mock");
   el.innerHTML = `<div class="pad mock"><h2>⏱ Mock exam</h2>
-    <div class="card"><ul class="facts"><li><b>85 items</b>: 7 performance-based items first - 2 hands-on <b>labs</b> and 5 PBQs - then 78 multiple-choice</li><li><b>165 minutes</b>, one clock - the exam submits itself at 0:00</li>
+    <div class="card"><ul class="facts"><li><b>85 items</b>: 7 performance-based items first - 2 hands-on <b>labs</b> and 5 PBQs - then 78 multiple-choice</li><li><b>165 minutes</b>, one clock - the exam submits itself at 0:00 (or untick the timer to take it at your own pace)</li>
       <li>Weighted like CS0-004: Security Operations 34% · Vulnerability Management 26% · Incident Response 24% · Reporting 16%</li>
-      <li>About a third of the multiple-choice questions are your <b>exam-coded</b> CertMaster questions; the rest come from the lesson pool</li>
+      <li>The multiple-choice questions keep those weights exactly, whichever question pool you pick (27 · 20 · 19 · 12). With the CertMaster pools, about a third are <b>exam-coded</b></li>
       <li>No feedback until the end. Flag questions and come back to them, like the real exam</li>
       <li>Your result shows an <b>estimated</b> score on the 100–900 scale. CompTIA doesn't publish how raw scores convert, so treat 750 as a guide, not a promise</li></ul>
-      <label class="ck"><input type="checkbox" id="mk-game"><span>Also include the game's own questions</span></label>
+      <div class="mkopts"><b>Question pool</b><select id="mk-pool">${Object.entries(POOLS).map(([k, l]) => `<option value="${k}" ${k === "certmaster" ? "selected" : ""}>${l}</option>`).join("")}</select>
+      <label class="ck"><input type="checkbox" id="mk-timed" checked><span>Timer on (165 minutes, submits itself at 0:00)</span></label></div>
       <button class="primary" id="mk-go">Start the mock exam</button></div>
     ${mocks.length ? `<div class="label">Previous mock exams</div><table class="tbl">${mocks.map((r) => `<tr><td>${new Date(r.t * 1000).toLocaleString()}</td><td><b>${r.pct}%</b></td>
       <td class="${r.scaled >= 750 ? "good" : "bad"}">${r.scaled} / 900</td><td class="muted small">${hm(r.secs)}</td></tr>`).join("")}</table>` : ""}</div>`;
   $("#mk-go", el).onclick = async () => {
-    if (!(await confirmBox("Start the 165-minute mock exam now? The clock starts immediately.", "Start"))) return;
-    startSet({ mode: "mock", game: $("#mk-game", el).checked });
+    const timed = $("#mk-timed", el).checked;
+    if (!(await confirmBox(timed ? "Start the 165-minute mock exam now? The clock starts immediately." : "Start the mock exam now, without a timer?", "Start"))) return;
+    startSet({ mode: "mock", pool: $("#mk-pool", el).value, timed });
   };
 }
 
@@ -210,7 +218,7 @@ function drawSet(el) {
   el.innerHTML = `<div class="xrun">
     <div class="xtop"><b>${esc(s.title)}</b><span class="qno">Question ${i + 1} of ${s.n}</span>
       <button class="ghost ${s.nav[i].flag ? "flagged" : ""}" id="x-flag">${s.nav[i].flag ? "🚩 Flagged" : "⚐ Flag for review"}</button><span class="grow"></span>
-      ${s.remaining != null ? `<span class="clock" id="x-clock"></span>` : `<span class="clock muted" id="x-el"></span>`}
+      ${s.remaining != null ? `<span class="clock" id="x-clock"></span>` : ""}
       <button class="ghost" id="x-nav">☰ Review all</button><button class="${s.mode === "mock" ? "ghost" : "primary"}" id="x-end">${s.mode === "mock" ? "End exam" : "Finish"}</button></div>
     <div class="xbody" id="x-body"></div>
     <div class="xbot"><button id="x-prev" ${i ? "" : "disabled"}>◀ Previous</button><span class="grow"></span>
@@ -231,11 +239,7 @@ function drawSet(el) {
     const tick = () => { const c = $("#x-clock"); if (!c) return; const l = Math.max(0, Math.round((end - Date.now()) / 1000)); c.textContent = `⏱ ${hm(l)}`;
       c.classList.toggle("warn", l < 900); c.classList.toggle("bad", l < 300); if (l <= 0) { clearInterval(S.timer); timeUp(); } };
     tick(); S.timer = setInterval(tick, 1000);
-  } else {
-    const st = Date.now() - s.elapsed * 1000;
-    const tick = () => { const c = $("#x-el"); if (c) c.textContent = `⏱ ${hm(Math.round((Date.now() - st) / 1000))}`; };
-    tick(); S.timer = setInterval(tick, 1000);
-  }
+  }                                        // untimed sets show no clock (time taken still appears in the results)
 }
 
 async function timeUp() {
