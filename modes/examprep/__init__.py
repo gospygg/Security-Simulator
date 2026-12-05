@@ -183,7 +183,7 @@ def set_start(body):
             s = EX.new_weak(d, store.SAVE_DIR, int(body.get("n", 20)))
         elif mode == "mock":
             pool_name = body.get("pool") if body.get("pool") in ("exam", "certmaster", "all", "game") else ("all" if body.get("game") else "certmaster")
-            s = EX.new_mock(d, store.SAVE_DIR, pool_name, body.get("timed", True) is not False)
+            s = EX.new_mock(d, store.SAVE_DIR, pool_name, body.get("timed", True) is not False, bool(body.get("instant")))
         else:
             raise ModeError("Unknown set type.")
     except ValueError as e:
@@ -225,8 +225,8 @@ def set_check(body):
     if not s["instant"]:
         raise ModeError("Answers are revealed at the end of this one.")
     i = int(body.get("i", s["cur"]))
-    if s["items"][i]["t"] != "mcq":
-        raise ModeError("Nothing to check here.")
+    if s["items"][i]["t"] == "pbq":
+        return {"pbq_review": EX.check_pbq_now(s, i)}
     if not s["answers"].get(str(i)):
         raise ModeError("Pick an answer first.")
     return {"review": EX.check_now(d, s, store.SAVE_DIR, i)}
@@ -239,10 +239,11 @@ def set_flag(body):
     return {"flags": s["flags"]}
 
 
-def _finish_set(d):
+def _finish_set(d, early=False):
     s = d["session"]
-    res = EX.finish(d, s, store.SAVE_DIR)
-    d["results"] = (d["results"] + [{k: v for k, v in res.items() if k != "review"}])[-40:]
+    res = EX.finish(d, s, store.SAVE_DIR, early)
+    if not (early and not res["of"]):                # ended before answering anything: nothing goes in History
+        d["results"] = (d["results"] + [{k: v for k, v in res.items() if k != "review"}])[-40:]
     d["last_set"] = s
     d["session"] = None
     return res
@@ -251,7 +252,7 @@ def _finish_set(d):
 def set_finish(body):
     d = _load()
     _set(d)
-    return _finish_set(d)
+    return _finish_set(d, bool(body.get("early")))
 
 
 def review_item(body):

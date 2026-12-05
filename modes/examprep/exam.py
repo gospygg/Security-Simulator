@@ -135,7 +135,7 @@ def mock_split(n_mcq):
     return out
 
 
-def new_mock(d, save_dir, pool_name="certmaster", timed=True):
+def new_mock(d, save_dir, pool_name="certmaster", timed=True, instant=False):
     rng = random.Random()
     # PBQs: spread across domains, weighted like the exam
     # Both labs are always in (CompTIA's practice exam had two); the rest of the performance-based slots are ordinary PBQs.
@@ -174,7 +174,7 @@ def new_mock(d, save_dir, pool_name="certmaster", timed=True):
     perf = pb[:1] + labs[1:2] + pb[1:] if len(labs) > 1 else pb[:]          # lab, PBQ, lab, PBQs - the practice exam's layout
     perf = labs[:1] + perf
     items = [{"t": "pbq", "id": p["id"], "seed": rng.randint(1, 10 ** 9)} for p in perf] + [_mcq_item(rng, q) for q in mcq]
-    return _session("mock", "Mock exam - CS0-004" + ("" if timed else " (untimed)"), items, MOCK_MINUTES if timed else None, False)
+    return _session("mock", "Mock exam - CS0-004" + ("" if timed else " (untimed)"), items, MOCK_MINUTES if timed else None, instant)
 
 
 def _session(mode, title, items, minutes, instant):
@@ -189,7 +189,10 @@ def item_public(s, save_dir, i):
         pub = P.public(P.build(PB.BY_ID[it["id"]], it["seed"]))
         a = s["answers"].get(str(i)) or {}
         pub["draft"] = {"answers": a.get("answers", {}), "place": a.get("place", {})}
-        return {"t": "pbq", "pbq": pub}
+        out = {"t": "pbq", "pbq": pub}
+        if s.get("instant") and str(i) in s["graded"]:
+            out["review"] = s["graded"][str(i)]        # checked already (check-as-you-go mock)
+        return out
     q = load_bank(save_dir)["by"][it["sid"]]
     out = {"t": "mcq", "q": q["q"], "opts": [q["opts"][j] for j in it["perm"]], "multi": q["multi"], "need": len(q["correct"]),
            "chosen": s["answers"].get(str(i)), "obj": q["obj"], "pool": q["pool"]}
@@ -205,8 +208,8 @@ def _mcq_review(q, it, g):
 
 
 def save_answer(s, i, value):
-    if str(i) in s["graded"] and s["mode"] != "mock":
-        return
+    if str(i) in s["graded"] and (s["mode"] != "mock" or s.get("instant")):
+        return                                          # checked answers are locked in
     s["answers"][str(i)] = value
 
 
@@ -231,7 +234,17 @@ def check_now(d, s, save_dir, i):
     return _mcq_review(q, it, s["graded"][str(i)])
 
 
-def finish(d, s, save_dir):
+def check_pbq_now(s, i):
+    """Check-as-you-go for a PBQ inside a set: grade it now and lock it."""
+    it = s["items"][i]
+    if str(i) not in s["graded"]:
+        inst = P.build(PB.BY_ID[it["id"]], it["seed"])
+        s["graded"][str(i)] = P.grade(inst, (s["answers"].get(str(i)) or {}).get("answers", {}))
+    return s["graded"][str(i)]
+
+
+def finish(d, s, save_dir, early=False):
+    """early=True: you ended the set before the end - unanswered items are left out of the score (and, as always, out of weak spots)."""
     b = load_bank(save_dir)
     by_obj, by_dom = {}, {}
     pts = tot = 0
@@ -264,6 +277,9 @@ def finish(d, s, save_dir):
             q = {"obj": inst["obj"], "dom": int(inst["obj"][0])}
             review.append({"i": i, "t": "pbq", "ok": g["pct"] >= 80, "pct": g["pct"], "obj": inst["obj"], "q": f"PBQ: {inst['title']}", "answered": bool(a),
                            "flag": i in s["flags"]})
+        if early and not review[-1]["answered"]:
+            review[-1]["skipped"] = True
+            continue
         o = by_obj.setdefault(q["obj"], [0, 0])
         o[0] += got
         o[1] += of
@@ -273,11 +289,15 @@ def finish(d, s, save_dir):
         pts += got
         tot += of
     pct = round(100 * pts / tot) if tot else 0
-    res = {"mode": s["mode"], "title": s["title"], "pct": pct, "points": round(pts, 1), "of": tot, "secs": int(time.time() - s["started"]),
+    title = s["title"]
+    if early:
+        done = sum(1 for r in review if not r.get("skipped"))
+        title += f" - ended early ({done} of {len(review)} answered)"
+    res = {"mode": s["mode"], "title": title, "pct": pct, "points": round(pts, 1), "of": tot, "secs": int(time.time() - s["started"]),
            "by_obj": {k: {"got": round(v[0], 1), "of": v[1], "pct": round(100 * v[0] / v[1])} for k, v in sorted(by_obj.items())},
            "by_dom": {k: {"got": round(v[0], 1), "of": v[1], "pct": round(100 * v[0] / v[1])} for k, v in sorted(by_dom.items())},
            "review": review, "t": time.time()}
-    if s["mode"] == "mock":
+    if s["mode"] == "mock" and not early:            # no pass estimate for a partial exam
         res["scaled"] = round(100 + 800 * pts / tot) if tot else 100
         res["pass"] = res["scaled"] >= 750
     return res

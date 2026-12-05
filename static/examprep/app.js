@@ -179,14 +179,15 @@ async function drawMock(el) {
       <li>No feedback until the end. Flag questions and come back to them, like the real exam</li>
       <li>Your result shows an <b>estimated</b> score on the 100–900 scale. CompTIA doesn't publish how raw scores convert, so treat 750 as a guide, not a promise</li></ul>
       <div class="mkopts"><b>Question pool</b><select id="mk-pool">${Object.entries(POOLS).map(([k, l]) => `<option value="${k}" ${k === "certmaster" ? "selected" : ""}>${l}</option>`).join("")}</select>
-      <label class="ck"><input type="checkbox" id="mk-timed" checked><span>Timer on (165 minutes, submits itself at 0:00)</span></label></div>
+      <label class="ck"><input type="checkbox" id="mk-timed" checked><span>Timer on (165 minutes, submits itself at 0:00)</span></label>
+      <label class="ck"><input type="checkbox" id="mk-instant"><span>Let me check answers as I go (each checked answer locks in)</span></label></div>
       <button class="primary" id="mk-go">Start the mock exam</button></div>
     ${mocks.length ? `<div class="label">Previous mock exams</div><table class="tbl">${mocks.map((r) => `<tr><td>${new Date(r.t * 1000).toLocaleString()}</td><td><b>${r.pct}%</b></td>
       <td class="${r.scaled >= 750 ? "good" : "bad"}">${r.scaled} / 900</td><td class="muted small">${hm(r.secs)}</td></tr>`).join("")}</table>` : ""}</div>`;
   $("#mk-go", el).onclick = async () => {
     const timed = $("#mk-timed", el).checked;
     if (!(await confirmBox(timed ? "Start the 165-minute mock exam now? The clock starts immediately." : "Start the mock exam now, without a timer?", "Start"))) return;
-    startSet({ mode: "mock", pool: $("#mk-pool", el).value, timed });
+    startSet({ mode: "mock", pool: $("#mk-pool", el).value, timed, instant: $("#mk-instant", el).checked });
   };
 }
 
@@ -226,7 +227,7 @@ function drawSet(el) {
       <span class="grow"></span><button class="primary" id="x-next">${i + 1 < s.n ? "Next ▶" : "Review & finish"}</button></div></div>`;
   const body = $("#x-body", el);
   if (it.t === "mcq") drawMcq(body, it, i);
-  else { loadQ(it.pbq, "set", i); drawRun(body); }
+  else { loadQ(it.pbq, "set", i); if (it.review) S.review = { result: it.review, secs: 0, inSet: true }; drawRun(body); }
   $("#x-prev", el).onclick = () => goItem(i - 1);
   $("#x-next", el).onclick = () => (i + 1 < s.n ? goItem(i + 1) : openNav(true));
   $("#x-nav", el).onclick = () => openNav(false);
@@ -309,16 +310,21 @@ async function openNav(finishing) {
   modal(`<h2>${finishing ? "Review before you finish" : "All questions"}</h2>
     <p>${un ? `<b class="warn">${un} unanswered</b> · ` : "All answered · "}${fl} flagged</p>
     <div class="navgrid">${nav.map((n, k) => `<button class="ng ${n.done ? "done" : ""} ${n.flag ? "fl" : ""} ${n.ok === true ? "ok" : n.ok === false ? "no" : ""}" data-k="${k}">${k + 1}${n.t === "pbq" ? `<small>${n.lab ? "LAB" : "PBQ"}</small>` : ""}${n.flag ? "🚩" : ""}</button>`).join("")}</div>
-    <div class="row end">${finishing ? `<button class="primary" id="nv-fin">${S.set.mode === "mock" ? "Submit the exam" : "Finish and see results"}</button>` : ""}<button class="ghost" id="nv-x">Back to the questions</button></div>`, { wide: true });
+    ${finishing && un ? `<p class="muted small"><b>End early</b> scores only what you answered, and leaves the unanswered ones out completely - they don't count against you and don't go to Weak spots.</p>` : ""}
+    <div class="row end">${finishing && un ? `<button id="nv-early">End early</button>` : ""}${finishing ? `<button class="primary" id="nv-fin">${S.set.mode === "mock" ? "Submit the exam" : "Finish and see results"}</button>` : ""}<button class="ghost" id="nv-x">Back to the questions</button></div>`, { wide: true });
   $("#nv-x").onclick = closeModal;
   $$(".ng").forEach((b) => b.onclick = () => { closeModal(); goItem(+b.dataset.k); });
-  $("#nv-fin")?.addEventListener("click", async () => {
-    if (un && !(await confirmBox(`${un} question${un > 1 ? "s are" : " is"} unanswered and will be marked wrong. Submit anyway?`, "Submit"))) return;
+  const end = async (early) => {
     closeModal();
     clearInterval(S.timer);
-    const r = await ep("set_finish");
+    const r = await ep("set_finish", { early });
     S.set = null; S.item = null; S.q = null;
     showResult(r);
+  };
+  $("#nv-early")?.addEventListener("click", () => end(true));
+  $("#nv-fin")?.addEventListener("click", async () => {
+    if (un && !(await confirmBox(`${un} question${un > 1 ? "s are" : " is"} unanswered and will be scored as wrong (they still won't go to Weak spots). Submit anyway?`, "Submit"))) return;
+    end(false);
   });
 }
 
@@ -335,8 +341,8 @@ function drawResult(el) {
       ${r.scaled != null ? `<div class="scaled ${r.pass ? "good" : "bad"}"><b>${r.scaled}</b> / 900<span>${r.pass ? "Estimated PASS (750+)" : "Estimated below 750"}</span><i class="small muted">estimate only</i></div>` : ""}</div>
     <div class="label">By domain</div>${Object.entries(r.by_dom).map(([dn, v]) => `<div class="dom"><span>${dn}.0 ${esc(DOM_NAMES[dn])}</span><div class="bar"><div class="${tone(v.pct)}" style="width:${v.pct}%"></div></div><b>${v.pct}%</b></div>`).join("")}
     <div class="label">By objective</div><div class="objgrid">${Object.entries(r.by_obj).map(([o, v]) => `<div class="og t-${tone(v.pct)}"><span class="mono">${o}</span><b>${v.pct}%</b><span class="muted small">${v.got}/${v.of}</span></div>`).join("")}</div>
-    ${r.review ? `<div class="label">Questions - click one to review it</div><div class="rlist">${r.review.map((x) => `<button class="ri ${x.ok ? "ok" : "no"}" data-i="${x.i}"><span>${x.ok ? "✔" : "✖"}</span><span class="mono">${x.i + 1}</span>
-      <span class="mono small">${x.obj}</span><span class="rq">${esc(x.q)}</span>${x.t === "pbq" ? `<b>${x.pct}%</b>` : ""}${x.flag ? "🚩" : ""}${x.answered ? "" : `<span class="muted small">unanswered</span>`}</button>`).join("")}</div>` : ""}
+    ${r.review ? `<div class="label">Questions - click one to review it</div><div class="rlist">${r.review.map((x) => `<button class="ri ${x.skipped ? "" : x.ok ? "ok" : "no"}" data-i="${x.i}"><span>${x.skipped ? "–" : x.ok ? "✔" : "✖"}</span><span class="mono">${x.i + 1}</span>
+      <span class="mono small">${x.obj}</span><span class="rq">${esc(x.q)}</span>${x.t === "pbq" ? `<b>${x.pct}%</b>` : ""}${x.flag ? "🚩" : ""}${x.answered ? "" : `<span class="muted small">${x.skipped ? "skipped" : "unanswered"}</span>`}</button>`).join("")}</div>` : ""}
     <div class="row"><button class="primary" id="rs-home">Back to readiness</button></div></div>`;
   $("#rs-home", el).onclick = () => go("home");
   $$(".ri", el).forEach((b) => b.onclick = () => reviewItem(+b.dataset.i));
@@ -403,8 +409,8 @@ function drawRun(el) {
   el.innerHTML = `<div class="run ${inSet ? "inset" : ""}">
     <div class="run-top"><span class="obj">${esc(q.obj)}</span><b>${esc(q.title)}</b><span class="muted small">${esc(q.obj_title || "")}</span><span class="grow"></span>
       ${rv ? `<span class="score ${rv.result.pct >= 80 ? "good" : rv.result.pct >= 60 ? "warn" : "bad"}">You got ${rv.result.score} out of ${rv.result.total} correct (${rv.result.pct}%)${rv.secs ? ` · ${fmt(rv.secs)}` : ""}</span>
-        ${S.ctx === "review" ? `<button class="primary" id="rn-back">Back to results</button>` : `<button class="primary" id="rn-again">Try again</button><button class="ghost" id="rn-list">All PBQs</button>`}`
-      : inSet ? `<span class="muted small">Performance-based question · your answers save automatically</span><button class="ghost" id="rn-scen">📄 Scenario</button><button class="ghost" id="rn-reset">Reset</button>`
+        ${inSet ? `<button class="ghost" id="rn-scen">📄 Scenario</button>` : S.ctx === "review" ? `<button class="primary" id="rn-back">Back to results</button>` : `<button class="primary" id="rn-again">Try again</button><button class="ghost" id="rn-list">All PBQs</button>`}`
+      : inSet ? `<span class="muted small">Performance-based question · your answers save automatically</span><button class="ghost" id="rn-scen">📄 Scenario</button><button class="ghost" id="rn-reset">Reset</button>${S.set?.instant ? `<button class="primary" id="rn-check">Check answers</button>` : ""}`
       : `<span class="clock" id="rn-clock" title="Suggested time: ${q.minutes} min"></span><button class="ghost" id="rn-scen">📄 Scenario</button>
         <button class="ghost" id="rn-reset">Reset</button><button class="primary" id="rn-submit">Submit</button><button class="ghost" id="rn-leave">Leave</button>`}</div>
     <div class="instr"><b>Instructions:</b> ${esc(q.instructions)}</div>
@@ -578,6 +584,15 @@ function wireRun(el) {
   $("#rn-list", el)?.addEventListener("click", () => { S.q = null; S.review = null; go("pbq"); });
   $("#rn-back", el)?.addEventListener("click", () => { S.q = null; S.review = null; go("result"); });
   $("#rn-scen", el)?.addEventListener("click", () => { modal(`<h2>Scenario</h2><p>${esc(S.q.scenario)}</p><div class="row end"><button id="sc-x">Close</button></div>`); $("#sc-x").onclick = closeModal; });
+  $("#rn-check", el)?.addEventListener("click", async () => {
+    if (!(await confirmBox("Check this PBQ now? Your answers lock in once checked.", "Check"))) return;
+    syncAns(true);
+    await ep("set_answer", { i: S.setIdx, value: { answers: S.ans, place: S.place } });
+    const r = await ep("set_check", { i: S.setIdx });
+    S.review = { result: r.pbq_review, secs: 0, inSet: true };
+    S.set.nav[S.setIdx].ok = r.pbq_review.pct >= 80;
+    redrawKeepScroll();
+  });
   $("#rn-reset", el)?.addEventListener("click", async () => { if (!(await confirmBox("Clear all your answers on this PBQ?", "Reset"))) return; S.ans = {}; S.place = {}; S.pick = null; syncAns(); redrawKeepScroll(); });
   $("#rn-leave", el)?.addEventListener("click", async () => { if (!(await confirmBox("Leave this PBQ? Your answers are discarded.", "Leave"))) return; await ep("pbq_leave"); S.q = null; go("pbq"); });
   $("#rn-submit", el)?.addEventListener("click", submitPbq);
