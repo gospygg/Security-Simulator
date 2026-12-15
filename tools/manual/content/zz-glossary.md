@@ -36,11 +36,7 @@ The timed part of each mode, split into [[Tier|tiers]] that unlock in order. See
 
 ### CompTIA CySA+
 aliases: CySA+, Cybersecurity Analyst
-CompTIA's intermediate Cybersecurity Analyst certification. The current version is exam CS0-004. The Exam Prep mode is built around it.
-
-### CS0-004
-case: yes
-The exam code for the current version of CompTIA CySA+. It has four domains: Security Operations, Vulnerability Management, Incident Response and Management, and Reporting and Communication.
+CompTIA's intermediate Cybersecurity Analyst certification. The current version is exam CS0-004.
 
 ### CSV
 case: yes
@@ -109,7 +105,7 @@ Microsoft's cloud e-mail, Teams and Office service. The Help Desk mode has an im
 
 ### Mock exam
 aliases: mock exams
-A full practice exam under real exam conditions. Exam Prep's has 85 items in 165 minutes.
+A full practice exam under real exam conditions.
 
 ### Mode
 aliases: modes
@@ -125,11 +121,6 @@ Each mode's own notepad, saved automatically as you type. See [Notes](#gs-notes)
 
 ### Ollama
 A free program that runs AI models on your own PC. Security Simulator uses it for the [[AI mentor]]. See [Setting up Ollama](#gs-ollama).
-
-### PBQ
-case: yes
-aliases: PBQs, performance-based question, performance-based questions
-A performance-based question: a hands-on exam task such as dragging items into place, reading a log, or typing a command, scored part by part.
 
 ### Phishing
 A fake message, usually e-mail, that tricks people into clicking a link, opening an attachment or giving away a password.
@@ -893,47 +884,15 @@ Recovery time objective: how quickly a system must be back after an outage.
 
 ### Exam lab
 aliases: exam labs, labs
-A lab-style exam question: you use a working simulated tool, then answer questions from what you found. Exam Prep has two. See [Labs](#examprep-lab).
-
-### Spaced repetition
-A study method where each item you get right waits longer before you see it again, so reviews land just before you'd forget. Exam Prep's [Weak spots](#examprep-weak) uses 1, 3, 7, 14 and 30 days.
-
-### Scaled score
-case: yes
-aliases: scaled scores, estimated scaled score
-A score converted to a fixed scale. CySA+ uses 100 to 900, and 750 passes. CompTIA doesn't publish the conversion, so Exam Prep's is an estimate.
-
-### Exam objective
-aliases: exam objectives
-One of the 15 numbered topics the CySA+ exam covers, such as 2.1 or 3.3, grouped into four domains.
-
-### CertMaster
-case: yes
-CompTIA's online training platform. Its practice questions can be imported into Exam Prep for your own study.
-
-### Distractor
-aliases: distractors
-A wrong answer written to look right. Good exam questions have several.
+A lab-style exam question: you use a working simulated tool, then answer questions from what you found.
 
 ### Ingest module
 aliases: ingest modules
 An Autopsy plug-in that runs over a data source when you add it, such as Keyword Search or EXIF Parser. A result only appears if its module was run.
 
-### Name server
-aliases: name servers
-A DNS server that holds the official records for a domain. WHOIS shows which name servers a domain uses.
-
-### nslookup
-case: yes
-A command that looks up DNS records: a name's address, its name servers, its mail servers, or the name behind an IP address.
-
 ### Nmap
 aliases: nmap
 A network scanner that finds which hosts are up and which ports are open. `--top-ports 50` scans the 50 most common ports, and `-p-` scans all 65,535.
-
-### Active scan
-aliases: active scanning, active scans
-A scan that sends traffic to the target, such as an Nmap port scan. A passive scan only listens or reads what's already available.
 
 ### MFA fatigue
 aliases: push bombing, MFA bombing

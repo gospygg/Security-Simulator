@@ -18,7 +18,6 @@ export const MODE_DEFAULTS = {
   forensics: { name: "Brass", bg: "#0e0f13", panel: "#15171d", panel2: "#1c1f27", panel3: "#101218", border: "#2a2e3a", text: "#e5e7ee", muted: "#8e93a6", accent: "#f0a640", accent2: "#6fb6ff", good: "#4ad391", warn: "#f2c14e", bad: "#ff6b6b", hover: "#222633" },
   ir: { name: "Red Alert", bg: "#100d0d", panel: "#181313", panel2: "#201918", panel3: "#130f0f", border: "#34282a", text: "#ece4e2", muted: "#a0918e", accent: "#ff7a45", accent2: "#ffc857", good: "#4ad391", warn: "#f2c14e", bad: "#ff5d6c", hover: "#2a201f" },
   academy: { name: "Serpent", bg: "#0c1110", panel: "#121a18", panel2: "#18221f", panel3: "#0f1614", border: "#263632", text: "#e3ede9", muted: "#8ea39c", accent: "#f2c94c", accent2: "#5fb3f9", good: "#4ade80", warn: "#fbbf24", bad: "#f87171", hover: "#1c2925" },
-  examprep: { name: "Exam Blue", bg: "#0d1117", panel: "#141a23", panel2: "#1a2230", panel3: "#10151d", border: "#2a3444", text: "#e6ebf2", muted: "#93a0b4", accent: "#4da3ff", accent2: "#7ee0c3", good: "#46d39a", warn: "#f2c14e", bad: "#ff6b7a", hover: "#1e2836" },
 };
 
 // more themes: [name, bg, panel, border, text, muted, accent, accent2, good, warn, bad]

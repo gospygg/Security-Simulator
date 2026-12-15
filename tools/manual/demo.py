@@ -158,42 +158,6 @@ def ir():
         "aars": [], "drills": [], "session": None, "last_seen": now})
 
 
-def examprep():
-    import random
-    from core import store
-    from modes.examprep import OBJECTIVES, exam as EX
-    rng = random.Random(7)
-    now = time.time()
-    b = EX.load_bank(store.SAVE_DIR)
-    # accuracy per objective: mostly strong, a few weak spots, one not practiced yet
-    target = {"1.1": .9, "1.2": .85, "1.3": .8, "1.4": .88, "1.5": .9, "1.6": .55, "2.1": .72, "2.2": .83, "2.3": .78, "2.4": .92,
-              "3.1": .86, "3.2": .9, "3.3": .64, "4.1": None, "4.2": .82}
-    qrec = {}
-    for obj, acc in target.items():
-        if acc is None:
-            continue
-        qs = [q for q in b["by"].values() if q["obj"] == obj]
-        for q in rng.sample(qs, min(14, len(qs))):
-            hist = [1 if rng.random() < acc else 0 for _ in range(rng.randint(1, 3))]
-            box = 0 if not hist[-1] else min(5, sum(hist))
-            qrec[q["sid"]] = {"seen": len(hist), "right": sum(hist), "box": box, "due": now + (rng.randint(-2, 9) * 86400 if hist[-1] else 0),
-                              "last": bool(hist[-1]), "hist": hist}
-    pbq = {}
-    for pid, best, last, n in [("controls", 100, 100, 2), ("ioc_sources", 88, 88, 1), ("nmap_scan", 93, 86, 3), ("cmd_injection", 75, 75, 1),
-                               ("recon_lab", 83, 72, 2), ("autopsy_lab", 100, 100, 1)]:
-        pbq[pid] = {"attempts": n, "best": best, "last": last, "history": [{"pct": last, "t": now - 86400}]}
-    day = 86400
-    results = [
-        {"mode": "practice", "title": "Practice set - 25 questions", "pct": 76, "points": 19, "of": 25, "secs": 2710, "t": now - 9 * day},
-        {"mode": "practice", "title": "Practice set - 25 questions", "pct": 84, "points": 21, "of": 25, "secs": 2480, "t": now - 6 * day},
-        {"mode": "mock", "title": "Mock exam - CS0-004", "pct": 79, "points": 77.4, "of": 98, "secs": 8920, "t": now - 5 * day, "scaled": 732, "pass": False},
-        {"mode": "weak", "title": "Weak spots - 20 questions", "pct": 70, "points": 14, "of": 20, "secs": 1340, "t": now - 3 * day},
-        {"mode": "practice", "title": "Practice set - 50 questions", "pct": 88, "points": 44, "of": 50, "secs": 5100, "t": now - 2 * day},
-        {"mode": "mock", "title": "Mock exam - CS0-004", "pct": 86, "points": 84.3, "of": 98, "secs": 8410, "t": now - day, "scaled": 788, "pass": True},
-    ]
-    _write("examprep", {"pbq": pbq, "qrec": qrec, "results": results, "last_set": None, "session": None, "minutes": 1430.0, "last_seen": now})
-
-
 def campaign():
     _write("campaign", {})          # an empty campaign - the recipes play what each picture needs (your real one is backed up first)
 
@@ -211,7 +175,6 @@ def main():
     vuln()
     forensics()
     ir()
-    examprep()
     campaign()
     print("Demo progress written.")
     return 0

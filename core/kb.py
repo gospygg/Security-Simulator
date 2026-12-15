@@ -13,7 +13,7 @@ import threading
 APP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(APP_DIR, "tools", "manual", "content")
 FILE_MODE = {"00": "general", "05": "campaign", "10": "soc", "20": "script", "25": "academy", "30": "appsec", "40": "helpdesk", "50": "vuln",
-             "60": "forensics", "70": "ir", "80": "examprep", "zz": "general"}
+             "60": "forensics", "70": "ir", "zz": "general"}
 LEARN = {"soc": ["modes.soc.learn", "modes.soc.pk.learn"], "script": ["modes.script.learn"], "appsec": ["modes.appsec.learn"],
          "helpdesk": ["modes.helpdesk.learn"], "vuln": ["modes.vuln.learn"], "forensics": ["modes.forensics.learn"], "ir": ["modes.ir.learn"]}
 
@@ -50,7 +50,9 @@ def _manual():
     for fn in sorted(os.listdir(CONTENT)):
         if not fn.endswith(".md"):
             continue
-        mode = FILE_MODE.get(fn[:2], "general")
+        mode = FILE_MODE.get(fn[:2])
+        if not mode:                                                      # a chapter for a mode that no longer exists
+            continue
         with open(os.path.join(CONTENT, fn), encoding="utf-8") as f:
             raw = f.read()
         if fn.startswith("zz"):

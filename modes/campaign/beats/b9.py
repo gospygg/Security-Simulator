@@ -1,5 +1,5 @@
 """Act 2, beat 19 - Checkpoint 2: Vulnerability Management (CySA+ domain 2). Twelve exam-style questions drawn from this pool, set in the
-campaign's world. 75% to pass and unlock Act 3; every try draws a fresh set. The campaign's own questions - Exam Prep's bank is never used here."""
+campaign's world. 75% to pass and unlock Act 3; every try draws a fresh set. The campaign's own questions."""
 import random
 import time
 

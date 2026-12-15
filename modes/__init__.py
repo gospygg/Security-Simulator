@@ -7,7 +7,7 @@ A mode package exposes:
   persona()          -> str       the mode's AI mentor
   mentor_context(body) -> str     what the mentor should know about the current screen
 """
-from . import campaign, soc, script, academy, appsec, helpdesk, vuln, forensics, ir, examprep
+from . import campaign, soc, script, academy, appsec, helpdesk, vuln, forensics, ir
 
 PLANNED = [
     {"id": "campaign", "name": "Campaign", "icon": "🌊", "tagline": "BRACKISH TIDE - one story across every desk; your choices carry forward", "status": "ready"},
@@ -19,11 +19,10 @@ PLANNED = [
     {"id": "vuln", "name": "Vuln Management", "icon": "🩹", "tagline": "Scan, prioritize, remediate, verify", "status": "ready"},
     {"id": "forensics", "name": "Digital Forensics", "icon": "🔍", "tagline": "Seized devices, deleted files, metadata - Autopsy-style", "status": "ready"},
     {"id": "ir", "name": "Incident Response", "icon": "🚨", "tagline": "Tabletop exercises - lead the response to a multi-day breach", "status": "ready"},
-    {"id": "examprep", "name": "Exam Prep", "icon": "📝", "tagline": "CySA+ CS0-004 - PBQs, practice sets and a mock exam", "status": "ready"},
     {"id": "pentest", "name": "Pentest", "icon": "🎯", "tagline": "Coming soon - a future feature", "status": "soon"},
 ]
 
-MODES = {"campaign": campaign, "soc": soc, "script": script, "academy": academy, "appsec": appsec, "helpdesk": helpdesk, "vuln": vuln, "forensics": forensics, "ir": ir, "examprep": examprep}
+MODES = {"campaign": campaign, "soc": soc, "script": script, "academy": academy, "appsec": appsec, "helpdesk": helpdesk, "vuln": vuln, "forensics": forensics, "ir": ir}
 
 
 def listing():

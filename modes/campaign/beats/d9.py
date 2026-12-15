@@ -1,5 +1,5 @@
 """Act 4, beat 37 - Checkpoint 4: Reporting and Communication (CySA+ domain 4). Twelve exam-style questions drawn from this pool, set in the
-campaign's world. 75% to pass and unlock the epilogue; every try draws a fresh set. The campaign's own questions - Exam Prep's bank is never used."""
+campaign's world. 75% to pass and unlock the epilogue; every try draws a fresh set. The campaign's own questions."""
 import random
 import time
 

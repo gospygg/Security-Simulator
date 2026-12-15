@@ -1,5 +1,5 @@
 """Act 3, beat 28 - Checkpoint 3: Incident Response and Management (CySA+ domain 3). Twelve exam-style questions drawn from this pool, set in
-the campaign's world. 75% to pass and unlock Act 4; every try draws a fresh set. The campaign's own questions - Exam Prep's bank is never used here."""
+the campaign's world. 75% to pass and unlock Act 4; every try draws a fresh set. The campaign's own questions."""
 import random
 import time
 

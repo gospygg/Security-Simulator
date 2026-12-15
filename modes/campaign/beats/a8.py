@@ -1,5 +1,5 @@
 """Act 1, beat 10 - Checkpoint 1: Security Operations (CySA+ domain 1). Twelve exam-style questions drawn from this pool, set in the campaign's
-world. 75% to pass and unlock Act 2; every try draws a fresh set. The campaign's own questions - Exam Prep's bank is never used here."""
+world. 75% to pass and unlock Act 2; every try draws a fresh set. The campaign's own questions."""
 import random
 import time
 

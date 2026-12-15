@@ -1,6 +1,6 @@
 """Epilogue, beat 40 - Final Certification (all four CySA+ domains). The campaign's own mock exam: 48 multiple-choice questions drawn from the
 four checkpoint pools in the exam's domain weighting (33/30/20/17%), plus three performance-based labs set in the campaign's world. 75% to pass.
-Every try draws a fresh set. Exam Prep's bank is never used - the campaign stays its own mode."""
+Every try draws a fresh set."""
 import random
 import time
 
@@ -60,8 +60,7 @@ def view(st, F, d):
     return {"docs": [{"title": "How the final certification works", "kind": "text", "text":
                       "Three labs, then 48 multiple-choice questions: 16 on security operations, 14 on vulnerability management, 10 on incident response and "
                       "8 on reporting and communication - the same balance as the CySA+ exam.\n\nYou need 75% to pass. If you don't, the debrief explains "
-                      "every question, and the next try draws a fresh exam.\n\nThe questions are the campaign's own. Exam Prep's bank, and your progress "
-                      "there, aren't touched."}],
+                      "every question, and the next try draws a fresh exam."}],
             "report": {"fields": _fields(st), "values": st.get("answers") or {}, "submit": "Submit the exam"}}
 
 

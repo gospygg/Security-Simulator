@@ -18,7 +18,6 @@ Every job is a separate **mode** with its own tab. Modes never share progress, f
 | 🩹 Vuln Management | Run a vulnerability management program: assets, scans, findings, remediation and reports |
 | 🔍 Digital Forensics | Examine seized disk images in an Autopsy-style workspace |
 | 🚨 Incident Response | Lead tabletop exercises through multi-day breaches |
-| 📝 Exam Prep | Practice for CySA+ (CS0-004): practice sets, a full mock exam, weak-spot review, PBQs and hands-on labs |
 | 🎯 Pentest | Planned for the future - the tab shows "SOON". See [Pentest (coming soon)](#pentest) |
 
 > [!note] Security Simulator is a practice tool. It never attacks real systems, and the "malware", phishing e-mails and exploits in it are harmless training material.
@@ -244,10 +243,6 @@ Most graded questions offer **hints** (each one costs a few points) and, outside
 
 Finishing work earns **XP** in that mode. XP raises your **rank** in that mode, and adds to the combined total on the Stats page.
 
-### Exam Prep is different
-
-Exam Prep doesn't have Story, Free Roam or Challenge. Instead it has practice sets, a full mock exam, weak-spot review and PBQ practice, built around the real exam's objectives. See its own section.
-
 ### Mentor and notes
 
 Every mode has its own **AI mentor**, a character who knows what's on your screen, and its own **notes**. See [The AI mentor](#gs-mentor) and [Notes](#gs-notes).
@@ -295,7 +290,6 @@ caption: The tool strip above AppSec's Proxy.
 | Vuln Management | Scanner | Nessus |
 | Digital Forensics | Case | Autopsy (simulated, or the real one in Real tool mode) |
 | Incident Response | War Room | A tabletop exercise (no tool) |
-| Exam Prep | Lab PBQs | An analyst workstation terminal (whois, nslookup, dig, ping, nmap), or Autopsy |
 | Campaign | Each beat's desk | The tool of that desk: ticketing, Splunk, Wireshark, Python, Burp Suite Repeater, ADUC... |
 
 ## Tab completion in the code editors {#gs-complete}
@@ -313,7 +307,7 @@ It only offers names **already in your code**: your variables, functions, the mo
 
 ## The AI mentor {#gs-mentor}
 
-Every mode has a mentor: a character who coaches you through what's on your screen. The SOC has a senior analyst, Incident Response has Marcus Bell from the outside response firm, Exam Prep has an exam coach, and so on. Each time you ask, the mentor is told which page you're on, which mission or task is open, what it asks for and what you've done so far - so you can ask about "this alert", "this question" or "the next step" without copying anything.
+Every mode has a mentor: a character who coaches you through what's on your screen. The SOC has a senior analyst, Incident Response has Marcus Bell from the outside response firm and so on. Each time you ask, the mentor is told which page you're on, which mission or task is open, what it asks for and what you've done so far - so you can ask about "this alert", "this question" or "the next step" without copying anything.
 
 ::: figure gs-mentor
 shot: mentor
@@ -515,14 +509,14 @@ The game saves continuously - there's no Save button. Everything is in the `save
 | `save\<mode>\progress.json` | That mode's progress (one folder per mode, for example `save\soc\`). |
 | `save\<mode>\notes\` | That mode's notes, one Markdown file per page. The mentor's shelves are sub-folders: `notes`, `chats`, `scripts`, `formulas`, `processes`. |
 | `save\<mode>\mentor.json` | That mode's mentor conversation (last 60 messages). |
-| `save\<mode>\...` | Some modes keep extra files here, for example evidence images in `save\forensics\evidence\` and your CertMaster question bank in `save\examprep\`. |
+| `save\<mode>\...` | Some modes keep extra files here, for example evidence images in `save\forensics\evidence\`. |
 | `save\browser-profile\` | The game window's own browser profile. Separate from your normal browser. |
 | `apps\mentor\` | The built-in AI, if you downloaded it: the model, llama.cpp and `server.log`. Not in `save` - resetting never touches it. |
 | `save\app.log` | A log written when the game runs from the desktop shortcut. Useful if something goes wrong. |
 
 To **back up** your progress, copy the `save` folder somewhere safe. To **restore**, close the game and copy it back.
 
-> [!note] The `save` folder is never uploaded by `Push to GitHub.bat`. Your progress and your private CertMaster questions stay on your PC.
+> [!note] The `save` folder is never uploaded by `Push to GitHub.bat`. Your progress stays on your PC.
 
 ## Using this manual in the game {#gs-manual}
 
@@ -580,7 +574,7 @@ What is **never** uploaded (listed in the [[.gitignore]] file):
 
 | Not uploaded | Why |
 |---|---|
-| `save\` | Your progress, notes, mentor chats and private CertMaster questions. |
+| `save\` | Your progress, notes and mentor chats. |
 | `ollama\` | The AI models - several GB each. |
 | `apps\` | Wireshark and Autopsy installs. |
 | `__pycache__\`, `*.pyc` | Python's temporary files. |
@@ -646,6 +640,4 @@ Each mode's section explains its Real tool options in detail.
 The 🎯 Pentest tab is a placeholder. It's planned as a future mode for penetration testing practice (the CompTIA PenTest+ side of the house: scoping, reconnaissance, exploitation and reporting), but nothing in it works yet, and it isn't part of the CySA+ material.
 
 Clicking the tab shows a "coming soon" page. When the mode is built, it will get its own section in this manual, like the other modes.
-
-> [!tip] For hands-on recon practice today, try the external recon lab in Exam Prep - see [Lab 1: Recon a partner's external servers](#examprep-lab-recon).
 

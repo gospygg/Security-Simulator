@@ -154,7 +154,7 @@ export const TOOLS = {
     job: "Vulnerability analysts read and adjust CVSS vectors when prioritizing.",
     real: "The official calculator is free at first.org/cvss/calculator/3.1 (NVD has one too).",
   },
-  // ---------------------------------------------------------------- Forensics / IR / Script / Exam Prep
+  // ---------------------------------------------------------------- Forensics / IR / Script
   autopsy: {
     name: "Autopsy", maker: "Basis Technology (The Sleuth Kit)", kind: "sim", icon: "🔍", realKey: "autopsy",
     what: "A digital forensics platform: adds a disk image as a data source, runs ingest modules (hashes, EXIF, keyword search, deleted files), and shows a file tree, timeline and results.",
@@ -184,12 +184,6 @@ export const TOOLS = {
     what: "Your code really runs in Python 3 on your PC - the same Python that runs this game - in a fresh folder holding only the exercise's files.",
     job: "The scripting language analysts reach for first: parsing logs, pulling out IOCs, calling APIs, automating reports.",
     real: "This is the real thing. Free from python.org. The editor here is a small code editor, like a mini VS Code.",
-  },
-  terminal: {
-    name: "Analyst workstation terminal (whois, nslookup, dig, ping, nmap)", maker: "", kind: "sim", icon: "🖥️",
-    what: "A command line with the recon tools CySA+ asks about. nmap scans hosts and ports; whois, nslookup and dig look up domain and DNS information.",
-    job: "Analysts use these to investigate suspicious domains and check what's exposed.",
-    real: "All of them are free: nmap from nmap.org (or Kali), dig and whois on Linux, nslookup and ping built into Windows.",
   },
   form: {
     name: "Report / form (no tool)", maker: "", kind: "none", icon: "📝",

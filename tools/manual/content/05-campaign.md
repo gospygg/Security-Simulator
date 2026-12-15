@@ -439,7 +439,7 @@ The debrief tells the story's ending. It's built from everything you did across 
 
 You need 75% to pass, and every try draws a fresh exam. Pass it and the map shows **🏁 CAMPAIGN COMPLETE**.
 
-> [!note] The questions come from the campaign's four checkpoint pools - Exam Prep's question bank is never used, and your Exam Prep progress isn't affected. For the full-length mock exam with timed labs, use [Exam Prep](#examprep).
+> [!note] The questions come from the campaign's four checkpoint pools.
 
 ## The desks {#campaign-desks}
 
@@ -564,7 +564,7 @@ Each act ends with a certification checkpoint: twelve multiple-choice questions 
 - The map shows the checkpoint's pass mark and your best score so far.
 - Your mentor will explain concepts during a checkpoint, but won't tell you which option is right.
 
-The questions are the campaign's own. Exam Prep's question bank is never used here, so your Exam Prep progress isn't affected either way.
+The questions are the campaign's own.
 
 ## Debrief {#campaign-debrief}
 
