@@ -192,7 +192,7 @@ async function editor(el, value, opts = {}) {
   if (opts.onCheck) keys["Shift-Ctrl-Enter"] = () => opts.onCheck();
   const cm = window.CodeMirror(el, {
     value: value || "", mode: "python", theme: "ac", lineNumbers: true, indentUnit: 4, tabSize: 4, indentWithTabs: false, matchBrackets: true,
-    autoCloseBrackets: true, styleActiveLine: !opts.readOnly, keyMap: "sublime", extraKeys: keys, readOnly: opts.readOnly ? "nocursor" : false,
+    autoCloseBrackets: true, electricChars: false, styleActiveLine: !opts.readOnly, keyMap: "sublime", extraKeys: keys, readOnly: opts.readOnly ? "nocursor" : false,
     viewportMargin: Infinity, firstLineNumber: opts.firstLine || 1, lineWrapping: !!opts.wrap,
   });
   cm.getWrapperElement().style.fontSize = S.font + "px";

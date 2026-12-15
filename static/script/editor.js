@@ -48,7 +48,7 @@ export async function makeEditor(el, opts = {}) {
   if (opts.onSubmit) keys["Shift-Ctrl-Enter"] = () => opts.onSubmit();
   const cm = window.CodeMirror(el, {
     value: opts.value || "", mode: opts.mode || "python", theme: "lab", lineNumbers: true, indentUnit: size, tabSize: size,
-    indentWithTabs: false, matchBrackets: true, autoCloseBrackets: true, styleActiveLine: true, keyMap: "sublime", extraKeys: keys,
+    indentWithTabs: false, matchBrackets: true, autoCloseBrackets: true, electricChars: false, styleActiveLine: true, keyMap: "sublime", extraKeys: keys,
     readOnly: !!opts.readOnly, lineWrapping: !!opts.wrap, viewportMargin: Infinity, dragDrop: false,
   });
   cm.getWrapperElement().style.fontSize = (S.prefs.font || 14) + "px";
